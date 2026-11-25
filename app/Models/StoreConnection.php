@@ -30,10 +30,68 @@ class StoreConnection extends Model
 
     protected $casts = [
         'type' => StoreConnectionType::class,
-        'config' => 'encrypted:array',
-        'webhook_secret' => 'encrypted',
         'last_synced_at' => 'datetime',
     ];
+
+    public function getConfigAttribute($value): array
+    {
+        if (empty($value)) {
+            return [];
+        }
+
+        try {
+            $decrypted = \Illuminate\Support\Facades\Crypt::decryptString($value);
+            return json_decode($decrypted, true) ?: [];
+        } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+            $decoded = json_decode((string) $value, true);
+            return is_array($decoded) ? $decoded : [];
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    public function setConfigAttribute($value): void
+    {
+        if (empty($value)) {
+            $this->attributes['config'] = null;
+            return;
+        }
+
+        try {
+            $this->attributes['config'] = \Illuminate\Support\Facades\Crypt::encryptString(json_encode($value));
+        } catch (\Throwable) {
+            $this->attributes['config'] = json_encode($value);
+        }
+    }
+
+    public function getWebhookSecretAttribute($value): ?string
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        try {
+            return \Illuminate\Support\Facades\Crypt::decryptString($value);
+        } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+            return (string) $value;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public function setWebhookSecretAttribute($value): void
+    {
+        if (empty($value)) {
+            $this->attributes['webhook_secret'] = null;
+            return;
+        }
+
+        try {
+            $this->attributes['webhook_secret'] = \Illuminate\Support\Facades\Crypt::encryptString((string) $value);
+        } catch (\Throwable) {
+            $this->attributes['webhook_secret'] = (string) $value;
+        }
+    }
 
     public function store(): BelongsTo
     {

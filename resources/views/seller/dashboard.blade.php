@@ -279,7 +279,7 @@
                                 {{ $settlement['primary_bank']->bank_name }}
                             </div>
                             <div class="font-mono text-[11px] text-slate-500">
-                                A/C: &bull;&bull;&bull;&bull; {{ substr($settlement['primary_bank']->account_no, -4) }} &bull; IFSC: {{ $settlement['primary_bank']->ifsc }}
+                                A/C: &bull;&bull;&bull;&bull; {{ substr((string) ($settlement['primary_bank']->account_no ?? '0000'), -4) }} &bull; IFSC: {{ $settlement['primary_bank']->ifsc }}
                             </div>
                         @else
                             <div class="text-rose-500 font-semibold mt-0.5">No bank account linked</div>

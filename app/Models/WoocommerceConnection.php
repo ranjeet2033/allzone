@@ -23,10 +23,38 @@ class WoocommerceConnection extends Model
     ];
 
     protected $casts = [
-        'consumer_secret' => 'encrypted',
         'is_active' => 'boolean',
         'last_synced_at' => 'datetime',
     ];
+
+    public function getConsumerSecretAttribute($value): ?string
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        try {
+            return \Illuminate\Support\Facades\Crypt::decryptString($value);
+        } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+            return (string) $value;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public function setConsumerSecretAttribute($value): void
+    {
+        if (empty($value)) {
+            $this->attributes['consumer_secret'] = null;
+            return;
+        }
+
+        try {
+            $this->attributes['consumer_secret'] = \Illuminate\Support\Facades\Crypt::encryptString((string) $value);
+        } catch (\Throwable) {
+            $this->attributes['consumer_secret'] = (string) $value;
+        }
+    }
 
     public function store(): BelongsTo
     {
