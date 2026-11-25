@@ -38,11 +38,11 @@
             />
 
             <x-stat-card 
-                label="10-30m Quick Deliveries" 
+                label="Express Deliveries" 
                 value="1,420" 
                 change="+24.1%" 
                 changeType="up"
-                badge="⚡ Blinkit Mode"
+                badge="⚡ Express"
                 color="amber" 
             />
 
@@ -213,7 +213,7 @@
                         name="sample_fulfilment"
                         required
                         :options="[
-                            'physical_store' => 'Physical Store Connect (10-30m)',
+                            'physical_store' => 'Physical Store Connect (Express)',
                             'seller_warehouse' => 'Seller Direct Warehouse',
                             'onestall_hub' => 'ALLZONE Regional Logistics Center',
                             'cargo_freight' => 'ALLZONE Cargo Heavy Fleet',
@@ -304,7 +304,7 @@
             >
                 <div x-show="currentTab === 'orders'" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 text-xs">
                     <p class="font-bold text-slate-900 dark:text-white">Active Instant Orders Tab Content</p>
-                    <p class="text-slate-500 dark:text-slate-400 mt-1">Orders dispatched within 10-30m window via local physical store connect.</p>
+                    <p class="text-slate-500 dark:text-slate-400 mt-1">Orders dispatched via local physical store connect.</p>
                 </div>
                 <div x-show="currentTab === 'inventory'" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 text-xs">
                     <p class="font-bold text-slate-900 dark:text-white">Stock Allocation Across Stores</p>

@@ -196,6 +196,45 @@ class AdminNotificationTemplatesTest extends TestCase
         $this->assertStringContainsString('1,499.00', $data['rendered_body']);
     }
 
+    public function test_admin_can_create_new_template(): void
+    {
+        $response = $this->actingAs($this->adminUser)->post(route('admin.notifications.templates.store'), [
+            'event_key' => 'custom_order_event',
+            'channel' => 'mail',
+            'subject' => 'Important: Order #{order_number}',
+            'body' => 'Hello {name}, your custom event has fired for order #{order_number}.',
+            'is_active' => '1',
+        ]);
+
+        $response->assertRedirect(route('admin.notifications.templates.index'));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('notification_templates', [
+            'event_key' => 'custom_order_event',
+            'channel' => 'mail',
+            'subject' => 'Important: Order #{order_number}',
+        ]);
+    }
+
+    public function test_admin_can_delete_template(): void
+    {
+        $template = NotificationTemplate::create([
+            'event_key' => 'temporary_test_event',
+            'channel' => 'sms',
+            'subject' => null,
+            'body' => 'Temporary test body {otp}',
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($this->adminUser)->delete(route('admin.notifications.templates.destroy', $template));
+        $response->assertRedirect(route('admin.notifications.templates.index'));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('notification_templates', [
+            'id' => $template->id,
+        ]);
+    }
+
     public function test_template_appends_supported_variables_dynamically(): void
     {
         $template = new NotificationTemplate([

@@ -7,6 +7,8 @@ namespace Tests\Feature;
 use App\Models\NotificationLog;
 use App\Models\NotificationTemplate;
 use App\Models\Order;
+use App\Models\Seller;
+use App\Models\Store;
 use App\Models\User;
 use App\Models\UserNotificationPreference;
 use App\Notifications\Channels\PushChannel;
@@ -95,6 +97,45 @@ class UnifiedNotificationSystemTest extends TestCase
         $clearResponse = $this->actingAs($this->user)->delete(route('notifications.clear_all'));
         $clearResponse->assertRedirect();
         $this->assertCount(0, $this->user->fresh()->notifications);
+    }
+
+    public function test_seller_portal_notification_center_renders_in_dashboard(): void
+    {
+        $sellerUser = User::factory()->create([
+            'email' => 'seller.notif@example.com',
+        ]);
+        $sellerUser->assignRole('seller_owner');
+
+        $seller = Seller::factory()->create([
+            'user_id' => $sellerUser->id,
+            'business_name' => 'TechZone Seller Ltd',
+        ]);
+
+        Store::factory()->create([
+            'seller_id' => $seller->id,
+            'name' => 'TechZone Flagship Store',
+        ]);
+
+        // Send a seller notification
+        $sellerUser->notify(new UnifiedNotification('order_confirmed', [
+            'order_number' => 'ORD-99999',
+            'amount' => '4,999.00',
+        ], ['database']));
+
+        // Access via seller route
+        $response = $this->actingAs($sellerUser)->get(route('seller.notifications.index'));
+        $response->assertOk();
+        $response->assertSee('Notifications &amp; Alerts', false);
+        $response->assertSee('TechZone Seller Ltd');
+        $response->assertSee('ORD-99999');
+
+        // Mark as read in seller context
+        $notification = $sellerUser->fresh()->unreadNotifications->first();
+        $readResponse = $this->actingAs($sellerUser)
+            ->from(route('seller.notifications.index'))
+            ->post(route('notifications.read', $notification->id));
+        $readResponse->assertRedirect(route('seller.notifications.index'));
+        $this->assertCount(0, $sellerUser->fresh()->unreadNotifications);
     }
 
     public function test_user_notification_channel_preferences_update_and_routing(): void

@@ -288,7 +288,7 @@
                                 </div>
                                 <div class="flex items-center space-x-2 text-[10px] pt-1">
                                     @if($store->accepts_quick_commerce)
-                                        <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold">10-30m Quick</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-bold">Express</span>
                                     @endif
                                     @if($store->accepts_pickup)
                                         <span class="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-bold">Store Pickup</span>

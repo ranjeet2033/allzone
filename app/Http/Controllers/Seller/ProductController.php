@@ -270,24 +270,33 @@ class ProductController extends Controller
             $flattened = [];
 
             foreach ($rootCategories as $root) {
+                $rootImg = $root->image ? asset('storage/' . $root->image) : asset('storage/categories/refrigerators-freezers.svg');
                 $flattened[] = [
                     'id' => $root->id,
                     'name' => $root->name,
                     'path' => $root->name,
+                    'image' => $root->image,
+                    'image_url' => $rootImg,
                 ];
 
                 foreach ($root->children as $child) {
+                    $childImg = $child->image ? asset('storage/' . $child->image) : $rootImg;
                     $flattened[] = [
                         'id' => $child->id,
                         'name' => $child->name,
                         'path' => "{$root->name} &rarr; {$child->name}",
+                        'image' => $child->image,
+                        'image_url' => $childImg,
                     ];
 
                     foreach ($child->children as $subChild) {
+                        $subChildImg = $subChild->image ? asset('storage/' . $subChild->image) : $childImg;
                         $flattened[] = [
                             'id' => $subChild->id,
                             'name' => $subChild->name,
                             'path' => "{$root->name} &rarr; {$child->name} &rarr; {$subChild->name}",
+                            'image' => $subChild->image,
+                            'image_url' => $subChildImg,
                         ];
                     }
                 }

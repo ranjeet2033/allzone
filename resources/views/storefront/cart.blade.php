@@ -30,10 +30,10 @@
         }
      }">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <!-- Breadcrumb -->
         <nav class="flex items-center space-x-2 text-xs font-semibold text-slate-500 mb-6">
-            <a href="{{ route('home') }}" class="hover:text-indigo-600 transition">Home</a>
+            <a href="{{ route('home') }}" class="hover:text-blue-600 transition">Home</a>
             <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             <span class="text-slate-900 font-bold">Shopping Cart</span>
         </nav>
@@ -110,7 +110,7 @@
         @if ($summary['item_count'] === 0 && empty($summary['saved_items']))
             <!-- Empty Cart State -->
             <div class="bg-white rounded-3xl p-10 sm:p-16 text-center border border-slate-200 shadow-sm max-w-2xl mx-auto my-8">
-                <div class="w-24 h-24 mx-auto mb-6 rounded-3xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-500">
+                <div class="w-24 h-24 mx-auto mb-6 rounded-3xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
                     <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                     </svg>
@@ -121,7 +121,7 @@
                 </p>
                 <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
                     <a href="{{ route('home') }}"
-                       class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md shadow-indigo-500/20 active:scale-95 transition">
+                       class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md shadow-blue-600/20 active:scale-95 transition">
                         Start Shopping
                     </a>
                     <a href="{{ route('wishlist.index') }}"
@@ -138,13 +138,13 @@
                 <div class="lg:col-span-8 space-y-6">
 
                     <!-- Free Delivery Progress Card -->
-                    <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-indigo-500/10 border border-emerald-200/80">
+                    <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-600/10 border border-emerald-200/80">
                         <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-2">
                             <span class="flex items-center space-x-1.5">
                                 <span class="text-base">🚚</span>
                                 <span x-show="$store.cart.freeQualified" class="text-emerald-700">Congratulations! You qualify for <strong>FREE Delivery</strong></span>
                                 <span x-show="!$store.cart.freeQualified">
-                                    Add <strong class="text-indigo-600" x-text="$store.cart.formattedFreeRemaining || '{{ $summary['formatted_free_remaining'] }}'">{{ $summary['formatted_free_remaining'] }}</strong> more for <strong>FREE Delivery</strong>
+                                    Add <strong class="text-blue-600" x-text="$store.cart.formattedFreeRemaining || '{{ $summary['formatted_free_remaining'] }}'">{{ $summary['formatted_free_remaining'] }}</strong> more for <strong>FREE Delivery</strong>
                                 </span>
                             </span>
                             <span class="text-[11px] text-slate-500" x-text="'Threshold: ' + ($store.cart.freeThreshold ? '₹' + $store.cart.freeThreshold : '{{ format_currency($summary['free_delivery_threshold']) }}')"></span>
@@ -195,14 +195,11 @@
                                             </a>
 
                                             <div class="space-y-1">
-                                                <a href="{{ $item['slug'] ? route('product.show', $item['slug']) : '#' }}" class="text-sm font-extrabold text-slate-900 hover:text-indigo-600 transition line-clamp-1">
+                                                <a href="{{ $item['slug'] ? route('product.show', $item['slug']) : '#' }}" class="text-sm font-extrabold text-slate-900 hover:text-blue-600 transition line-clamp-1">
                                                     {{ $item['title'] }}
                                                 </a>
                                                 <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                                                     <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Variant: {{ $item['variant_name'] }}</span>
-                                                    @if ($item['is_quick_capable'])
-                                                        <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-bold text-[10px]">⚡ Quick Capable</span>
-                                                    @endif
                                                 </div>
 
                                                 <!-- Stock Warning -->
@@ -269,7 +266,7 @@
                                                 <form action="{{ route('cart.save-for-later', $item['id']) }}" method="POST">
                                                     @csrf
                                                     <button type="submit" @click.prevent="$store.cart.saveForLater({{ $item['id'] }})"
-                                                            class="text-indigo-600 hover:text-indigo-800 font-semibold hover:underline transition whitespace-nowrap cursor-pointer">
+                                                            class="text-blue-600 hover:text-indigo-800 font-semibold hover:underline transition whitespace-nowrap cursor-pointer">
                                                         Save for later
                                                     </button>
                                                 </form>
@@ -322,7 +319,7 @@
                                             @endif
                                         </div>
                                         <div class="flex-1 min-w-0 space-y-1">
-                                            <a href="{{ $saved['slug'] ? route('product.show', $saved['slug']) : '#' }}" class="text-xs font-bold text-slate-900 hover:text-indigo-600 line-clamp-1">
+                                            <a href="{{ $saved['slug'] ? route('product.show', $saved['slug']) : '#' }}" class="text-xs font-bold text-slate-900 hover:text-blue-600 line-clamp-1">
                                                 {{ $saved['title'] }}
                                             </a>
                                             <div class="text-[10px] text-slate-500">{{ $saved['variant_name'] }} • {{ setting('name', 'ALLZONE') }} Verified</div>
@@ -332,7 +329,7 @@
                                                 <form action="{{ route('cart.move-to-cart', $saved['id']) }}" method="POST">
                                                     @csrf
                                                     <button type="submit" @click.prevent="$store.cart.moveToCart({{ $saved['id'] }})"
-                                                            class="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold transition">
+                                                            class="px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold transition">
                                                         Move to Cart
                                                     </button>
                                                 </form>
@@ -389,11 +386,11 @@
                                 <div class="flex items-center space-x-2">
                                     <input type="text" name="coupon_code" x-model="couponInput"
                                            placeholder="Enter coupon code"
-                                           class="flex-1 uppercase text-xs font-extrabold tracking-wider px-3.5 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                           class="flex-1 uppercase text-xs font-extrabold tracking-wider px-3.5 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600"
                                            value="{{ $summary['coupon_code'] ?? '' }}">
                                     <button type="submit" @click.prevent="handleApplyCoupon()"
                                             :disabled="couponLoading"
-                                            class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md shadow-indigo-500/20 active:scale-95 transition disabled:opacity-50">
+                                            class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md shadow-blue-600/20 active:scale-95 transition disabled:opacity-50">
                                         <span x-show="!couponLoading">Apply</span>
                                         <span x-show="couponLoading" class="animate-pulse">...</span>
                                     </button>
@@ -409,10 +406,10 @@
                                             @foreach($publicCoupons as $pc)
                                                 <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100 text-xs">
                                                     <div>
-                                                        <span class="font-mono font-bold text-indigo-600">{{ $pc->code }}</span>
+                                                        <span class="font-mono font-bold text-blue-600">{{ $pc->code }}</span>
                                                         <span class="text-[11px] text-slate-600 ml-1">({{ $pc->formatted_discount }} off, min ₹{{ number_format($pc->min_order, 0) }})</span>
                                                     </div>
-                                                    <button type="button" @click="couponInput = '{{ $pc->code }}'; handleApplyCoupon()" class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+                                                    <button type="button" @click="couponInput = '{{ $pc->code }}'; handleApplyCoupon()" class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
                                                         Apply
                                                     </button>
                                                 </div>
@@ -473,7 +470,7 @@
                             <!-- Total Payable -->
                             <div class="flex items-center justify-between text-base font-black text-slate-900 pt-3 border-t border-slate-200">
                                 <span>Total Payable</span>
-                                <span class="text-indigo-600 text-lg" x-text="$store.cart.formattedTotalPayable || '{{ $summary['formatted_total_payable'] }}'">{{ $summary['formatted_total_payable'] }}</span>
+                                <span class="text-blue-600 text-lg" x-text="$store.cart.formattedTotalPayable || '{{ $summary['formatted_total_payable'] }}'">{{ $summary['formatted_total_payable'] }}</span>
                             </div>
                         </div>
 
@@ -486,7 +483,7 @@
 
                         <!-- Proceed to Checkout Button -->
                         <a href="{{ route('checkout.index') }}"
-                           class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-700 hover:to-indigo-700 text-white font-extrabold text-sm flex items-center justify-between shadow-lg shadow-emerald-500/25 active:scale-95 transition">
+                           class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-white font-extrabold text-sm flex items-center justify-between shadow-lg shadow-emerald-500/25 active:scale-95 transition">
                             <span>Proceed to Checkout</span>
                             <span class="flex items-center space-x-1">
                                 <span x-text="$store.cart.formattedTotalPayable || '{{ $summary['formatted_total_payable'] }}'">{{ $summary['formatted_total_payable'] }}</span>
@@ -501,7 +498,7 @@
                                 <span>100% Safe & Secure Payments (UPI, Cards, NetBanking, COD)</span>
                             </div>
                             <div class="flex items-center space-x-2">
-                                <svg class="w-4 h-4 text-indigo-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                                 <span>Easy Hyperlocal Returns & Rapid Payout Guarantee</span>
                             </div>
                         </div>
@@ -525,7 +522,7 @@
                 </div>
             </div>
             <a href="{{ route('checkout.index') }}"
-               class="py-3 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-700 hover:to-indigo-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition flex items-center space-x-1.5 whitespace-nowrap cursor-pointer">
+               class="py-3 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition flex items-center space-x-1.5 whitespace-nowrap cursor-pointer">
                 <span>Proceed to Checkout</span>
                 <span>&rarr;</span>
             </a>

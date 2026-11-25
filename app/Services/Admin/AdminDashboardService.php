@@ -9,6 +9,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\ProductStatus;
 use App\Enums\SellerStatus;
+use App\Enums\StandardFulfilmentStatus;
 use App\Enums\TicketStatus;
 use App\Models\Category;
 use App\Models\CommissionEntry;
@@ -69,7 +70,12 @@ class AdminDashboardService
             // 6. Pending Product Reviews (Queue)
             $pendingProducts = Product::where('status', ProductStatus::PENDING_REVIEW)->count();
 
-            // 7. Quick Commerce Orders
+            // 7. Pending Fulfilments & Dispatch Queue
+            $pendingFulfilments = FulfilmentOrder::whereIn('status', [
+                StandardFulfilmentStatus::PLACED,
+                StandardFulfilmentStatus::CONFIRMED
+            ])->count();
+
             $currentQuickOrders = FulfilmentOrder::where('fulfilment_type', FulfilmentType::QUICK)
                 ->whereBetween('created_at', [$currentStart, $currentEnd])
                 ->count();
@@ -116,10 +122,15 @@ class AdminDashboardService
                     'formatted' => number_format($pendingProducts),
                     'trend' => ['text' => $pendingProducts > 0 ? 'Awaiting audit' : 'All clear', 'type' => $pendingProducts > 0 ? 'down' : 'neutral'],
                 ],
+                'pending_fulfilments' => [
+                    'value' => $pendingFulfilments,
+                    'formatted' => number_format($pendingFulfilments),
+                    'trend' => ['text' => $pendingFulfilments > 0 ? 'Dispatch queue' : 'All dispatched', 'type' => $pendingFulfilments > 0 ? 'down' : 'neutral'],
+                ],
                 'quick_orders' => [
-                    'value' => $currentQuickOrders,
-                    'formatted' => number_format($currentQuickOrders),
-                    'trend' => $this->calculatePercentageTrend((float) $currentQuickOrders, (float) $previousQuickOrders),
+                    'value' => $pendingFulfilments,
+                    'formatted' => number_format($pendingFulfilments),
+                    'trend' => ['text' => $pendingFulfilments > 0 ? 'Dispatch queue' : 'All dispatched', 'type' => $pendingFulfilments > 0 ? 'down' : 'neutral'],
                 ],
                 'platform_commission' => [
                     'value' => $currentCommission,
@@ -235,11 +246,11 @@ class AdminDashboardService
             $pickup = $counts['pickup'] ?? 0;
 
             return [
-                'labels' => ['Standard Delivery', 'Quick Commerce (10-30m)', 'Store Pickup'],
+                'labels' => ['Standard Delivery (Shiprocket)', 'Direct / Express', 'Store Pickup'],
                 'datasets' => [
                     [
                         'data' => [$standard, $quick, $pickup],
-                        'backgroundColor' => ['#4f46e5', '#f59e0b', '#10b981'],
+                        'backgroundColor' => ['#0056D2', '#1D74F5', '#10b981'],
                         'borderWidth' => 0,
                     ],
                 ],
@@ -462,7 +473,7 @@ class AdminDashboardService
             fputcsv($handle, ['Total Customer Base', $stats['active_customers']['formatted'], $stats['active_customers']['trend']['text']]);
             fputcsv($handle, ['Pending KYC Approvals', $stats['pending_seller_approvals']['formatted'], $stats['pending_seller_approvals']['trend']['text']]);
             fputcsv($handle, ['Pending Product Reviews', $stats['pending_product_reviews']['formatted'], $stats['pending_product_reviews']['trend']['text']]);
-            fputcsv($handle, ['Quick Commerce Orders (10-30m)', $stats['quick_orders']['formatted'], $stats['quick_orders']['trend']['text']]);
+            fputcsv($handle, ['Pending Fulfilments & Dispatch', $stats['pending_fulfilments']['formatted'], $stats['pending_fulfilments']['trend']['text']]);
             fputcsv($handle, ['Platform Commission Earned', $stats['platform_commission']['formatted'], $stats['platform_commission']['trend']['text']]);
             fputcsv($handle, []);
 

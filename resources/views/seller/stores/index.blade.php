@@ -2,23 +2,30 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Header -->
-    <x-page-header 
-        title="Store Outlets & Fulfillment Hubs" 
-        subtitle="Manage multiple physical stores, dark stores, geo-coordinates, and operating hours."
-        :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Stores' => route('seller.stores.index')]"
-    >
-        <x-slot name="actions">
-            <x-button variant="outline" size="sm" href="{{ route('seller.stores.reports') }}">
+    <!-- ALLZONE Royal Blue Hero Banner (Matching Reference Design) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-md shadow-blue-700/15 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Store Outlets &amp; Fulfillment Hubs</h1>
+                <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">Manage multiple physical stores, dark stores, geo-coordinates, and operating hours.</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <x-button variant="outline" size="sm" href="{{ route('seller.stores.reports') }}" class="bg-white/10 hover:bg-white/20 text-white border-white/20">
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                 Outlet Analytics
             </x-button>
-            <x-button variant="primary" size="sm" href="{{ route('seller.stores.create') }}">
+            <x-button variant="primary" size="sm" href="{{ route('seller.stores.create') }}" class="bg-white text-[#0056D2] hover:bg-blue-50 border-white font-extrabold shadow-sm">
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                 Add Physical Outlet
             </x-button>
-        </x-slot>
-    </x-page-header>
+        </div>
+    </div>
 
     <!-- Metrics Strip -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -34,14 +41,14 @@
             :value="$activeCount" 
             icon="check-circle" 
             color="emerald"
-            helpText="Receiving quick commerce orders"
+            helpText="Receiving active store orders"
         />
         <x-stat-card 
-            label="Quick Commerce Hubs" 
+            label="Express Dispatch Hubs" 
             :value="$quickCount" 
             icon="bolt" 
-            color="amber"
-            helpText="10-30m instant delivery enabled"
+            color="blue"
+            helpText="Express local dispatch enabled"
         />
     </div>
 
@@ -101,7 +108,7 @@
                             <td class="py-3 px-4">
                                 <div class="flex items-center space-x-1.5">
                                     @if($st->accepts_quick_commerce)
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">⚡ 10-30m Quick</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">Express Dispatch</span>
                                     @endif
                                     @if($st->accepts_pickup)
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">Pickup</span>

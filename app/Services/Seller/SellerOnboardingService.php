@@ -61,8 +61,8 @@ class SellerOnboardingService
             ->orderBy('sort_order')
             ->get(['id', 'name', 'slug']);
 
-        // Check completion criteria per step
-        $step1Done = $user->isPhoneVerified() || $user->isEmailVerified();
+        // Check completion criteria per step (OTP verification removed - auto completed)
+        $step1Done = true;
         $step2Done = !empty($seller->business_name) && !empty($seller->legal_name) && !empty($seller->category_focus);
         $step3Done = !empty($seller->pan);
         $step4Done = $primaryBank !== null && !empty($primaryBank->account_no);

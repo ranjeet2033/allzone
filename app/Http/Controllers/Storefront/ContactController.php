@@ -26,9 +26,9 @@ class ContactController extends Controller
         return view('storefront.contact', [
             'appName' => setting('name', 'ALLZONE'),
             'companyName' => setting('company_name', 'SK Refrigeration'),
-            'supportEmail' => setting('support_email', 'support@allzone.in'),
-            'supportPhone' => setting('support_phone', '1800-ALLZONE'),
-            'officeAddress' => setting('office_address', 'Corporate Hub, India'),
+            'supportEmail' => setting('support_email', 'gatimaan.enterprises1986@gmail.com'),
+            'supportPhone' => setting('support_phone', '9839991773'),
+            'officeAddress' => setting('office_address', 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010'),
             'businessHours' => setting('business_hours', 'Monday - Sunday: 8:00 AM - 11:00 PM IST'),
         ]);
     }

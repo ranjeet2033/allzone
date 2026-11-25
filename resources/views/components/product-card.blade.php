@@ -65,6 +65,11 @@
         <!-- Top Badges Row: Discount & Wishlist -->
         <div class="absolute top-2 left-2 right-2 sm:top-2.5 sm:left-2.5 sm:right-2.5 flex items-start justify-between z-10 pointer-events-none">
             <div class="flex flex-col gap-1 items-start">
+                @if($product->is_sponsored ?? false)
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-black bg-slate-900/85 text-white backdrop-blur-xs shadow-2xs tracking-wider uppercase">
+                        Ad
+                    </span>
+                @endif
                 @if(!$inStock)
                     <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-black bg-slate-900/90 text-white shadow-xs tracking-wider backdrop-blur-xs">
                         OUT OF STOCK
@@ -100,7 +105,7 @@
         </div>
 
         <!-- Product Image Container -->
-        <a href="{{ route('product.show', $product->slug) }}" class="block relative aspect-square rounded-xl bg-gradient-to-b from-slate-50 to-slate-100/40 overflow-hidden mb-2 group-hover:scale-[1.01] transition-transform duration-300">
+        <a href="{{ route('product.show', $product->slug) . (($product->is_sponsored ?? false) ? '?from_ad=1' : '') }}" class="block relative aspect-square rounded-xl bg-gradient-to-b from-slate-50 to-slate-100/40 overflow-hidden mb-2 group-hover:scale-[1.01] transition-transform duration-300">
             <img src="{{ $imgUrl }}"
                  alt="{{ $product->title }}"
                  loading="lazy"

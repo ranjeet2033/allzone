@@ -5,7 +5,7 @@
 ])
 
 <div {{ $attributes->merge(['class' => 'p-8 sm:p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-800 flex flex-col items-center justify-center']) }}>
-    <div class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-800/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4 text-2xl shadow-xs">
+    <div class="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-800/40 text-[#0056D2] dark:text-blue-400 flex items-center justify-center mb-4 text-2xl shadow-xs">
         @if(isset($iconSlot))
             {{ $iconSlot }}
         @elseif($icon === 'refresh' || $icon === 'arrow-path')

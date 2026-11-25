@@ -159,7 +159,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input type="checkbox" name="is_quick_capable" value="1" {{ old('is_quick_capable', $product->is_quick_capable) ? 'checked' : '' }} class="rounded text-indigo-600 focus:ring-indigo-500">
-                    <span>Quick Commerce Capable (10-30m)</span>
+                    <span>Priority Express Capable</span>
                 </label>
 
                 <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">

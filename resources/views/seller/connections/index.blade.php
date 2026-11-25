@@ -72,7 +72,7 @@
                     </div>
                     <div class="flex items-center space-x-1.5">
                         <span class="text-emerald-500">✓</span>
-                        <span>10-30 min Quick Commerce radius</span>
+                        <span>Local dispatch service radius</span>
                     </div>
                     <div class="flex items-center space-x-1.5">
                         <span class="text-emerald-500">✓</span>

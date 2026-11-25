@@ -42,7 +42,7 @@
             class="{{ $dimensions['box'] }} {{ $roundedClass }} object-cover border border-slate-200 dark:border-slate-800 shadow-xs"
         />
     @else
-        <div class="{{ $dimensions['box'] }} {{ $roundedClass }} bg-gradient-to-tr from-indigo-600 to-indigo-400 text-white flex items-center justify-center font-bold tracking-tight shadow-xs select-none">
+        <div class="{{ $dimensions['box'] }} {{ $roundedClass }} bg-gradient-to-tr from-[#0056D2] to-blue-500 text-white flex items-center justify-center font-bold tracking-tight shadow-xs select-none">
             {{ $initials }}
         </div>
     @endif

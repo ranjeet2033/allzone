@@ -74,11 +74,20 @@ class SettingController extends Controller
             // General
             ['key' => 'name', 'value' => 'ALLZONE', 'group' => 'general', 'label' => 'Platform Store Name', 'type' => 'string'],
             ['key' => 'company_name', 'value' => 'SK Refrigeration', 'group' => 'general', 'label' => 'Operating Company / Entity Name', 'type' => 'string'],
+            ['key' => 'company_address', 'value' => 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010', 'group' => 'general', 'label' => 'Official Registered Address', 'type' => 'textarea'],
+            ['key' => 'office_address', 'value' => 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010', 'group' => 'general', 'label' => 'Business Office Address', 'type' => 'textarea'],
+            ['key' => 'company_gstin', 'value' => '03ASJPM4611Q1ZH', 'group' => 'general', 'label' => 'Company GSTIN Number', 'type' => 'string'],
+            ['key' => 'platform_gstin', 'value' => '03ASJPM4611Q1ZH', 'group' => 'general', 'label' => 'Platform GSTIN for Invoices', 'type' => 'string'],
             ['key' => 'currency', 'value' => 'INR', 'group' => 'general', 'label' => 'Primary Currency Code', 'type' => 'string'],
             ['key' => 'currency_symbol', 'value' => '₹', 'group' => 'general', 'label' => 'Currency Symbol', 'type' => 'string'],
             ['key' => 'timezone', 'value' => 'Asia/Kolkata', 'group' => 'general', 'label' => 'System Timezone', 'type' => 'string'],
-            ['key' => 'support_email', 'value' => 'support@allzone.in', 'group' => 'general', 'label' => 'Customer Support Email', 'type' => 'string'],
-            ['key' => 'support_phone', 'value' => '1800-ALLZONE', 'group' => 'general', 'label' => 'Customer Support Phone / Hotline', 'type' => 'string'],
+            ['key' => 'support_email', 'value' => 'gatimaan.enterprises1986@gmail.com', 'group' => 'general', 'label' => 'Customer Support Email', 'type' => 'string'],
+            ['key' => 'support_phone', 'value' => '9839991773', 'group' => 'general', 'label' => 'Customer Support Phone / Helpline', 'type' => 'string'],
+            ['key' => 'support_whatsapp', 'value' => '9839991773', 'group' => 'general', 'label' => 'Official WhatsApp Contact', 'type' => 'string'],
+            ['key' => 'brand_tagline', 'value' => 'Shop Smart • Live Better', 'group' => 'general', 'label' => 'Brand Tagline / Slogan', 'type' => 'string'],
+            ['key' => 'default_city', 'value' => 'Ludhiana', 'group' => 'general', 'label' => 'Default Operational City', 'type' => 'string'],
+            ['key' => 'default_state', 'value' => 'Punjab', 'group' => 'general', 'label' => 'Default Operational State', 'type' => 'string'],
+            ['key' => 'default_pincode', 'value' => '141010', 'group' => 'general', 'label' => 'Default Pincode', 'type' => 'string'],
 
             // SEO
             ['key' => 'meta_title', 'value' => 'ALLZONE - Multi-Vendor Marketplace | SK Refrigeration', 'group' => 'seo', 'label' => 'Default SEO Meta Title', 'type' => 'string'],

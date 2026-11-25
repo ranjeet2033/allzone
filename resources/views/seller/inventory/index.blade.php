@@ -2,25 +2,28 @@
 
 @section('content')
 <div class="space-y-6" x-data="sellerInventoryManager()">
-    <!-- Header -->
-    <x-page-header 
-        title="Store Inventory & Stock Balances" 
-        subtitle="Real-time multi-location physical store & warehouse inventory balances, atomic reservations, and audit history."
-        :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Inventory' => '#']"
-    >
-        <x-slot name="actions">
-            <x-button variant="outline" size="sm" href="{{ route('seller.inventory.export', request()->query()) }}">
+    <!-- ALLZONE Royal Blue Hero Banner (Matching Reference Design) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-md shadow-blue-700/15 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Store Inventory &amp; Stock Balances</h1>
+                <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">Real-time multi-location physical store &amp; warehouse inventory balances and atomic reservations.</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <x-button variant="outline" size="sm" href="{{ route('seller.inventory.export', request()->query()) }}" class="bg-white/10 hover:bg-white/20 text-white border-white/20">
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 Export CSV
-            </x-button>
-            <x-button variant="outline" size="sm" href="{{ route('seller.inventory.sample_csv') }}">
-                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                Sample CSV
             </x-button>
             <button 
                 type="button" 
                 @click="openImportModal = true"
-                class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-slate-50 transition flex items-center space-x-1.5"
+                class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/20 transition flex items-center space-x-1.5 cursor-pointer"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
                 <span>Bulk CSV Import</span>
@@ -28,13 +31,13 @@
             <button 
                 type="button" 
                 @click="openTransferModal = true"
-                class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/20 transition flex items-center space-x-1.5"
+                class="px-3.5 py-1.5 rounded-xl bg-white text-[#0056D2] hover:bg-blue-50 font-black text-xs shadow-md transition flex items-center space-x-1.5 cursor-pointer"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
                 <span>Transfer Stock</span>
             </button>
-        </x-slot>
-    </x-page-header>
+        </div>
+    </div>
 
     @if (session('success'))
         <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center space-x-2">
@@ -425,8 +428,8 @@
 
                 <div class="pt-2">
                     <label class="flex items-center space-x-2 cursor-pointer">
-                        <input type="checkbox" x-model="editForm.is_quick_available" class="rounded text-amber-500" />
-                        <span class="font-bold text-slate-800 dark:text-slate-200">⚡ Available for 10-30m Quick Delivery</span>
+                        <input type="checkbox" x-model="editForm.is_quick_available" class="rounded text-blue-600" />
+                        <span class="font-bold text-slate-800 dark:text-slate-200">Priority Express Dispatch Ready</span>
                     </label>
                 </div>
             </div>

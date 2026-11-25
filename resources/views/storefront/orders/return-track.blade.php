@@ -7,7 +7,7 @@
         <!-- Top Breadcrumbs & Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <a href="{{ route('orders.show', $order->order_number) }}" class="inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-700 transition mb-2">
+                <a href="{{ route('orders.show', $order->order_number) }}" class="inline-flex items-center text-xs font-bold text-blue-600 hover:text-blue-700 transition mb-2">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     Back to Order #{{ $order->order_number }}
                 </a>
@@ -63,7 +63,7 @@
             <div class="relative">
                 <div class="hidden sm:block absolute top-1/2 left-0 right-0 h-1 bg-slate-200 -translate-y-1/2 z-0"></div>
                 <div 
-                    class="hidden sm:block absolute top-1/2 left-0 h-1 bg-indigo-600 -translate-y-1/2 z-0 transition-all duration-500"
+                    class="hidden sm:block absolute top-1/2 left-0 h-1 bg-blue-600 -translate-y-1/2 z-0 transition-all duration-500"
                     style="width: {{ min(100, max(0, (($currentRank - 1) / (count($stages) - 1)) * 100)) }}%;"
                 ></div>
 
@@ -76,7 +76,7 @@
                         @endphp
                         <div class="flex sm:flex-col items-center sm:text-center space-x-3 sm:space-x-0">
                             <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition shrink-0
-                                {{ $isComplete ? 'bg-emerald-600 text-white' : ($isCurrent ? ($isRejected ? 'bg-rose-600 text-white animate-pulse' : 'bg-indigo-600 text-white ring-4 ring-indigo-100') : 'bg-slate-200 text-slate-500') }}
+                                {{ $isComplete ? 'bg-emerald-600 text-white' : ($isCurrent ? ($isRejected ? 'bg-rose-600 text-white animate-pulse' : 'bg-blue-600 text-white ring-4 ring-blue-100') : 'bg-slate-200 text-slate-500') }}
                             ">
                                 @if($isComplete)
                                     ✓
@@ -85,7 +85,7 @@
                                 @endif
                             </div>
                             <div class="sm:mt-2">
-                                <div class="text-xs font-black {{ $isCurrent ? ($isRejected ? 'text-rose-600' : 'text-indigo-600') : ($isComplete ? 'text-slate-900' : 'text-slate-400') }}">
+                                <div class="text-xs font-black {{ $isCurrent ? ($isRejected ? 'text-rose-600' : 'text-blue-600') : ($isComplete ? 'text-slate-900' : 'text-slate-400') }}">
                                     {{ $st['label'] }}
                                 </div>
                                 <div class="text-[10px] text-slate-400 hidden sm:block max-w-[100px]">{{ $st['desc'] }}</div>
@@ -96,15 +96,15 @@
             </div>
 
             @if($return->pickup_waybill)
-                <div class="mt-8 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="mt-8 p-4 rounded-2xl bg-blue-50/70 border border-indigo-200/80 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div class="flex items-center space-x-2.5">
                         <span class="text-xl">🚚</span>
                         <div>
-                            <span class="font-bold text-indigo-950">Reverse Logistics Waybill:</span>
-                            <span class="font-mono font-black text-indigo-700 ml-1">{{ $return->pickup_waybill }}</span>
+                            <span class="font-bold text-blue-950">Reverse Logistics Waybill:</span>
+                            <span class="font-mono font-black text-blue-700 ml-1">{{ $return->pickup_waybill }}</span>
                         </div>
                     </div>
-                    <span class="px-2.5 py-1 bg-white text-indigo-700 font-bold rounded-lg border border-indigo-200 text-[11px]">
+                    <span class="px-2.5 py-1 bg-white text-blue-700 font-bold rounded-lg border border-indigo-200 text-[11px]">
                         {{ setting('name', 'ALLZONE') }} Cargo Logistics
                     </span>
                 </div>
@@ -165,8 +165,9 @@
                             <div class="text-[10px] font-bold uppercase text-slate-400 mb-2">Uploaded Verification Photos</div>
                             <div class="grid grid-cols-4 gap-3">
                                 @foreach($return->photos as $p)
-                                    <a href="{{ $p }}" target="_blank" class="block aspect-square rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 hover:opacity-90 transition">
-                                        <img src="{{ $p }}" class="w-full h-full object-cover">
+                                    @php $pUrl = image_url($p); @endphp
+                                    <a href="{{ $pUrl }}" target="_blank" class="block aspect-square rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 hover:opacity-90 transition">
+                                        <img src="{{ $pUrl }}" alt="Return proof" class="w-full h-full object-cover" onerror="this.src='{{ asset('images/placeholder-banner.svg') }}'">
                                     </a>
                                 @endforeach
                             </div>

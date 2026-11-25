@@ -27,8 +27,8 @@ Route::get('/healthz', [\App\Http\Controllers\HealthCheckController::class, 'che
 // Storefront Home
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Quick Commerce Discovery (Blueprint Section 11)
-Route::get('/quick', [\App\Http\Controllers\Storefront\QuickCommerceController::class, 'index'])->name('quick.index');
+// Quick Commerce Discovery (Disabled - redirects to home)
+Route::get('/quick', fn () => redirect()->route('home'))->name('quick.index');
 Route::get('/api/v1/quick/nearby', [\App\Http\Controllers\Storefront\QuickCommerceController::class, 'nearbyStoresApi'])->name('quick.nearby_api');
 // Order Tracking Redirect for Legacy URLs
 Route::get('/orders/{order}/live-tracking', function (\App\Models\Order $order) {

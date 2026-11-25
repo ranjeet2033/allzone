@@ -11,8 +11,8 @@
 @php
     $colorClasses = [
         'primary' => [
-            'icon' => 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/40',
-            'badge' => 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60',
+            'icon' => 'bg-blue-50 dark:bg-blue-950/60 text-[#0056D2] dark:text-blue-400 border border-blue-100 dark:border-blue-800/40',
+            'badge' => 'bg-blue-50 dark:bg-blue-950/50 text-[#0056D2] dark:text-blue-300 border-blue-200 dark:border-blue-800/60',
         ],
         'emerald' => [
             'icon' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800/40',

@@ -15,9 +15,9 @@
     />
 
     <!-- Favicons -->
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
 
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,13 +44,85 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
 
-    @if(file_exists(public_path('build/manifest.json')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        <!-- Safe Fallback if Vite build bundle is missing or being synced -->
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    @php
+        $manifestPath = public_path('build/manifest.json');
+        $buildCss = null;
+        $buildJs = null;
+        if (file_exists($manifestPath)) {
+            $manifestData = json_decode(file_get_contents($manifestPath), true);
+            $buildCss = $manifestData['resources/css/app.css']['file'] ?? null;
+            $buildJs = $manifestData['resources/js/app.js']['file'] ?? null;
+        }
+    @endphp
+
+    @if($buildCss)
+        <link rel="stylesheet" href="{{ asset('build/' . $buildCss) }}">
     @endif
+    @if($buildJs)
+        <script type="module" src="{{ asset('build/' . $buildJs) }}"></script>
+    @endif
+
+    <!-- Tailwind CSS with ALLZONE Royal Blue Brand System -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#EFF6FF',
+                            100: '#DBEAFE',
+                            200: '#BFDBFE',
+                            300: '#93C5FD',
+                            400: '#60A5FA',
+                            500: '#2563EB',
+                            600: '#0056D2',
+                            700: '#0044A8',
+                            800: '#1E40AF',
+                            900: '#1E3A8A',
+                            950: '#172554',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- Global SVG Safety Dimensions & Dropdown Styles -->
+    <style>
+        [x-cloak] { display: none !important; }
+        svg { display: inline-block; vertical-align: middle; }
+        svg:not([width]) { max-width: 100%; }
+        .w-3 { width: 0.75rem !important; height: 0.75rem !important; }
+        .w-3\.5 { width: 0.875rem !important; height: 0.875rem !important; }
+        .w-4 { width: 1rem !important; height: 1rem !important; }
+        .w-5 { width: 1.25rem !important; height: 1.25rem !important; }
+        .w-6 { width: 1.5rem !important; height: 1.5rem !important; }
+        .w-7 { width: 1.75rem !important; height: 1.75rem !important; }
+        .w-8 { width: 2rem !important; height: 2rem !important; }
+        .w-10 { width: 2.5rem !important; height: 2.5rem !important; }
+        .w-12 { width: 3rem !important; height: 3rem !important; }
+        .w-14 { width: 3.5rem !important; height: 3.5rem !important; }
+        .w-16 { width: 4rem !important; height: 4rem !important; }
+
+        /* Pure CSS Instant Hover Submenu System */
+        .cat-hover-group:hover > .cat-hover-panel,
+        .mega-hover-group:hover > .mega-hover-panel {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+            transform: translateY(0) !important;
+        }
+    </style>
+
+    <!-- Force Clean High-Contrast Light Mode -->
+    <script>
+        document.documentElement.classList.remove('dark');
+        try { localStorage.setItem('theme', 'light'); } catch(e) {}
+    </script>
 </head>
 <body class="min-h-full flex flex-col font-sans antialiased text-slate-800 bg-slate-50 pb-24 sm:pb-0 overflow-x-hidden"
       x-data="{
@@ -58,19 +130,32 @@
         megaMenuOpen: false
       }">
 
+    @php
+        $categoriesList = $categories ?? $navCategories ?? collect();
+        if ($categoriesList->isEmpty()) {
+            $categoriesList = \App\Models\Category::where(function ($q) {
+                    $q->whereNull('parent_id')->orWhere('parent_id', 0);
+                })
+                ->where('is_active', true)
+                ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')])
+                ->orderBy('sort_order')
+                ->get();
+        }
+    @endphp
+
     <!-- Top Announcement Bar -->
-    <div class="bg-slate-950 text-slate-200 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold shadow-inner border-b border-slate-800">
-        <div class="max-w-7xl mx-auto w-full flex items-center justify-between">
+    <div class="bg-[#0044A8] text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold border-b border-blue-800/40">
+        <div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto w-full flex items-center justify-between px-2 sm:px-4">
             <div class="flex items-center space-x-2 min-w-0">
-                <span class="inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse flex-shrink-0"></span>
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-300 animate-pulse flex-shrink-0"></span>
                 <span class="truncate text-[11px] sm:text-xs">
                     <span class="sm:hidden">⚡ <strong>ALLZONE:</strong> Genuine Electronics &amp; Appliances by SK Refrigeration</span>
                     <span class="hidden sm:inline">⚡ <strong>ALLZONE Electronics:</strong> 100% Genuine Products • Brand Warranty • Express Doorstep Dispatch • Certified Installation</span>
                 </span>
             </div>
-            <div class="hidden sm:flex items-center space-x-6 text-xs font-medium text-slate-300">
-                <span>Free delivery on orders over <strong class="text-blue-400">{{ format_currency(setting('free_delivery_threshold', 499)) }}</strong></span>
-                <a href="{{ route('seller.dashboard') }}" class="hover:text-blue-400 transition">Sell on {{ setting('name', 'ALLZONE') }}</a>
+            <div class="hidden sm:flex items-center space-x-6 text-xs font-medium text-blue-100">
+                <span>Free delivery on orders over <strong class="text-white">{{ format_currency(setting('free_delivery_threshold', 499)) }}</strong></span>
+                <a href="{{ route('seller.dashboard') }}" class="text-white font-bold hover:underline transition">Sell on {{ setting('name', 'ALLZONE') }}</a>
             </div>
         </div>
     </div>
@@ -95,49 +180,32 @@
             }
         }
     }">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
             <div class="flex items-center justify-between h-14 sm:h-20 gap-2 sm:gap-4">
 
                 <!-- Logo & Mobile Drawer Trigger -->
-                <div class="flex items-center space-x-1.5 sm:space-x-4 lg:space-x-6 min-w-0">
+                <div class="flex items-center space-x-2 sm:space-x-3 lg:space-x-4 min-w-0 shrink-0">
                     <button type="button"
                             @click="mobileCategoryOpen = true"
-                            class="sm:hidden p-1.5 rounded-xl text-slate-700 hover:text-indigo-600 hover:bg-slate-100 active:scale-95 transition flex-shrink-0"
+                            class="sm:hidden p-1.5 rounded-xl text-slate-700 hover:text-[#0056D2] hover:bg-slate-100 active:scale-95 transition flex-shrink-0"
                             aria-label="Open All Categories">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
 
-                    <a href="{{ route('home') }}" class="flex items-center space-x-1.5 sm:space-x-2.5 group min-w-0">
-                        <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-xs sm:text-lg shadow-md group-hover:scale-105 transition-transform flex-shrink-0 tracking-tighter">
-                            AZ
-                        </div>
-                        <div class="min-w-0">
-                            <span class="text-base sm:text-2xl font-black tracking-tight text-slate-900 group-hover:text-blue-600 transition truncate block leading-none">
-                                {{ setting('name', 'ALLZONE') }}
-                            </span>
-                            <span class="hidden sm:block text-[9px] font-bold text-slate-400 tracking-wider uppercase mt-0.5">Electronics &amp; Appliances • By {{ setting('company_name', 'SK Refrigeration') }}</span>
+                    <a href="{{ route('home') }}" class="flex items-center space-x-3 group shrink-0">
+                        <img src="{{ asset('images/allzone-official-logo.jpg') }}" 
+                             alt="{{ setting('name', 'ALLZONE') }}" 
+                             class="h-12 sm:h-14 w-12 sm:w-14 rounded-xl object-contain shadow-sm group-hover:scale-105 transition-transform shrink-0 border border-slate-200/90 bg-white p-0.5">
+                        <div class="flex flex-col justify-center min-w-0">
+                            <div class="flex items-center space-x-1.5 leading-none">
+                                <span class="text-2xl sm:text-3xl font-black tracking-tight text-[#0056D2] group-hover:text-[#0044A8] transition truncate block">
+                                    {{ setting('name', 'ALLZONE') }}
+                                </span>
+                                <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-blue-50 text-[#0056D2] border border-blue-200/80 leading-none">Official</span>
+                            </div>
+                            <span class="hidden sm:block text-[11px] font-semibold text-slate-500 tracking-tight mt-1 leading-none">Shop Smart • Live Better &bull; <strong class="text-slate-700">By {{ setting('company_name', 'SK Refrigeration') }}</strong></span>
                         </div>
                     </a>
-
-                    <!-- Location Selector Button (Desktop: md:flex) -->
-                    <button type="button"
-                            @click="$store.location.modalOpen = true"
-                            class="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 transition text-left flex-shrink-0">
-                        <div class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            </svg>
-                        </div>
-                        <div class="text-xs">
-                            <span class="block text-[10px] font-medium text-slate-400 uppercase tracking-wider">Deliver to</span>
-                            <span class="font-bold text-slate-900 flex items-center max-w-[140px] truncate" x-text="$store.location.current.address_label || 'Select Location'">
-                                {{ $location['address_label'] ?? (setting('default_city', 'Bengaluru') . ' ' . setting('default_pincode', '560001')) }}
-                            </span>
-                        </div>
-                        <svg class="w-3.5 h-3.5 text-slate-400 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
                 </div>
 
                 <!-- Big Omnisearch Bar with Tabs -->
@@ -208,9 +276,6 @@
                                                     <div class="text-xs font-semibold text-slate-900 line-clamp-1" x-text="item.title"></div>
                                                     <div class="text-[11px] text-slate-500">
                                                         <span x-text="item.brand || item.category || 'Product'"></span>
-                                                        <template x-if="item.is_quick">
-                                                            <span class="text-[10px] font-extrabold text-amber-600 ml-1">⚡ 15m</span>
-                                                        </template>
                                                     </div>
                                                 </div>
                                             </div>
@@ -284,7 +349,7 @@
                     <!-- Mini-Cart Drawer Trigger -->
                     <button type="button"
                             @click="$store.cart.toggleDrawer()"
-                            class="relative flex items-center justify-center p-2 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 active:scale-95 transition">
+                            class="relative flex items-center justify-center p-2 sm:px-3.5 sm:py-2 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white font-bold text-xs shadow-md shadow-blue-600/20 active:scale-95 transition">
                         <div class="relative flex items-center justify-center">
                             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -294,8 +359,8 @@
                                   class="absolute -top-2 -right-2 px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-black bg-amber-400 text-slate-950 shadow-sm">
                             </span>
                         </div>
-                        <div class="hidden md:block text-left pl-1">
-                            <div class="text-[10px] text-emerald-100 font-medium">My Cart</div>
+                        <div class="hidden md:block text-left pl-1.5">
+                            <div class="text-[10px] text-blue-100 font-medium">My Cart</div>
                             <div class="text-xs font-black tracking-tight" x-text="$store.cart.formattedSubtotal || '₹0.00'">₹0.00</div>
                         </div>
                     </button>
@@ -431,76 +496,136 @@
             </div>
         </div>
 
-        <!-- Mega-Menu Categories Ribbon -->
-        <nav class="border-t border-slate-100 bg-white hidden sm:block">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between h-11 text-xs">
-                    <!-- Mega Menu Trigger -->
-                    <div class="relative" @mouseleave="megaMenuOpen = false">
+        <!-- Mega-Menu & Subcategory Dropdowns Navigation Ribbon -->
+        <nav class="border-t border-slate-100 bg-white hidden sm:block relative z-30 shadow-xs">
+            <div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
+
+                    @php
+                        $categoriesList = $categories ?? $navCategories ?? collect();
+                        if ($categoriesList->isEmpty()) {
+                            $categoriesList = \App\Models\Category::where(function ($q) {
+                                    $q->whereNull('parent_id')->orWhere('parent_id', 0);
+                                })
+                                ->where('is_active', true)
+                                ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')])
+                                ->orderBy('sort_order')
+                                ->get();
+                        }
+                    @endphp
+
+                    <!-- ALL CATEGORIES Mega-Menu Trigger & Panel -->
+                    <div class="relative group mega-hover-group py-2.5 shrink-0"
+                         x-data="{ open: false }"
+                         @mouseenter="open = true"
+                         @mouseleave="open = false">
                         <button type="button"
-                                @mouseenter="megaMenuOpen = true"
-                                @click="megaMenuOpen = !megaMenuOpen"
-                                class="inline-flex items-center space-x-1.5 font-extrabold text-blue-600 hover:text-blue-800 pr-4 border-r border-slate-200 py-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                class="inline-flex items-center space-x-1.5 font-black text-[#0056D2] hover:text-[#0044A8] pr-4 border-r border-slate-200 cursor-pointer">
+                            <svg class="w-4 h-4 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />
                             </svg>
                             <span>ALL CATEGORIES</span>
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                            <svg class="w-3.5 h-3.5 text-[#0056D2] group-hover:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                         </button>
 
-                        <!-- Mega Menu Panel -->
-                        @php
-                            $categoriesList = $categories ?? $navCategories ?? collect();
-                        @endphp
-                        <div x-show="megaMenuOpen"
-                             x-transition
-                             class="absolute left-0 top-full w-[min(850px,calc(100vw-2rem))] max-w-[850px] bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 z-50 grid grid-cols-3 gap-6">
-                            @if($categoriesList->isNotEmpty())
-                                @foreach($categoriesList->take(6) as $cat)
-                                    <div class="space-y-2">
-                                        <a href="{{ route('category.show', $cat->slug) }}" class="font-bold text-slate-900 hover:text-blue-600 flex items-center space-x-1.5 text-xs">
-                                            <span>{{ $cat->name }}</span>
-                                            @if($cat->is_quick_eligible)
-                                                <span class="text-[9px] font-extrabold text-blue-500">⚡</span>
+                        <!-- Mega Menu Panel (Pure CSS Instant Hover + Zero-Gap Hover Bridge) -->
+                        <div class="mega-hover-panel absolute left-0 top-full pt-1 hidden group-hover:block z-50 pointer-events-auto"
+                             :class="{ '!block': open }">
+                            <div class="w-[min(1080px,calc(100vw-3rem))] bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 max-h-[540px] overflow-y-auto">
+                                @if($categoriesList->isNotEmpty())
+                                    @foreach($categoriesList as $cat)
+                                        <div class="space-y-2">
+                                            <a href="{{ route('category.show', $cat->slug) }}" class="font-black text-slate-900 hover:text-[#0056D2] flex items-center justify-between text-xs pb-1 border-b border-slate-100 group/cat">
+                                                <span>{{ $cat->name }}</span>
+                                                <span class="text-slate-300 group-hover/cat:text-[#0056D2] group-hover/cat:translate-x-0.5 transition-transform text-[11px]">&rarr;</span>
+                                            </a>
+                                            @if($cat->children && $cat->children->isNotEmpty())
+                                                <ul class="space-y-1 pl-1 text-slate-600 text-[11px]">
+                                                    @foreach($cat->children->take(5) as $sub)
+                                                        <li>
+                                                            <a href="{{ route('category.show', $sub->slug) }}" class="hover:text-[#0056D2] hover:underline block py-0.5 transition">
+                                                                {{ $sub->name }}
+                                                            </a>
+                                                        </li>
+                                                    @endforeach
+                                                    @if($cat->children->count() > 5)
+                                                        <li>
+                                                            <a href="{{ route('category.show', $cat->slug) }}" class="text-[10px] font-bold text-[#0056D2] hover:underline block pt-0.5">
+                                                                +{{ $cat->children->count() - 5 }} more &rarr;
+                                                            </a>
+                                                        </li>
+                                                    @endif
+                                                </ul>
                                             @endif
-                                        </a>
-                                        @if($cat->children && $cat->children->isNotEmpty())
-                                            <ul class="space-y-1.5 pl-2 text-slate-500 text-[11px]">
-                                                @foreach($cat->children->take(4) as $sub)
-                                                    <li>
-                                                        <a href="{{ route('category.show', $sub->slug) }}" class="hover:text-blue-600 hover:underline">
-                                                            {{ $sub->name }}
-                                                        </a>
-                                                    </li>
-                                                @endforeach
-                                            </ul>
-                                        @endif
-                                    </div>
-                                @endforeach
-                            @endif
+                                        </div>
+                                    @endforeach
+                                @endif
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Quick Category Pills -->
-                    <div class="flex items-center space-x-5 overflow-x-auto no-scrollbar font-semibold text-slate-600">
-                        <a href="{{ route('category.show', 'refrigerators-freezers') }}" class="text-blue-600 hover:text-blue-800 flex items-center space-x-1 flex-shrink-0 font-bold">
-                            <span>❄️ Cooling Solutions</span>
-                        </a>
-                        <a href="{{ route('category.show', 'mobiles-smartphones') }}" class="hover:text-blue-600 flex-shrink-0">Smartphones</a>
-                        <a href="{{ route('category.show', 'televisions') }}" class="hover:text-blue-600 flex-shrink-0">Smart TVs</a>
-                        <a href="{{ route('category.show', 'air-conditioners') }}" class="hover:text-blue-600 flex-shrink-0">Air Conditioners</a>
-                        <a href="{{ route('category.show', 'laptops-computers') }}" class="hover:text-blue-600 flex-shrink-0">Laptops</a>
-                        <a href="{{ route('category.show', 'audio-headphones') }}" class="hover:text-blue-600 flex-shrink-0">Audio</a>
-                        <a href="{{ route('category.show', 'home-appliances') }}" class="hover:text-blue-600 flex-shrink-0">Appliances</a>
-                        <a href="{{ route('category.show', 'computer-accessories') }}" class="hover:text-blue-600 flex-shrink-0">Accessories</a>
-                        <a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="hover:text-rose-600 flex-shrink-0">Top Deals</a>
-                        <a href="{{ route('search', ['tab' => 'brands']) }}" class="hover:text-blue-600 flex-shrink-0">Brands</a>
+                    <!-- Individual Category Items with Individual Submenu Hover Dropdowns -->
+                    <div class="flex items-center space-x-1 sm:space-x-1.5 lg:space-x-2">
+                        @if($categoriesList->isNotEmpty())
+                            @foreach($categoriesList->take(8) as $navCat)
+                                <div class="relative group cat-hover-group py-2.5"
+                                     x-data="{ open: false }"
+                                     @mouseenter="open = true"
+                                     @mouseleave="open = false">
+                                    <a href="{{ route('category.show', $navCat->slug) }}" 
+                                       class="px-2.5 py-1 rounded-lg text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/70 font-semibold transition flex items-center space-x-1 whitespace-nowrap">
+                                        <span>{{ $navCat->name }}</span>
+                                        @if($navCat->children && $navCat->children->isNotEmpty())
+                                            <svg class="w-3 h-3 text-slate-400 group-hover:text-[#0056D2] group-hover:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        @endif
+                                    </a>
+
+                                    @if($navCat->children && $navCat->children->isNotEmpty())
+                                        <!-- Hover Submenu Dropdown Card -->
+                                        <div class="cat-hover-panel absolute left-0 top-full pt-1 hidden group-hover:block z-50 pointer-events-auto"
+                                             :class="{ '!block': open }">
+                                            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 min-w-[280px] sm:min-w-[340px] max-w-[420px]">
+                                                <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
+                                                    <span class="text-xs font-black text-slate-900">{{ $navCat->name }}</span>
+                                                    <a href="{{ route('category.show', $navCat->slug) }}" class="text-[11px] font-bold text-[#0056D2] hover:underline">
+                                                        View All &rarr;
+                                                    </a>
+                                                </div>
+
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 max-h-[340px] overflow-y-auto pr-1">
+                                                    @foreach($navCat->children as $subCat)
+                                                        <a href="{{ route('category.show', $subCat->slug) }}" 
+                                                           class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-700 hover:text-[#0056D2] hover:bg-blue-50 transition truncate">
+                                                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
+                                                            <span class="truncate">{{ $subCat->name }}</span>
+                                                        </a>
+                                                    @endforeach
+                                                </div>
+
+                                                <div class="mt-3 pt-2.5 border-t border-slate-100 bg-slate-50/70 -mx-4 -mb-4 px-4 py-2.5 rounded-b-2xl flex items-center justify-between text-[11px]">
+                                                    <span class="text-slate-500 font-medium">{{ $navCat->children->count() }} subcategories</span>
+                                                    <a href="{{ route('category.show', $navCat->slug) }}" class="font-bold text-[#0056D2] hover:underline flex items-center space-x-1">
+                                                        <span>Browse all items</span>
+                                                        <span>&rarr;</span>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        @endif
+
+                        <a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="px-2.5 py-1 rounded-lg hover:text-rose-600 hover:bg-rose-50 flex-shrink-0 whitespace-nowrap font-bold text-rose-600 transition">⚡ Top Deals</a>
+                        <a href="{{ route('search', ['tab' => 'brands']) }}" class="px-2.5 py-1 rounded-lg hover:text-[#0056D2] hover:bg-blue-50/70 flex-shrink-0 whitespace-nowrap transition">Brands</a>
                     </div>
 
                     <!-- Customer Support Hotline -->
-                    <div class="hidden xl:flex items-center space-x-1 text-slate-400 font-medium">
-                        <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                        <span>Support: {{ setting('support_phone', '1800-ALLZONE') }}</span>
+                    <div class="hidden xl:flex items-center space-x-1.5 text-slate-500 font-medium py-2.5 shrink-0 pl-3 border-l border-slate-200">
+                        <svg class="w-3.5 h-3.5 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                        <span class="text-[11px]">Support: <strong class="text-slate-800">{{ setting('support_phone', '9839991773') }}</strong></span>
                     </div>
                 </div>
             </div>
@@ -820,7 +945,7 @@
     <!-- Mobile Categories Offcanvas Drawer -->
     <div x-show="mobileCategoryOpen"
          x-cloak
-         class="fixed inset-0 z-50 overflow-hidden sm:hidden"
+         class="fixed inset-0 z-[100] overflow-hidden sm:hidden"
          role="dialog" aria-modal="true"
          x-data="{ activeCat: null }">
         
@@ -833,7 +958,7 @@
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
              @click="mobileCategoryOpen = false"
-             class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"></div>
+             class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
 
         <div class="fixed inset-y-0 left-0 max-w-full flex pr-8">
             <div x-show="mobileCategoryOpen"
@@ -846,23 +971,21 @@
                  class="w-[88vw] max-w-[340px] bg-white shadow-2xl flex flex-col h-full">
 
                 <!-- Drawer Header: User Profile / Welcome -->
-                <div class="p-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between flex-shrink-0 shadow-sm">
+                <div class="p-4 bg-[#0044A8] text-white flex items-center justify-between flex-shrink-0 shadow-md border-b border-blue-900/40">
                     <div class="flex items-center space-x-3 min-w-0">
                         @auth
-                            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-black text-sm flex items-center justify-center shadow-md flex-shrink-0">
+                            <div class="w-10 h-10 rounded-xl bg-white text-[#0056D2] font-black text-base flex items-center justify-center shadow-md flex-shrink-0">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                             </div>
                             <div class="min-w-0">
-                                <p class="text-[10px] text-blue-300 font-medium uppercase tracking-wider">Hello,</p>
-                                <h3 class="font-extrabold text-sm text-white truncate">{{ auth()->user()->name }}</h3>
+                                <span class="text-[10px] text-blue-200 font-semibold uppercase tracking-wider block leading-tight">Hello,</span>
+                                <h3 class="font-black text-sm text-white truncate leading-tight mt-0.5">{{ auth()->user()->name }}</h3>
                             </div>
                         @else
-                            <div class="w-10 h-10 rounded-xl bg-white/10 text-white font-extrabold text-lg flex items-center justify-center shadow-md flex-shrink-0">
-                                🛍️
-                            </div>
+                            <img src="{{ asset('images/allzone-official-logo.jpg') }}" alt="ALLZONE" class="w-10 h-10 rounded-xl object-contain bg-white p-0.5 shadow-md flex-shrink-0">
                             <div class="min-w-0">
-                                <h3 class="font-extrabold text-sm text-white">{{ setting('name', 'ALLZONE') }} Menu</h3>
-                                <a href="{{ route('login') }}" class="text-[11px] text-amber-400 font-bold hover:underline flex items-center space-x-1">
+                                <h3 class="font-extrabold text-sm text-white">{{ setting('name', 'ALLZONE') }}</h3>
+                                <a href="{{ route('login') }}" class="text-[11px] text-amber-300 font-bold hover:underline flex items-center space-x-1">
                                     <span>Sign in for best deals</span>
                                     <span>&rarr;</span>
                                 </a>
@@ -871,36 +994,38 @@
                     </div>
                     <button type="button"
                             @click="mobileCategoryOpen = false"
-                            class="p-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/10 active:scale-95 transition flex-shrink-0"
+                            class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition active:scale-95 flex-shrink-0 cursor-pointer shadow-xs"
                             aria-label="Close Navigation">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
 
-                <!-- Quick Navigation Strip -->
-                <div class="p-3 bg-slate-50 border-b border-slate-200 grid grid-cols-2 gap-2 text-center text-xs flex-shrink-0">
-                    <a href="{{ route('home') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/80 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700 transition flex flex-col items-center">
-                        <span class="text-base mb-0.5">🏠</span>
-                        <span class="text-[10px] font-bold text-slate-800">Home</span>
+                <!-- Quick Navigation Strip (4 Clean Action Tiles) -->
+                <div class="p-3 bg-slate-50 border-b border-slate-200 grid grid-cols-4 gap-1.5 text-center text-xs flex-shrink-0">
+                    <a href="{{ route('home') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/50 text-slate-700 transition flex flex-col items-center">
+                        <span class="text-sm mb-0.5">🏠</span>
+                        <span class="text-[9px] font-bold text-slate-800">Home</span>
                     </a>
-                    {{--
-                    <a href="{{ route('quick.index') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/80 hover:border-amber-300 hover:bg-amber-50/40 text-slate-700 transition flex flex-col items-center">
-                        <span class="text-base mb-0.5">⚡</span>
-                        <span class="text-[10px] font-bold text-slate-800">Quick 15m</span>
+                    <a href="{{ route('search') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/50 text-slate-700 transition flex flex-col items-center">
+                        <span class="text-sm mb-0.5">⚡</span>
+                        <span class="text-[9px] font-bold text-slate-800">Explore</span>
                     </a>
-                    --}}
-                    <a href="{{ route('search') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40 text-slate-700 transition flex flex-col items-center">
-                        <span class="text-base mb-0.5">⚡</span>
-                        <span class="text-[10px] font-bold text-slate-800">Explore</span>
+                    <a href="{{ route('search', ['sort' => 'discount_desc']) }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-rose-300 hover:bg-rose-50/50 text-rose-600 transition flex flex-col items-center">
+                        <span class="text-sm mb-0.5">🔥</span>
+                        <span class="text-[9px] font-bold text-rose-600">Deals</span>
+                    </a>
+                    <a href="{{ route('orders.index') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/50 text-slate-700 transition flex flex-col items-center">
+                        <span class="text-sm mb-0.5">📦</span>
+                        <span class="text-[9px] font-bold text-slate-800">Orders</span>
                     </a>
                 </div>
 
                 <!-- Section Title -->
-                <div class="px-4 py-2 bg-slate-100/70 border-b border-slate-200/60 flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-slate-500 flex-shrink-0">
+                <div class="px-4 py-2 bg-slate-100/70 border-b border-slate-200/60 flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-slate-600 flex-shrink-0">
                     <span>Shop By Category</span>
-                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white text-indigo-600 border border-slate-200 shadow-2xs">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#0056D2] border border-blue-200">
                         {{ $categoriesList->count() }} Categories
                     </span>
                 </div>
@@ -953,11 +1078,12 @@
                                 <button type="button"
                                         @click="activeCat = (activeCat === {{ $cat->id }} ? null : {{ $cat->id }})"
                                         class="w-full p-3 flex items-center justify-between text-left hover:bg-slate-50/80 transition"
-                                        :class="activeCat === {{ $cat->id }} ? 'bg-indigo-50/40' : ''">
+                                        :class="activeCat === {{ $cat->id }} ? 'bg-blue-50/50' : ''">
                                     <div class="flex items-center space-x-2.5 min-w-0 pr-2">
-                                        <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-base flex-shrink-0 shadow-2xs">
-                                            @if($cat->image)
-                                                <img src="{{ asset('storage/' . $cat->image) }}" alt="{{ $cat->name }}" class="w-full h-full object-cover rounded-xl" />
+                                        <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-base flex-shrink-0 shadow-2xs overflow-hidden">
+                                            @if($cat->image_url)
+                                                <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+                                                <span style="display:none;" class="w-full h-full flex items-center justify-center">{{ $catIcon }}</span>
                                             @else
                                                 <span>{{ $catIcon }}</span>
                                             @endif
@@ -968,11 +1094,8 @@
                                         </div>
                                     </div>
                                     <div class="flex items-center space-x-1.5 flex-shrink-0">
-                                        @if($cat->is_quick_eligible)
-                                            <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">⚡ 15m</span>
-                                        @endif
                                         <svg class="w-4 h-4 text-slate-400 transition-transform duration-200"
-                                             :class="activeCat === {{ $cat->id }} ? 'rotate-180 text-indigo-600' : ''"
+                                             :class="activeCat === {{ $cat->id }} ? 'rotate-180 text-[#0056D2]' : ''"
                                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
                                         </svg>
@@ -983,9 +1106,10 @@
                                    @click="mobileCategoryOpen = false"
                                    class="w-full p-3 flex items-center justify-between text-left hover:bg-slate-50 transition">
                                     <div class="flex items-center space-x-2.5 min-w-0 pr-2">
-                                        <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-base flex-shrink-0 shadow-2xs">
-                                            @if($cat->image)
-                                                <img src="{{ asset('storage/' . $cat->image) }}" alt="{{ $cat->name }}" class="w-full h-full object-cover rounded-xl" />
+                                        <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-base flex-shrink-0 shadow-2xs overflow-hidden">
+                                            @if($cat->image_url)
+                                                <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+                                                <span style="display:none;" class="w-full h-full flex items-center justify-center">{{ $catIcon }}</span>
                                             @else
                                                 <span>{{ $catIcon }}</span>
                                             @endif
@@ -993,9 +1117,6 @@
                                         <span class="font-extrabold text-xs text-slate-900 block leading-tight">{{ $cat->name }}</span>
                                     </div>
                                     <div class="flex items-center space-x-1.5 flex-shrink-0">
-                                        @if($cat->is_quick_eligible)
-                                            <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">⚡ 15m</span>
-                                        @endif
                                         <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                     </div>
                                 </a>
@@ -1012,7 +1133,7 @@
                                     <!-- View All in Parent Category Link -->
                                     <a href="{{ route('category.show', $cat->slug) }}"
                                        @click="mobileCategoryOpen = false"
-                                       class="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs hover:bg-indigo-100 transition">
+                                       class="flex items-center justify-between px-3 py-2 rounded-xl bg-blue-50 text-[#0056D2] font-bold text-xs hover:bg-blue-100 transition">
                                         <span>All {{ $cat->name }} Products</span>
                                         <span class="text-xs">&rarr;</span>
                                     </a>
@@ -1021,9 +1142,9 @@
                                         @foreach($cat->children as $sub)
                                             <a href="{{ route('category.show', $sub->slug) }}"
                                                @click="mobileCategoryOpen = false"
-                                               class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:text-indigo-600 hover:bg-white transition group">
+                                               class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:text-[#0056D2] hover:bg-white transition group">
                                                 <span class="leading-snug pr-2">{{ $sub->name }}</span>
-                                                <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-indigo-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-[#0056D2] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                                                 </svg>
                                             </a>
@@ -1036,24 +1157,24 @@
                 </div>
 
                 <!-- Drawer Footer: Quick Profile / Support Links -->
-                <div class="p-3 bg-slate-100/90 border-t border-slate-200 flex-shrink-0 space-y-1 text-xs">
+                <div class="p-3 pb-20 sm:pb-3 bg-slate-100/95 border-t border-slate-200 flex-shrink-0 space-y-1.5 text-xs">
                     <div class="flex items-center justify-between px-2 py-1 text-slate-600">
-                        <a href="{{ route('pages.show', 'help-support') }}" @click="mobileCategoryOpen = false" class="hover:text-indigo-600 font-medium flex items-center space-x-1.5">
+                        <a href="{{ route('pages.show', 'help-support') }}" @click="mobileCategoryOpen = false" class="hover:text-[#0056D2] font-semibold flex items-center space-x-1.5">
                             <span>💬</span>
                             <span>Help & Support</span>
                         </a>
-                        <a href="{{ route('seller.dashboard') }}" @click="mobileCategoryOpen = false" class="text-amber-600 font-bold hover:underline flex items-center space-x-1">
+                        <a href="{{ route('seller.dashboard') }}" @click="mobileCategoryOpen = false" class="text-[#0056D2] font-extrabold hover:underline flex items-center space-x-1">
                             <span>Sell with us &rarr;</span>
                         </a>
                     </div>
                     @auth
-                        <div class="pt-1 border-t border-slate-200/80 flex items-center justify-between px-2">
-                            <a href="{{ route('customer.profile') }}" @click="mobileCategoryOpen = false" class="text-indigo-600 font-semibold hover:underline">
+                        <div class="pt-1.5 border-t border-slate-200/90 flex items-center justify-between px-2">
+                            <a href="{{ route('customer.profile') }}" @click="mobileCategoryOpen = false" class="text-[#0056D2] font-bold hover:underline">
                                 My Account &amp; Orders
                             </a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="text-rose-600 font-semibold hover:underline">Sign Out</button>
+                                <button type="submit" class="text-rose-600 font-bold hover:underline cursor-pointer">Sign Out</button>
                             </form>
                         </div>
                     @endauth
@@ -1166,18 +1287,21 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-6 sm:gap-8 py-8 sm:py-10">
                 <!-- Brand Info -->
                 <div class="md:col-span-2 space-y-4">
-                    <div class="flex items-center space-x-2 text-white font-black text-xl">
-                        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white text-base font-extrabold tracking-tighter">
-                            AZ
-                        </div>
+                    <div class="flex items-center space-x-3 text-white">
+                        <img src="{{ asset('images/allzone-official-logo.jpg') }}" alt="ALLZONE" class="w-12 h-12 rounded-xl object-contain bg-white p-0.5 shadow-md shrink-0">
                         <div class="leading-none">
-                            <span class="block text-lg font-black tracking-tight text-white">{{ setting('name', 'ALLZONE') }}</span>
-                            <span class="block text-[9px] font-bold text-slate-400 tracking-wider uppercase mt-0.5">{{ setting('company_name', 'SK Refrigeration') }}</span>
+                            <span class="block text-xl font-black tracking-tight text-white">{{ setting('name', 'ALLZONE') }}</span>
+                            <span class="block text-[10px] font-bold text-sky-400 tracking-wider uppercase mt-1">{{ setting('tagline', 'Shop Smart • Live Better') }}</span>
+                            <span class="block text-[9px] font-semibold text-slate-400 tracking-wide mt-0.5">Operated by {{ setting('company_name', 'SK Refrigeration') }}</span>
                         </div>
                     </div>
                     <p class="text-xs text-slate-400 leading-relaxed max-w-sm">
-                        Smart Multi-Vendor Electronics &amp; Appliances Marketplace operated by SK Refrigeration. Unifying top brand electronics, cooling solutions, certified installations, and reliable doorstep delivery.
+                        Smart Multi-Vendor Marketplace operated by <strong class="text-slate-300">{{ setting('company_name', 'SK Refrigeration') }}</strong>. Unifying top brand electronics, cooling solutions, certified appliances, and reliable doorstep delivery.
                     </p>
+                    <div class="text-[11px] text-slate-400 space-y-1">
+                        <div><strong>Registered Office:</strong> {{ setting('office_address', 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010') }}</div>
+                        <div><strong>GSTIN:</strong> {{ setting('platform_gstin', '03ASJPM4611Q1ZH') }}</div>
+                    </div>
                     <div class="pt-2">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-2">Subscribe to ALLZONE Weekly Deals</span>
                         <div class="flex max-w-xs">
@@ -1191,7 +1315,6 @@
                 <div>
                     <h5 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Platform Modes</h5>
                     <ul class="space-y-2 text-xs">
-                        {{-- <li><a href="{{ route('quick.index') }}" class="hover:text-white transition">⚡ Quick Commerce (10-30m)</a></li> --}}
                         <li><a href="{{ route('search') }}" class="hover:text-white transition">⚡ All Electronics Catalog</a></li>
                         <li><a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="hover:text-white transition">🔥 Marketplace Deals</a></li>
                         <li><a href="{{ route('search', ['tab' => 'brands']) }}" class="hover:text-white transition">✓ Verified Brand Stores</a></li>
@@ -1228,7 +1351,7 @@
             <!-- Bottom Copyright & Payment Badges -->
             <div class="border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
                 <div>
-                    &copy; {{ date('Y') }} {{ setting('name', 'ALLZONE') }} &bull; {{ setting('company_name', 'SK Refrigeration') }}. All rights reserved. &bull; Support: <span class="text-slate-300 font-semibold">{{ setting('support_phone', '1800-ALLZONE') }}</span>
+                    &copy; {{ date('Y') }} {{ setting('name', 'ALLZONE') }} &bull; {{ setting('company_name', 'SK Refrigeration') }}. All rights reserved. &bull; Helpline: <a href="tel:{{ setting('support_phone', '9839991773') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_phone', '9839991773') }}</a> &bull; Email: <a href="mailto:{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}</a>
                 </div>
                 <div class="flex items-center space-x-3 text-slate-400">
                     <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono">UPI</span>

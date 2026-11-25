@@ -54,6 +54,8 @@ class CustomerAuthController extends Controller
                 'phone' => $request->input('phone'),
                 'password' => Hash::make($request->input('password')),
                 'status' => UserStatus::ACTIVE,
+                'email_verified_at' => now(),
+                'phone_verified_at' => now(),
             ]);
 
             $user->assignRole('customer');

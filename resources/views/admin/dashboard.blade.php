@@ -2,31 +2,32 @@
 
 @section('content')
 <div class="space-y-6 sm:space-y-8" x-data="adminDashboard()" x-init="initDashboard()">
-    <!-- Page Header & Period Range Controls -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
+    <!-- Blue Gradient Operations Banner -->
+    <div class="rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-sm shadow-blue-600/20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <div class="flex items-center space-x-3 mb-1">
-                <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <div class="flex items-center space-x-2.5 mb-1">
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                     Central Operations & Command Hub
                 </h1>
-                <x-badge variant="success" dot pulse size="sm">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-100 border border-emerald-300/30">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-ping"></span>
                     Live Telemetry
-                </x-badge>
+                </span>
             </div>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                Omnichannel sales velocity, quick commerce fulfilment, merchant activity, and logistics health.
+            <p class="text-xs sm:text-sm text-blue-100">
+                Omnichannel sales velocity, merchant order dispatch, platform revenue, and logistics health.
             </p>
         </div>
 
         <!-- Range Filter Buttons, Refresh, and CSV Export -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <!-- Period Selector Pills -->
-            <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs">
+            <div class="inline-flex items-center p-1 rounded-xl bg-white/15 backdrop-blur-xs border border-white/20">
                 @foreach(['today' => 'Today', '7d' => '7 Days', '30d' => '30 Days', '90d' => '90 Days'] as $key => $title)
                     <button 
                         type="button"
                         @click="setRange('{{ $key }}')"
-                        :class="activeRange === '{{ $key }}' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 font-bold shadow-2xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium'"
+                        :class="activeRange === '{{ $key }}' ? 'bg-white text-[#0056D2] font-bold shadow-xs' : 'text-blue-100 hover:text-white font-medium'"
                         class="px-2.5 sm:px-3 py-1.5 text-xs rounded-lg transition-all duration-150 focus:outline-hidden"
                     >
                         {{ $title }}
@@ -39,7 +40,7 @@
                 type="button" 
                 @click="refresh()" 
                 title="Refresh metrics"
-                class="p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-750 shadow-2xs transition-colors"
+                class="p-2 text-white bg-white/15 hover:bg-white/25 border border-white/20 rounded-xl transition-colors"
             >
                 <svg :class="isLoading ? 'animate-spin' : ''" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -49,9 +50,9 @@
             <!-- Export Summary CSV -->
             <a 
                 :href="exportUrl"
-                class="inline-flex items-center px-3 py-2 text-xs font-semibold rounded-xl text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750 shadow-2xs transition-all hover:border-slate-300 dark:hover:border-slate-600"
+                class="inline-flex items-center px-3.5 py-2 text-xs font-bold rounded-xl text-[#0056D2] bg-white hover:bg-blue-50 shadow-xs transition-all"
             >
-                <svg class="w-3.5 h-3.5 mr-1.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
                 <span class="hidden sm:inline">Export Summary (CSV)</span>
@@ -193,20 +194,20 @@
             </div>
         </a>
 
-        <!-- 3. Quick Orders -->
-        <a href="{{ route('admin.orders.index', ['type' => 'quick']) }}" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-600 transition flex items-center justify-between group">
+        <!-- 3. Pending Fulfilments -->
+        <a href="{{ route('admin.orders.index', ['status' => 'placed']) }}" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 transition flex items-center justify-between group">
             <div class="min-w-0 pr-3">
                 <div class="flex items-center space-x-1.5 text-xs font-bold text-slate-600 dark:text-slate-400">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>Quick Orders</span>
+                    <span class="w-2 h-2 rounded-full bg-[#0056D2]"></span>
+                    <span>Pending Fulfilments</span>
                 </div>
                 <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
-                    10-30m rapid fulfilment volume
+                    Orders awaiting merchant dispatch
                 </div>
             </div>
             <div class="flex items-center space-x-2 shrink-0">
-                <span class="px-2.5 py-1 text-xs font-extrabold rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800" x-text="stats.quick_orders?.formatted ?? '{{ $stats['quick_orders']['formatted'] }}'">
-                    {{ $stats['quick_orders']['formatted'] }}
+                <span class="px-2.5 py-1 text-xs font-extrabold rounded-lg border bg-blue-50 text-[#0056D2] border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800" x-text="stats.pending_fulfilments?.formatted ?? stats.quick_orders?.formatted ?? '{{ $stats['pending_fulfilments']['formatted'] ?? $stats['quick_orders']['formatted'] }}'">
+                    {{ $stats['pending_fulfilments']['formatted'] ?? $stats['quick_orders']['formatted'] }}
                 </span>
                 <span class="text-slate-400 group-hover:translate-x-0.5 transition-transform text-sm font-bold">→</span>
             </div>
@@ -256,7 +257,7 @@
         <div class="min-w-0">
             <x-card 
                 title="Orders by Fulfilment" 
-                subtitle="Standard Marketplace vs Quick vs Pickup"
+                subtitle="Standard Marketplace vs Express vs Pickup"
             >
                 <div class="relative w-full h-64 sm:h-72 lg:h-80 flex items-center justify-center">
                     <div x-show="isLoading" class="absolute inset-0 z-10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-2xs flex items-center justify-center rounded-xl">

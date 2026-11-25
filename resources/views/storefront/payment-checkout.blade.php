@@ -58,12 +58,12 @@
         
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xl space-y-6 text-center">
             
-            <div class="w-16 h-16 mx-auto rounded-3xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center text-3xl shadow-sm">
+            <div class="w-16 h-16 mx-auto rounded-3xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center text-3xl shadow-sm">
                 💳
             </div>
 
             <div class="space-y-1">
-                <span class="px-3 py-0.5 rounded-full text-[11px] font-black bg-indigo-100 text-indigo-800 uppercase tracking-wider">
+                <span class="px-3 py-0.5 rounded-full text-[11px] font-black bg-blue-100 text-indigo-800 uppercase tracking-wider">
                     Payment Gateway
                 </span>
                 <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Complete Your Payment</h1>
@@ -71,9 +71,9 @@
             </div>
 
             <!-- Amount Card -->
-            <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-50 to-slate-50 border border-indigo-100/80">
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-blue-50 to-slate-50 border border-blue-100/80">
                 <div class="text-xs text-slate-500 font-semibold">Total Amount Payable</div>
-                <div class="text-3xl font-black text-indigo-600 tracking-tight mt-1">
+                <div class="text-3xl font-black text-blue-600 tracking-tight mt-1">
                     {{ format_currency((float) $order->total) }}
                 </div>
                 <div class="text-[11px] text-slate-400 mt-1">Includes all applicable GST & delivery fees</div>
@@ -103,7 +103,7 @@
             <div class="space-y-3 pt-2">
                 <button type="button" @click="openRazorpayModal()"
                         :disabled="loading"
-                        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-black text-sm flex items-center justify-center space-x-2 shadow-lg shadow-indigo-500/25 active:scale-95 transition disabled:opacity-50">
+                        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-indigo-800 text-white font-black text-sm flex items-center justify-center space-x-2 shadow-lg shadow-blue-600/25 active:scale-95 transition disabled:opacity-50">
                     <span x-show="!loading">Pay Securely {{ format_currency((float) $order->total) }}</span>
                     <span x-show="loading" class="animate-pulse">Opening Gateway Modal...</span>
                 </button>

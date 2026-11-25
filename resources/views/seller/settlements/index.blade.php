@@ -3,35 +3,34 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Page Header -->
-    <x-page-header 
-        title="Disbursements & Payout Batches" 
-        subtitle="Weekly bank settlements, reconciliation statements, GST credit records, and wire payment references."
-        :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Financials' => '#', 'Settlements' => '#']"
-    >
-        <x-slot name="badge">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
-                {{ $metrics['total_settlements'] }} Settlement Batches
-            </span>
-        </x-slot>
-
-        <x-slot name="actions">
-            <div class="flex items-center gap-2">
-                <x-button variant="outline" size="sm" href="{{ route('seller.settlements.export', request()->query()) }}">
-                    <svg class="w-3.5 h-3.5 mr-1.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    Export All CSV
-                </x-button>
-
-                <x-button variant="secondary" size="sm" href="{{ route('seller.payments.index') }}">
-                    <span>View Earnings Ledger</span>
-                    <span class="ml-1">→</span>
-                </x-button>
+    <!-- ALLZONE Royal Blue Hero Banner (Matching Reference Design) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-md shadow-blue-700/15 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
             </div>
-        </x-slot>
-    </x-page-header>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Disbursements &amp; Payout Batches</h1>
+                <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">Weekly bank settlements, reconciliation statements, GST credit records, and wire payment references.</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <x-button variant="outline" size="sm" href="{{ route('seller.settlements.export', request()->query()) }}" class="bg-white/10 hover:bg-white/20 text-white border-white/20">
+                <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Export CSV
+            </x-button>
+
+            <a href="{{ route('seller.payments.index') }}" class="px-3.5 py-1.5 rounded-xl bg-white text-[#0056D2] hover:bg-blue-50 font-bold text-xs shadow-md transition inline-flex items-center">
+                <span>View Earnings Ledger</span>
+                <span class="ml-1">&rarr;</span>
+            </a>
+        </div>
+    </div>
 
     <!-- KPI Summary Cards -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">

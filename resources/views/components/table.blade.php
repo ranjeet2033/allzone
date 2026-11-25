@@ -4,11 +4,11 @@
     'compact' => false,
 ])
 
-<div class="w-full overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+<div class="w-full overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
             @if(count($headers) > 0 || isset($thead))
-                <thead class="bg-slate-50/80 dark:bg-slate-950/60 text-slate-500 dark:text-slate-400 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200 dark:border-slate-800">
+                <thead class="bg-[#F4F7FB] dark:bg-slate-950/60 text-slate-600 dark:text-slate-400 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200 dark:border-slate-800">
                     @if(isset($thead))
                         {{ $thead }}
                     @else

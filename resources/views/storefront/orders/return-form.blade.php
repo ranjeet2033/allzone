@@ -7,7 +7,7 @@
         <!-- Breadcrumb / Header -->
         <div class="mb-6 flex items-center justify-between">
             <div>
-                <a href="{{ route('orders.show', $order->order_number) }}" class="inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-700 transition mb-2">
+                <a href="{{ route('orders.show', $order->order_number) }}" class="inline-flex items-center text-xs font-bold text-blue-600 hover:text-blue-700 transition mb-2">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     Back to Order #{{ $order->order_number }}
                 </a>
@@ -64,7 +64,7 @@
                         📦
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="text-[10px] uppercase font-bold text-indigo-600 tracking-wider">
+                        <div class="text-[10px] uppercase font-bold text-blue-600 tracking-wider">
                             {{ setting('name', 'ALLZONE') }} Assured Replacement &amp; Returns
                         </div>
                         <h2 class="text-sm font-black text-slate-900 truncate mt-0.5">{{ $item->title }}</h2>
@@ -89,7 +89,7 @@
                             name="reason" 
                             x-model="reason" 
                             required 
-                            class="w-full text-xs font-semibold p-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-indigo-500"
+                            class="w-full text-xs font-semibold p-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-blue-600"
                         >
                             <option value="">-- Please select a return reason --</option>
                             <option value="Damaged in transit / Broken item">Damaged in transit / Broken item</option>
@@ -109,7 +109,7 @@
                             name="customer_notes" 
                             rows="4" 
                             placeholder="Please provide additional details about the issue to expedite inspection and pickup approval..." 
-                            class="w-full text-xs font-medium p-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-indigo-500 leading-relaxed"
+                            class="w-full text-xs font-medium p-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-blue-600 leading-relaxed"
                         ></textarea>
                     </div>
 
@@ -152,9 +152,9 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <label 
                             class="p-4 rounded-2xl border cursor-pointer transition flex items-start space-x-3"
-                            :class="refundMode === 'gateway' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 hover:bg-slate-50'"
+                            :class="refundMode === 'gateway' ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200 hover:bg-slate-50'"
                         >
-                            <input type="radio" name="refund_mode" value="gateway" x-model="refundMode" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                            <input type="radio" name="refund_mode" value="gateway" x-model="refundMode" class="mt-0.5 text-blue-600 focus:ring-blue-600">
                             <div>
                                 <div class="text-xs font-black text-slate-900">Original Payment Method</div>
                                 <div class="text-[10px] text-slate-500 mt-0.5">Credited back to your bank / card / UPI in 3-5 business days upon QC pass.</div>
@@ -163,9 +163,9 @@
 
                         <label 
                             class="p-4 rounded-2xl border cursor-pointer transition flex items-start space-x-3"
-                            :class="refundMode === 'wallet' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 hover:bg-slate-50'"
+                            :class="refundMode === 'wallet' ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200 hover:bg-slate-50'"
                         >
-                            <input type="radio" name="refund_mode" value="wallet" x-model="refundMode" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                            <input type="radio" name="refund_mode" value="wallet" x-model="refundMode" class="mt-0.5 text-blue-600 focus:ring-blue-600">
                             <div>
                                 <div class="text-xs font-black text-slate-900 flex items-center space-x-1.5">
                                     <span>{{ setting('name', 'ALLZONE') }} Wallet Credit</span>
@@ -184,7 +184,7 @@
                     </a>
                     <button 
                         type="submit" 
-                        class="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black rounded-2xl shadow-sm transition"
+                        class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black rounded-2xl shadow-sm transition"
                     >
                         Submit Return Request &rarr;
                     </button>

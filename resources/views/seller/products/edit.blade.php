@@ -72,8 +72,8 @@
     @endif
 
     @if($product->status->value === 'active')
-        <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200 text-xs flex items-center space-x-2 shadow-2xs">
-            <svg class="w-5 h-5 text-indigo-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+        <div class="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200 text-xs flex items-center space-x-2 shadow-2xs">
+            <svg class="w-5 h-5 text-[#0056D2] shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
             <span><strong>Policy Guard:</strong> Editing sensitive fields (Title, Category, Brand, Tax, or Variant Selling Prices) on an active product will automatically re-trigger QC moderation review.</span>
         </div>
     @endif
@@ -560,7 +560,7 @@
         </x-card>
 
         <!-- 6. Tax, Logistics & Omnichannel Flags -->
-        <x-card title="6. Tax, Return Policy & Omnichannel Flags" subtitle="Mandatory GST tax codes, return windows, COD eligibility, and 10-30m instant dispatch capability">
+        <x-card title="6. Tax, Return Policy & Logistics Flags" subtitle="Mandatory GST tax codes, return windows, COD eligibility, and dispatch settings">
             <div class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
@@ -613,10 +613,10 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
                     <label class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 flex items-start space-x-3 cursor-pointer hover:bg-slate-100/60 transition">
-                        <input type="checkbox" name="is_quick_capable" value="1" {{ old('is_quick_capable', $product->is_quick_capable) ? 'checked' : '' }} @change="markDirty()" class="mt-0.5 rounded text-amber-500 focus:ring-amber-500" />
+                        <input type="checkbox" name="is_quick_capable" value="1" {{ old('is_quick_capable', $product->is_quick_capable) ? 'checked' : '' }} @change="markDirty()" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500" />
                         <div>
-                            <span class="text-xs font-bold text-slate-900 dark:text-white block">⚡ 10-30m Quick Delivery Candidate</span>
-                            <span class="text-[11px] text-slate-500">Eligible for instant hyper-local dark store rider dispatch.</span>
+                            <span class="text-xs font-bold text-slate-900 dark:text-white block">Priority Express Dispatch</span>
+                            <span class="text-[11px] text-slate-500">Eligible for fast priority courier packing and dispatch.</span>
                         </div>
                     </label>
 

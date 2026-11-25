@@ -5,15 +5,15 @@
 
     <!-- Breadcrumbs -->
     <nav class="flex items-center space-x-2 text-xs text-slate-500">
-        <a href="{{ route('home') }}" class="hover:text-indigo-600 font-medium">Home</a>
+        <a href="{{ route('home') }}" class="hover:text-blue-600 font-medium">Home</a>
         <span class="text-slate-300">/</span>
-        <a href="{{ route('campaigns.index') }}" class="hover:text-indigo-600 font-medium">Campaigns</a>
+        <a href="{{ route('campaigns.index') }}" class="hover:text-blue-600 font-medium">Campaigns</a>
         <span class="text-slate-300">/</span>
         <span class="font-bold text-slate-800">{{ $campaign->name }}</span>
     </nav>
 
     <!-- Campaign Festival Hero Header -->
-    <div class="p-6 sm:p-10 rounded-3xl bg-gradient-to-r from-indigo-950 via-purple-900 to-slate-900 text-white shadow-xl relative overflow-hidden">
+    <div class="p-6 sm:p-10 rounded-3xl bg-gradient-to-r from-blue-950 via-purple-900 to-slate-900 text-white shadow-xl relative overflow-hidden">
         <div class="max-w-3xl space-y-3 relative z-10">
             <div class="flex items-center space-x-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 shadow-sm">
@@ -85,7 +85,7 @@
             </div>
         @else
             <div class="p-10 text-center text-slate-500 rounded-2xl border border-slate-200 bg-white">
-                No discounted products mapped to this campaign yet. Check out our <a href="{{ route('home') }}" class="text-indigo-600 font-bold hover:underline">homepage</a> for trending products!
+                No discounted products mapped to this campaign yet. Check out our <a href="{{ route('home') }}" class="text-blue-600 font-bold hover:underline">homepage</a> for trending products!
             </div>
         @endif
     </div>

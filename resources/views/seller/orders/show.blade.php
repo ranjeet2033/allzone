@@ -156,11 +156,7 @@
                 <div class="p-6 flex items-center justify-between gap-4">
                     <div class="flex items-center space-x-4 min-w-0">
                         <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
-                            @if($item->variant?->product?->primary_image_url)
-                                <img src="{{ $item->variant->product->primary_image_url }}" alt="{{ $item->title }}" class="w-full h-full object-cover">
-                            @else
-                                <span class="text-2xl">🛍️</span>
-                            @endif
+                            <img src="{{ $item->image_url }}" alt="{{ $item->title }}" class="w-full h-full object-cover" onerror="this.src='{{ asset('images/placeholder-banner.svg') }}'">
                         </div>
                         <div class="min-w-0">
                             <h4 class="text-sm font-bold text-slate-900 dark:text-white truncate" title="{{ $item->title }}">{{ $item->title }}</h4>

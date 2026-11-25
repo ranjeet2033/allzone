@@ -7,7 +7,7 @@
 
     <!-- Breadcrumb Navigation -->
     <nav class="flex items-center space-x-2 text-xs text-slate-500 overflow-x-auto no-scrollbar">
-        <a href="{{ route('home') }}" class="hover:text-indigo-600 font-medium">Home</a>
+        <a href="{{ route('home') }}" class="hover:text-blue-600 font-medium">Home</a>
         <span class="text-slate-300">/</span>
         <span class="font-bold text-slate-800">Contact Us</span>
     </nav>
@@ -38,7 +38,7 @@
     @endif
 
     <!-- Hero Header Banner -->
-    <div class="p-6 sm:p-10 rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl space-y-3">
+    <div class="p-6 sm:p-10 rounded-3xl bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white shadow-xl space-y-3">
         <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/20 text-white backdrop-blur-md">
             <span>📞 24/7 CUSTOMER SUPPORT</span>
         </span>
@@ -52,7 +52,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Phone Support -->
         <div class="p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-2 hover:border-indigo-300 transition">
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-lg">
                 📞
             </div>
             <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Toll-Free Helpline</h3>
@@ -66,7 +66,7 @@
                 ✉️
             </div>
             <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Direct Email</h3>
-            <a href="mailto:{{ $supportEmail }}" class="text-sm font-black text-slate-900 hover:text-indigo-600 transition block truncate">
+            <a href="mailto:{{ $supportEmail }}" class="text-sm font-black text-slate-900 hover:text-blue-600 transition block truncate">
                 {{ $supportEmail }}
             </a>
             <p class="text-[11px] text-slate-500">Responses within 2 hours</p>
@@ -110,12 +110,12 @@
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Your Name *</label>
                         <input type="text" name="name" value="{{ old('name', auth()->user()?->name) }}" required placeholder="e.g. Rahul Sharma"
-                               class="w-full text-xs sm:text-sm py-2.5 px-3.5 rounded-xl border border-slate-200 focus:ring-indigo-500 font-medium">
+                               class="w-full text-xs sm:text-sm py-2.5 px-3.5 rounded-xl border border-slate-200 focus:ring-blue-600 font-medium">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Email Address *</label>
                         <input type="email" name="email" value="{{ old('email', auth()->user()?->email) }}" required placeholder="e.g. rahul@example.com"
-                               class="w-full text-xs sm:text-sm py-2.5 px-3.5 rounded-xl border border-slate-200 focus:ring-indigo-500 font-medium">
+                               class="w-full text-xs sm:text-sm py-2.5 px-3.5 rounded-xl border border-slate-200 focus:ring-blue-600 font-medium">
                     </div>
                 </div>
 
@@ -125,12 +125,12 @@
                         <div class="flex items-center">
                             <span class="px-3 py-2.5 rounded-l-xl bg-slate-100 border border-r-0 border-slate-200 text-slate-500 font-bold text-xs">+91</span>
                             <input type="text" name="phone" value="{{ old('phone', auth()->user()?->phone) }}" maxlength="10" placeholder="9876543210"
-                                   class="w-full text-xs sm:text-sm py-2.5 px-3 rounded-r-xl border border-slate-200 focus:ring-indigo-500 font-medium">
+                                   class="w-full text-xs sm:text-sm py-2.5 px-3 rounded-r-xl border border-slate-200 focus:ring-blue-600 font-medium">
                         </div>
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Inquiry Category *</label>
-                        <select name="category" required class="w-full text-xs sm:text-sm py-2.5 px-3 rounded-xl border border-slate-200 focus:ring-indigo-500 font-medium bg-white">
+                        <select name="category" required class="w-full text-xs sm:text-sm py-2.5 px-3 rounded-xl border border-slate-200 focus:ring-blue-600 font-medium bg-white">
                             <option value="order" {{ old('category') === 'order' ? 'selected' : '' }}>Order Status & Delivery</option>
                             <option value="refund" {{ old('category') === 'refund' ? 'selected' : '' }}>Returns & Refund Tracking</option>
                             <option value="product" {{ old('category') === 'product' ? 'selected' : '' }}>Product Quality & Warranty</option>
@@ -144,17 +144,17 @@
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Subject / Order ID *</label>
                     <input type="text" name="subject" value="{{ old('subject') }}" required placeholder="e.g. Need assistance with Order #AZ-..."
-                           class="w-full text-xs sm:text-sm py-2.5 px-3.5 rounded-xl border border-slate-200 focus:ring-indigo-500 font-medium">
+                           class="w-full text-xs sm:text-sm py-2.5 px-3.5 rounded-xl border border-slate-200 focus:ring-blue-600 font-medium">
                 </div>
 
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Detailed Message *</label>
                     <textarea name="message" rows="4" required placeholder="Describe your question or issue in detail..."
-                              class="w-full text-xs sm:text-sm p-3.5 rounded-xl border border-slate-200 focus:ring-indigo-500 font-medium leading-relaxed">{{ old('message') }}</textarea>
+                              class="w-full text-xs sm:text-sm p-3.5 rounded-xl border border-slate-200 focus:ring-blue-600 font-medium leading-relaxed">{{ old('message') }}</textarea>
                 </div>
 
                 <div class="pt-2 flex items-center justify-end">
-                    <button type="submit" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition active:scale-95 cursor-pointer flex items-center space-x-2">
+                    <button type="submit" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition active:scale-95 cursor-pointer flex items-center space-x-2">
                         <span>Send Message</span>
                         <span>&rarr;</span>
                     </button>
@@ -172,7 +172,7 @@
                 <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-1.5">
                     <h4 class="font-bold text-slate-900">How do I track my active order?</h4>
                     <p class="text-slate-600 leading-relaxed">
-                        Go to your <a href="{{ route('orders.index') }}" class="text-indigo-600 font-bold hover:underline">My Orders</a> dashboard or click the live GPS tracking link sent via SMS and WhatsApp after dispatch.
+                        Go to your <a href="{{ route('orders.index') }}" class="text-blue-600 font-bold hover:underline">My Orders</a> dashboard or click the live GPS tracking link sent via SMS and WhatsApp after dispatch.
                     </p>
                 </div>
 
@@ -193,7 +193,7 @@
                 <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-1.5">
                     <h4 class="font-bold text-slate-900">Interested in becoming a merchant?</h4>
                     <p class="text-slate-600 leading-relaxed">
-                        Visit our <a href="{{ route('seller.dashboard') }}" class="text-indigo-600 font-bold hover:underline">Seller Hub</a> to onboard your store and products within 24 hours.
+                        Visit our <a href="{{ route('seller.dashboard') }}" class="text-blue-600 font-bold hover:underline">Seller Hub</a> to onboard your store and products within 24 hours.
                     </p>
                 </div>
             </div>

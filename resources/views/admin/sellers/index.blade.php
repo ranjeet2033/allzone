@@ -2,30 +2,32 @@
 
 @section('content')
 <div class="space-y-6" x-data="sellersIndex()">
-    <!-- Page Header Component -->
-    <x-page-header 
-        title="Sellers & Vendors Governance" 
-        subtitle="Manage onboarding, KYC verification pipelines, commission agreements, and merchant storefront compliance."
-        :breadcrumbs="['Command Central' => route('admin.dashboard'), 'Sellers & Vendors' => '#']"
-    >
-        <x-slot name="badge">
-            <x-badge variant="primary" size="sm">
-                {{ $sellers->total() }} Registered Merchants
-            </x-badge>
-        </x-slot>
+    <!-- ALLZONE Royal Blue Hero Banner (Matching Reference Design) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-md shadow-blue-700/15 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Sellers &amp; Vendors Governance</h1>
+                <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">Manage onboarding, KYC verification pipelines, commission agreements, and merchant compliance.</p>
+            </div>
+        </div>
 
-        <x-slot name="actions">
+        <div class="flex items-center space-x-2">
             <a 
                 href="{{ route('admin.sellers.export', request()->query()) }}"
-                class="inline-flex items-center px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750 shadow-xs transition-all"
+                class="inline-flex items-center px-3.5 py-2 text-xs font-bold rounded-xl text-[#0056D2] bg-white hover:bg-blue-50 shadow-md transition-all"
             >
-                <svg class="w-4 h-4 mr-1.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 mr-1.5 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
                 Export Directory (CSV)
             </a>
-        </x-slot>
-    </x-page-header>
+        </div>
+    </div>
 
     <!-- Filters Bar Card -->
     <x-card padding="p-5">

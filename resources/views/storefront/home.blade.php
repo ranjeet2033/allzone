@@ -1,10 +1,10 @@
 @extends('layouts.storefront')
 
 @section('content')
-<div class="space-y-6 sm:space-y-12 pb-16">
+<div class="space-y-4 sm:space-y-6 pb-12">
 
     <!-- 1. Hero Banner Carousel (Admin Managed via banners table) -->
-    <section class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 sm:pt-5">
+    <section class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-1 sm:pt-3">
         <div x-data="{
                 activeSlide: 0,
                 slidesCount: {{ $heroBanners->count() > 0 ? $heroBanners->count() : 1 }},
@@ -104,90 +104,11 @@
         </div>
     </section>
 
-    <!-- 2. Electronics Value Propositions Bar (Compact & Small on Mobile) -->
-    <section class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <!-- Mobile View: Ultra-compact horizontal pill strip (small & non-intrusive) -->
-        <div class="sm:hidden flex items-center overflow-x-auto no-scrollbar gap-2 py-1 px-0.5">
-            <div class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-white border border-slate-200 shadow-2xs flex-shrink-0 text-[11px] font-bold text-slate-800">
-                <span class="text-xs">🛡️</span>
-                <span>100% Genuine</span>
-            </div>
-            <div class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-white border border-slate-200 shadow-2xs flex-shrink-0 text-[11px] font-bold text-slate-800">
-                <span class="text-xs">🚚</span>
-                <span>Secure Delivery</span>
-            </div>
-            <div class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-white border border-slate-200 shadow-2xs flex-shrink-0 text-[11px] font-bold text-slate-800">
-                <span class="text-xs">📜</span>
-                <span>Brand Warranty</span>
-            </div>
-            <div class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-white border border-slate-200 shadow-2xs flex-shrink-0 text-[11px] font-bold text-slate-800">
-                <span class="text-xs">🔄</span>
-                <span>7 Days Return</span>
-            </div>
-            <div class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-white border border-slate-200 shadow-2xs flex-shrink-0 text-[11px] font-bold text-slate-800">
-                <span class="text-xs">❄️</span>
-                <span>SK Installation</span>
-            </div>
-        </div>
-
-        <!-- Desktop View: Sleek 5-column grid -->
-        <div class="hidden sm:grid grid-cols-5 gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
-            <div class="flex items-center space-x-2.5 p-1">
-                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    🛡️
-                </div>
-                <div class="min-w-0">
-                    <h4 class="text-xs font-black text-slate-900 leading-tight">100% Genuine</h4>
-                    <p class="text-[10px] text-slate-500 truncate mt-0.5">Brand sealed &amp; verified</p>
-                </div>
-            </div>
-
-            <div class="flex items-center space-x-2.5 p-1">
-                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    🚚
-                </div>
-                <div class="min-w-0">
-                    <h4 class="text-xs font-black text-slate-900 leading-tight">Secure Delivery</h4>
-                    <p class="text-[10px] text-slate-500 truncate mt-0.5">Insured dispatch &amp; tracking</p>
-                </div>
-            </div>
-
-            <div class="flex items-center space-x-2.5 p-1">
-                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    📜
-                </div>
-                <div class="min-w-0">
-                    <h4 class="text-xs font-black text-slate-900 leading-tight">Brand Warranty</h4>
-                    <p class="text-[10px] text-slate-500 truncate mt-0.5">Official GST invoice</p>
-                </div>
-            </div>
-
-            <div class="flex items-center space-x-2.5 p-1">
-                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    🔄
-                </div>
-                <div class="min-w-0">
-                    <h4 class="text-xs font-black text-slate-900 leading-tight">7 Days Return</h4>
-                    <p class="text-[10px] text-slate-500 truncate mt-0.5">Hassle-free replacement</p>
-                </div>
-            </div>
-
-            <div class="flex items-center space-x-2.5 p-1">
-                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    ❄️
-                </div>
-                <div class="min-w-0">
-                    <h4 class="text-xs font-black text-slate-900 leading-tight">Expert Installation</h4>
-                    <p class="text-[10px] text-slate-500 truncate mt-0.5">SK Refrigeration certified</p>
-                </div>
-            </div>
-        </div>
-    </section>
 
     <!-- 3. Available Platform Coupons Showcase Bar (Modern Perforated Ticket Carousel) -->
     @if(isset($availableCoupons) && $availableCoupons->isNotEmpty())
-        <section id="available-coupons" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8" x-data="{ copiedCode: null }">
-            <div class="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-r from-blue-50/90 via-indigo-50/40 to-slate-50 border border-blue-100 shadow-2xs space-y-2.5">
+        <section id="available-coupons" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10" x-data="{ copiedCode: null }">
+            <div class="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-r from-blue-50/90 via-blue-50/40 to-slate-50 border border-blue-100 shadow-2xs space-y-2.5">
                 <!-- Header -->
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center space-x-2 min-w-0">
@@ -212,7 +133,7 @@
                     @foreach($availableCoupons as $coup)
                         <div class="relative flex items-stretch bg-white rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition overflow-hidden shrink-0 w-[240px] sm:w-[260px]">
                             <!-- Left: Discount highlight badge -->
-                            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white px-3 py-2 flex flex-col items-center justify-center min-w-[70px] shrink-0 text-center">
+                            <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white px-3 py-2 flex flex-col items-center justify-center min-w-[70px] shrink-0 text-center">
                                 <span class="text-xs font-black tracking-tight leading-none">{{ $coup->formatted_discount }}</span>
                                 <span class="text-[8px] uppercase tracking-wider font-extrabold text-blue-100 mt-0.5">OFF</span>
                             </div>
@@ -258,10 +179,10 @@
 
     <!-- Featured Seasonal & Festive Campaigns -->
     @if(isset($featuredCampaigns) && $featuredCampaigns->isNotEmpty())
-        <section id="campaigns" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <section id="campaigns" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 @foreach($featuredCampaigns as $camp)
-                    <div class="p-3.5 bg-gradient-to-r from-blue-900 to-indigo-950 text-white rounded-2xl shadow-xs border border-blue-800 flex items-center justify-between">
+                    <div class="p-3.5 bg-gradient-to-r from-blue-900 to-blue-950 text-white rounded-2xl shadow-xs border border-blue-800 flex items-center justify-between">
                         <div>
                             <span class="text-[9px] font-black uppercase tracking-wider text-blue-300">Featured Campaign</span>
                             <h4 class="font-black text-sm text-white">{{ $camp->name }}</h4>
@@ -277,7 +198,7 @@
     @endif
 
     <!-- 4. Categories Showcase (The 8 Primary Electronics Categories) -->
-    <section id="categories" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+    <section id="categories" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div class="flex items-center justify-between mb-4">
             <div>
                 <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">Curated Electronics Catalog</span>
@@ -312,7 +233,7 @@
     </section>
 
     <!-- 5. Flash Deals & High-Discount Electronics -->
-    <section id="deals" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="deals" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div class="p-6 rounded-3xl bg-gradient-to-r from-slate-950 via-blue-900 to-slate-900 text-white shadow-xl mb-6 border border-blue-950">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
@@ -354,7 +275,7 @@
 
     <!-- 6. Promotional Split Banners (Admin Managed) -->
     @if($promoBanners->isNotEmpty())
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
             <div class="grid grid-cols-1 {{ $promoBanners->count() > 1 ? 'md:grid-cols-2' : '' }} gap-4">
                 @foreach($promoBanners->take(2) as $promo)
                     <div class="rounded-3xl overflow-hidden shadow-md border border-slate-200 bg-slate-900 group">
@@ -372,7 +293,7 @@
     @endif
 
     <!-- 7. Best Sellers in Electronics -->
-    <section id="bestsellers" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="bestsellers" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div class="flex items-center justify-between mb-4">
             <div>
                 <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">Top Rated &amp; Trending</span>
@@ -392,7 +313,7 @@
     </section>
 
     <!-- 8. Official Brand Stores -->
-    <section id="brands" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="brands" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div class="flex items-center justify-between mb-4">
             <div>
                 <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">Direct Brand Partnerships</span>
@@ -409,12 +330,13 @@
                 <a href="{{ route('brand.show', $brand->slug) }}"
                    class="group p-4 rounded-2xl bg-white border border-slate-200/90 hover:border-blue-500 hover:shadow-md transition text-center flex flex-col items-center justify-between">
                     <div class="w-20 h-14 rounded-xl bg-slate-50 flex items-center justify-center p-2 mb-2 group-hover:scale-105 transition-transform overflow-hidden">
-                        @if($brand->logo)
-                            <img src="{{ asset('storage/' . $brand->logo) }}" 
+                        @if($brand->logo_url)
+                            <img src="{{ $brand->logo_url }}" 
                                  alt="{{ $brand->name }}" 
                                  loading="lazy" 
-                                 onerror="this.onerror=null; this.src='{{ asset('storage/brands/samsung.png') }}';"
+                                 onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
                                  class="w-full h-full object-contain">
+                            <span style="display:none;" class="text-base font-black text-blue-600">{{ substr($brand->name, 0, 3) }}</span>
                         @else
                             <span class="text-base font-black text-blue-600">{{ substr($brand->name, 0, 3) }}</span>
                         @endif
@@ -437,57 +359,8 @@
         </div>
     </section>
 
-    <!-- 9. Why Shop on ALLZONE Electronics — Trust & Assurance -->
-    <section id="allzone-assurance" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white shadow-xl mb-6 flex flex-col md:flex-row items-center justify-between gap-4 border border-slate-800">
-            <div class="flex items-center space-x-4">
-                <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-base shadow-md tracking-tighter">
-                    AZ
-                </div>
-                <div>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Unified Electronics Marketplace</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-white">{{ setting('name', 'ALLZONE') }} Assured Promise</h2>
-                </div>
-            </div>
-            <p class="text-xs text-slate-300 max-w-md">
-                100% genuine brand warranty, certified technician installation assistance, secure Razorpay checkout, and express Shiprocket doorstep dispatch.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg mb-3">
-                    🛡️
-                </div>
-                <h3 class="text-xs font-black text-slate-900">100% Genuine Brand Stock</h3>
-                <p class="text-[11px] text-slate-500 mt-1">Direct authorized brand partnerships with official manufacturer warranty and invoices.</p>
-            </div>
-            <div class="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition">
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3">
-                    🚚
-                </div>
-                <h3 class="text-xs font-black text-slate-900">Shiprocket Express Courier</h3>
-                <p class="text-[11px] text-slate-500 mt-1">Fully tracked, insured doorstep delivery with SMS and real-time tracking updates.</p>
-            </div>
-            <div class="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition">
-                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg mb-3">
-                    💳
-                </div>
-                <h3 class="text-xs font-black text-slate-900">Razorpay &amp; COD Available</h3>
-                <p class="text-[11px] text-slate-500 mt-1">Instant UPI, debit/credit cards, and NetBanking via Razorpay, plus Cash on Delivery.</p>
-            </div>
-            <div class="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition">
-                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-3">
-                    🔄
-                </div>
-                <h3 class="text-xs font-black text-slate-900">7-Day Replacement Policy</h3>
-                <p class="text-[11px] text-slate-500 mt-1">Hassle-free replacement for transit damage, defective units, or missing parts.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- 10. Recommended Electronics Products Grid -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- 9. Recommended Electronics Products Grid -->
+    <section class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div class="flex items-center justify-between mb-4">
             <div>
                 <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Personalized Selection</span>

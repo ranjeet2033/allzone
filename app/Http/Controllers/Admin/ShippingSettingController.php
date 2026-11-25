@@ -31,26 +31,18 @@ class ShippingSettingController extends Controller
     public function index(): View
     {
         $settings = [
-            'courier_priorities' => Setting::get('shipping_courier_priorities', ['onestall_cargo', 'delhivery', 'bluedart', 'shadowfax']),
-            'shipping_active_provider' => Setting::get('shipping_active_provider', 'onestall_cargo'),
+            'shipping_active_provider' => 'shiprocket',
             'default_weight_kg' => (float) Setting::get('shipping_default_weight_kg', 0.5),
             'cod_max_limit' => (float) Setting::get('shipping_cod_max_limit', 5000.00),
             'free_shipping_threshold' => (float) Setting::get('shipping_free_threshold', 999.00),
-            'quick_max_radius_km' => (float) Setting::get('shipping_quick_max_radius_km', 8.00),
             'standard_base_fee' => (float) Setting::get('shipping_standard_base_fee', 40.00),
             'rto_max_attempts' => (int) Setting::get('shipping_rto_max_attempts', 3),
-            // ALLZONE Cargo API
-            'cargo_base_url' => Setting::get('cargo_base_url', config('services.cargo.base_url', 'https://api.allzonecargo.internal/v1')),
-            'cargo_api_key' => Setting::get('cargo_api_key', config('services.cargo.api_key', 'osc_test_api_key_sec123')),
-            'cargo_api_secret' => Setting::get('cargo_api_secret', config('services.cargo.api_secret', 'osc_test_secret_abc456')),
-            'cargo_webhook_secret' => Setting::get('cargo_webhook_secret', config('services.cargo.webhook_secret', 'osc_webhook_secret_xyz789')),
-            'cargo_fake' => (bool) (Setting::get('cargo_fake') ?? config('services.cargo.fake', true)),
             // Shiprocket Logistics API
             'shiprocket_email' => Setting::get('shiprocket_email', config('services.shiprocket.email', '')),
             'shiprocket_password' => Setting::get('shiprocket_password', config('services.shiprocket.password', '')),
             'shiprocket_api_key' => Setting::get('shiprocket_api_key', config('services.shiprocket.api_key', '')),
             'shiprocket_base_url' => Setting::get('shiprocket_base_url', config('services.shiprocket.base_url', 'https://apiv2.shiprocket.in/v1/external')),
-            'shiprocket_enabled' => (bool) (Setting::get('shiprocket_enabled') ?? config('services.shiprocket.is_enabled', false)),
+            'shiprocket_enabled' => (bool) (Setting::get('shiprocket_enabled') ?? config('services.shiprocket.is_enabled', true)),
             'shiprocket_fake' => (bool) (Setting::get('shiprocket_fake') ?? config('services.shiprocket.fake', true)),
         ];
 
@@ -125,19 +117,11 @@ class ShippingSettingController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'shipping_active_provider' => ['nullable', 'string', 'in:onestall_cargo,shiprocket'],
             'default_weight_kg' => ['required', 'numeric', 'min:0.01'],
             'cod_max_limit' => ['required', 'numeric', 'min:0'],
             'free_shipping_threshold' => ['required', 'numeric', 'min:0'],
-            'quick_max_radius_km' => ['required', 'numeric', 'min:1'],
             'standard_base_fee' => ['required', 'numeric', 'min:0'],
             'rto_max_attempts' => ['required', 'integer', 'min:1', 'max:5'],
-            'courier_priorities' => ['required', 'array'],
-            'cargo_base_url' => ['nullable', 'string', 'max:255'],
-            'cargo_api_key' => ['nullable', 'string', 'max:255'],
-            'cargo_api_secret' => ['nullable', 'string', 'max:255'],
-            'cargo_webhook_secret' => ['nullable', 'string', 'max:255'],
-            'cargo_fake' => ['nullable', 'boolean'],
             'shiprocket_email' => ['nullable', 'string', 'max:255'],
             'shiprocket_password' => ['nullable', 'string', 'max:255'],
             'shiprocket_api_key' => ['nullable', 'string', 'max:255'],
@@ -146,40 +130,21 @@ class ShippingSettingController extends Controller
             'shiprocket_fake' => ['nullable', 'boolean'],
         ]);
 
-        if (!empty($validated['shipping_active_provider'])) {
-            Setting::set('shipping_active_provider', $validated['shipping_active_provider'], 'shipping');
-        }
+        // Permanent primary logistics provider: Shiprocket
+        Setting::set('shipping_active_provider', 'shiprocket', 'shipping');
 
         Setting::set('shipping_default_weight_kg', $validated['default_weight_kg'], 'shipping');
         Setting::set('shipping_cod_max_limit', $validated['cod_max_limit'], 'shipping');
         Setting::set('shipping_free_threshold', $validated['free_shipping_threshold'], 'shipping');
-        Setting::set('shipping_quick_max_radius_km', $validated['quick_max_radius_km'], 'shipping');
         Setting::set('shipping_standard_base_fee', $validated['standard_base_fee'], 'shipping');
         Setting::set('shipping_rto_max_attempts', $validated['rto_max_attempts'], 'shipping');
-        Setting::set('shipping_courier_priorities', $validated['courier_priorities'], 'shipping');
 
         // Cross-sync platform delivery settings
         Setting::set('free_shipping_threshold', $validated['free_shipping_threshold'], 'delivery');
         Setting::set('free_delivery_threshold', $validated['free_shipping_threshold'], 'delivery');
         Setting::set('standard_delivery_fee', $validated['standard_base_fee'], 'delivery');
         Setting::set('base_delivery_fee', $validated['standard_base_fee'], 'delivery');
-        Setting::set('quick_max_radius_km', $validated['quick_max_radius_km'], 'delivery');
         Setting::set('cod_max_limit_amount', $validated['cod_max_limit'], 'payment');
-
-        // ALLZONE Cargo Platform Settings
-        if (!empty($validated['cargo_base_url'])) {
-            Setting::set('cargo_base_url', $validated['cargo_base_url'], 'cargo');
-        }
-        if (!empty($validated['cargo_api_key'])) {
-            Setting::set('cargo_api_key', $validated['cargo_api_key'], 'cargo');
-        }
-        if (!empty($validated['cargo_api_secret'])) {
-            Setting::set('cargo_api_secret', $validated['cargo_api_secret'], 'cargo');
-        }
-        if (!empty($validated['cargo_webhook_secret'])) {
-            Setting::set('cargo_webhook_secret', $validated['cargo_webhook_secret'], 'cargo');
-        }
-        Setting::set('cargo_fake', $request->boolean('cargo_fake'), 'cargo');
 
         // Shiprocket Logistics Platform Settings
         if (isset($validated['shiprocket_email'])) {
@@ -200,10 +165,10 @@ class ShippingSettingController extends Controller
         if (function_exists('activity')) {
             activity('settings')
                 ->causedBy(auth()->user())
-                ->log("Shipping and courier routing settings updated");
+                ->log("Shiprocket logistics settings updated");
         }
 
-        return back()->with('success', 'Shipping and ' . setting('name', 'ALLZONE') . ' Cargo logistics configuration updated successfully.');
+        return back()->with('success', 'Shiprocket shipping and logistics configurations updated successfully.');
     }
 
     /**

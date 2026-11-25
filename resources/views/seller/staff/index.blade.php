@@ -155,7 +155,7 @@
                     <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                     <span>Order Packaging &amp; Dispatch</span>
                 </div>
-                <p class="text-slate-500">Scoped to incoming orders queue, mark packing/packed, print 4x6 labels, and handoff to quick commerce riders.</p>
+                <p class="text-slate-500">Scoped to incoming orders queue, mark packing/packed, print 4x6 labels, and handoff to logistics couriers.</p>
             </div>
             <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30">
                 <div class="font-bold text-slate-900 dark:text-white flex items-center space-x-1.5 mb-1">

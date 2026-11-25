@@ -44,6 +44,8 @@ class SellerAuthController extends Controller
                 'phone' => $request->input('phone'),
                 'password' => Hash::make($request->input('password')),
                 'status' => UserStatus::ACTIVE,
+                'email_verified_at' => now(),
+                'phone_verified_at' => now(),
             ]);
 
             $user->assignRole('seller_owner');
@@ -54,6 +56,7 @@ class SellerAuthController extends Controller
                 'legal_name' => $request->input('business_name'),
                 'seller_type' => $request->input('seller_type'),
                 'status' => SellerStatus::PENDING,
+                'onboarding_step' => 2,
             ]);
 
             // Create initial default Store shell for this seller

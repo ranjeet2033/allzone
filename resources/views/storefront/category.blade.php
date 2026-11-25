@@ -1,13 +1,13 @@
 @extends('layouts.storefront')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+<div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-5 space-y-6">
 
     <!-- Breadcrumb Navigation -->
     <nav class="flex items-center space-x-2 text-xs text-slate-500 overflow-x-auto no-scrollbar">
         @foreach($breadcrumbs as $crumb)
             @if(!$loop->last)
-                <a href="{{ $crumb['url'] }}" class="hover:text-indigo-600 font-medium whitespace-nowrap">{{ $crumb['name'] }}</a>
+                <a href="{{ $crumb['url'] }}" class="hover:text-blue-600 font-medium whitespace-nowrap">{{ $crumb['name'] }}</a>
                 <span class="text-slate-300">/</span>
             @else
                 <span class="font-bold text-slate-800 whitespace-nowrap">{{ $crumb['name'] }}</span>
@@ -30,8 +30,8 @@
         $heroVisualPath = $categoryVisualMap[$category->slug] ?? null;
         if ($heroVisualPath && file_exists(public_path($heroVisualPath))) {
             $heroVisualUrl = asset($heroVisualPath);
-        } elseif (!empty($category->image) && file_exists(public_path('storage/' . $category->image))) {
-            $heroVisualUrl = asset('storage/' . $category->image);
+        } elseif ($category->image_url) {
+            $heroVisualUrl = $category->image_url;
         } elseif ($products->isNotEmpty() && $products->first()->primary_image_url) {
             $heroVisualUrl = $products->first()->primary_image_url;
         } else {
@@ -43,9 +43,9 @@
     <div class="relative rounded-2xl bg-slate-950 text-white border border-slate-800/80 shadow-md shadow-slate-950/20 overflow-hidden"
          style="background: linear-gradient(135deg, #060D1D 0%, #0B152B 50%, #081022 100%);">
         <!-- Ambient Decorative Lighting Effects -->
-        <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-indigo-600/15 blur-3xl pointer-events-none" aria-hidden="true"></div>
+        <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" aria-hidden="true"></div>
         <div class="absolute right-1/4 -bottom-20 w-80 h-80 rounded-full bg-blue-600/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
-        <div class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full bg-indigo-900/20 blur-2xl pointer-events-none" aria-hidden="true"></div>
+        <div class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full bg-blue-900/20 blur-2xl pointer-events-none" aria-hidden="true"></div>
 
         <div class="relative z-10 p-4 sm:p-6 lg:p-8">
             <div class="flex items-center justify-between gap-4 lg:gap-8">
@@ -53,20 +53,13 @@
                 <div class="flex-1 min-w-0 space-y-2.5 sm:space-y-3.5">
                     <!-- Badges Row -->
                     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                        <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-blue-600/15 text-indigo-300 border border-blue-600/30">
                             Electronics Store
                         </span>
-                        @if($category->is_quick_eligible)
-                            <span class="inline-flex items-center space-x-1 px-2 sm:px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                <span class="text-amber-400">⚡</span>
-                                <span>10–30 Min Express Delivery</span>
-                            </span>
-                        @else
-                            <span class="inline-flex items-center space-x-1 px-2 sm:px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-500/30">
-                                <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                <span>Genuine Brand Warranty</span>
-                            </span>
-                        @endif
+                        <span class="inline-flex items-center space-x-1 px-2 sm:px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-500/30">
+                            <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            <span>Genuine Brand Warranty</span>
+                        </span>
                     </div>
 
                     <!-- Category Heading -->
@@ -134,7 +127,7 @@
 
             <!-- Sorting Dropdown (Mobile) -->
             <form method="GET" action="{{ url()->current() }}">
-                <select name="sort" onchange="this.form.submit()" class="text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl py-2 pl-3 pr-8 focus:ring-indigo-500">
+                <select name="sort" onchange="this.form.submit()" class="text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl py-2 pl-3 pr-8 focus:ring-blue-600">
                     <option value="relevance" {{ $sort === 'relevance' ? 'selected' : '' }}>Relevance & Nearby</option>
                     <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
                     <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
@@ -307,7 +300,7 @@
                                 <input type="hidden" name="{{ $k }}" value="{{ $v }}">
                             @endif
                         @endforeach
-                        <select name="sort" onchange="this.form.submit()" class="text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-xl py-1.5 pl-3 pr-8 focus:ring-indigo-500 cursor-pointer">
+                        <select name="sort" onchange="this.form.submit()" class="text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-xl py-1.5 pl-3 pr-8 focus:ring-blue-600 cursor-pointer">
                             <option value="relevance" {{ $sort === 'relevance' ? 'selected' : '' }}>Relevance & Nearby</option>
                             <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
                             <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
@@ -332,7 +325,7 @@
             @else
                 <div class="p-12 text-center bg-white rounded-3xl border border-slate-200">
                     <p class="text-sm font-bold text-slate-800">No products found matching these filters in this category.</p>
-                    <a href="{{ route('category.show', $category->slug) }}" class="inline-block mt-3 text-xs font-bold text-indigo-600 hover:underline">
+                    <a href="{{ route('category.show', $category->slug) }}" class="inline-block mt-3 text-xs font-bold text-blue-600 hover:underline">
                         Clear all filters
                     </a>
                 </div>

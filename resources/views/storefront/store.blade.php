@@ -18,7 +18,7 @@
     <!-- HERO STORE BANNER & PROFILE CARD -->
     <div class="relative bg-slate-100 border-b border-slate-200/80">
         <!-- Banner Image Container with Rich Visual Depth -->
-        <div class="w-full h-44 sm:h-60 lg:h-72 overflow-hidden bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 relative">
+        <div class="w-full h-44 sm:h-60 lg:h-72 overflow-hidden bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 relative">
             @if($store->banner_url)
                 <img src="{{ $store->banner_url }}" alt="{{ $store->name }} Banner" class="w-full h-full object-cover" />
             @else
@@ -47,7 +47,7 @@
                             @if($store->logo_url)
                                 <img src="{{ $store->logo_url }}" alt="{{ $store->name }}" class="w-full h-full object-cover" />
                             @else
-                                <div class="w-full h-full bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white text-xl sm:text-2xl font-black">
+                                <div class="w-full h-full bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white text-xl sm:text-2xl font-black">
                                     {{ substr($store->name, 0, 2) }}
                                 </div>
                             @endif
@@ -60,8 +60,8 @@
                                 <h1 class="text-lg sm:text-2xl font-black tracking-tight text-slate-900 leading-tight">
                                     {{ $store->name }}
                                 </h1>
-                                <span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-2xs">
-                                    <svg class="w-3 h-3 text-indigo-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                <span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-blue-50 text-blue-700 border border-indigo-200/80 shadow-2xs">
+                                    <svg class="w-3 h-3 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                                     <span>Verified Merchant</span>
                                 </span>
                             </div>
@@ -124,7 +124,7 @@
                                             @else
                                                 <span>Weekly Hours</span>
                                             @endif
-                                            <span class="text-indigo-600 font-semibold text-[10px] ml-1">Schedule ▾</span>
+                                            <span class="text-blue-600 font-semibold text-[10px] ml-1">Schedule ▾</span>
                                         </button>
 
                                         <!-- Weekly Schedule Dropdown Popover -->
@@ -156,7 +156,7 @@
                                                         $t = $timings->firstWhere('day_of_week', $dNum);
                                                         $isToday = now()->dayOfWeek === $dNum;
                                                     @endphp
-                                                    <div class="flex items-center justify-between text-[11px] py-0.5 px-2 rounded-lg {{ $isToday ? 'bg-indigo-50 font-bold text-indigo-700' : 'text-slate-600' }}">
+                                                    <div class="flex items-center justify-between text-[11px] py-0.5 px-2 rounded-lg {{ $isToday ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-600' }}">
                                                         <span>{{ $dName }}{{ $isToday ? ' (Today)' : '' }}</span>
                                                         <span>
                                                             @if(!$t || $t->is_closed)
@@ -185,16 +185,8 @@
                                 @endif
                             </div>
 
-                            <!-- Fulfillment Capabilities (Quick Commerce & Pickup Badges) -->
+                            <!-- Fulfillment Capabilities (Pickup Badges) -->
                             <div class="flex flex-wrap items-center gap-2 pt-1">
-                                @if($store->accepts_quick_commerce)
-                                    <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200/90 shadow-2xs">
-                                        <span>⚡</span>
-                                        <span>10-30 Min Delivery</span>
-                                        <span class="text-amber-700 font-normal">(Within {{ $store->effectiveDeliveryRadius() }} km)</span>
-                                    </span>
-                                @endif
-
                                 @if($store->accepts_pickup)
                                     <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs">
                                         <span>🏬</span>
@@ -246,9 +238,9 @@
                     type="button" 
                     @click="activeTab = 'featured'" 
                     class="py-2.5 px-3.5 rounded-xl transition-all whitespace-nowrap flex items-center space-x-1.5 cursor-pointer"
-                    :class="activeTab === 'featured' ? 'bg-indigo-600 text-white shadow-xs font-extrabold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    :class="activeTab === 'featured' ? 'bg-blue-600 text-white shadow-xs font-extrabold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                 >
-                    <span>⚡ Featured &amp; Quick</span>
+                    <span>Featured Products</span>
                     <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" :class="activeTab === 'featured' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'">{{ $featuredProducts->count() }}</span>
                 </button>
 
@@ -256,7 +248,7 @@
                     type="button" 
                     @click="activeTab = 'new_arrivals'" 
                     class="py-2.5 px-3.5 rounded-xl transition-all whitespace-nowrap flex items-center space-x-1.5 cursor-pointer"
-                    :class="activeTab === 'new_arrivals' ? 'bg-indigo-600 text-white shadow-xs font-extrabold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    :class="activeTab === 'new_arrivals' ? 'bg-blue-600 text-white shadow-xs font-extrabold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                 >
                     <span>✨ New Arrivals</span>
                     <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" :class="activeTab === 'new_arrivals' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'">{{ $newArrivals->count() }}</span>
@@ -266,7 +258,7 @@
                     type="button" 
                     @click="activeTab = 'all'" 
                     class="py-2.5 px-3.5 rounded-xl transition-all whitespace-nowrap flex items-center space-x-1.5 cursor-pointer"
-                    :class="activeTab === 'all' ? 'bg-indigo-600 text-white shadow-xs font-extrabold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    :class="activeTab === 'all' ? 'bg-blue-600 text-white shadow-xs font-extrabold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                 >
                     <span>📦 All Products</span>
                     <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" :class="activeTab === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'">{{ $allProducts->total() }}</span>
@@ -276,7 +268,7 @@
                     type="button" 
                     @click="activeTab = 'coupons'" 
                     class="py-2.5 px-3.5 rounded-xl transition-all whitespace-nowrap flex items-center space-x-1.5 cursor-pointer"
-                    :class="activeTab === 'coupons' ? 'bg-indigo-600 text-white shadow-xs font-extrabold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    :class="activeTab === 'coupons' ? 'bg-blue-600 text-white shadow-xs font-extrabold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                 >
                     <span>🏷️ Coupons</span>
                     <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" :class="activeTab === 'coupons' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'">{{ $coupons->count() }}</span>
@@ -286,7 +278,7 @@
                     type="button" 
                     @click="activeTab = 'reviews'" 
                     class="py-2.5 px-3.5 rounded-xl transition-all whitespace-nowrap flex items-center space-x-1.5 cursor-pointer"
-                    :class="activeTab === 'reviews' ? 'bg-indigo-600 text-white shadow-xs font-extrabold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    :class="activeTab === 'reviews' ? 'bg-blue-600 text-white shadow-xs font-extrabold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                 >
                     <span>★ Reviews</span>
                     <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" :class="activeTab === 'reviews' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'">{{ $reviews->total() }}</span>
@@ -298,8 +290,8 @@
         <div x-show="activeTab === 'featured'" class="py-6 space-y-4">
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-extrabold text-slate-900">Featured &amp; Quick Delivery Essentials</h2>
-                    <p class="text-xs text-slate-500">Curated instant-delivery items available from this local store.</p>
+                    <h2 class="text-base font-extrabold text-slate-900">Featured Store Products</h2>
+                    <p class="text-xs text-slate-500">Curated items available from this local store.</p>
                 </div>
             </div>
 
@@ -410,7 +402,7 @@
                             <button 
                                 type="button" 
                                 @click="navigator.clipboard.writeText('{{ $coupon->code }}'); copied = true; setTimeout(() => copied = false, 2500)"
-                                class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-bold text-xs transition"
+                                class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold text-xs transition"
                             >
                                 <span x-text="copied ? 'Copied! ✓' : 'Copy Code'"></span>
                             </button>
@@ -484,7 +476,7 @@
                         <p class="text-slate-600">{{ $review->body }}</p>
 
                         @if($review->product)
-                            <div class="pt-1 text-[11px] text-indigo-600 font-medium">
+                            <div class="pt-1 text-[11px] text-blue-600 font-medium">
                                 Item: {{ $review->product->title }}
                             </div>
                         @endif

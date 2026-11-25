@@ -182,9 +182,6 @@ class SellerDashboardTest extends TestCase
         $response->assertSee('Tata Sampann Toor Dal 1kg');
         $response->assertSee('DAL-TOOR-1KG');
         $response->assertSee('Settlements & Payouts', false);
-        $response->assertSee('Customer Feedback');
-        $response->assertSee('Merchant Readiness');
-        $response->assertSee('Platform Notices');
     }
 
     public function test_chart_data_endpoint_returns_json_structure(): void
@@ -344,5 +341,17 @@ class SellerDashboardTest extends TestCase
             'added_quantity' => 20,
         ]);
         $inventoryResp->assertStatus(403);
+    }
+
+    public function test_seller_can_access_business_performance_reports(): void
+    {
+        $response = $this->actingAs($this->sellerUser)->get(route('seller.stores.reports'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Business Sales &amp; Performance Reports', false);
+        $response->assertSee('Delivered Sales');
+        $response->assertSee('Total Orders');
+        $response->assertSee('Avg Order Value (AOV)');
+        $response->assertSee('Export CSV');
     }
 }

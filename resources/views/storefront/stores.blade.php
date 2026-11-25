@@ -38,7 +38,7 @@
 
             // Add Customer / Current Location Pin
             const userIcon = L.divIcon({
-                html: `<div class='w-7 h-7 rounded-full bg-indigo-600 border-2 border-white shadow-xl flex items-center justify-center text-white text-xs animate-pulse ring-4 ring-indigo-500/20'>📍</div>`,
+                html: `<div class='w-7 h-7 rounded-full bg-blue-600 border-2 border-white shadow-xl flex items-center justify-center text-white text-xs animate-pulse ring-4 ring-blue-600/20'>📍</div>`,
                 className: '',
                 iconSize: [28, 28],
                 iconAnchor: [14, 14]
@@ -50,11 +50,10 @@
             // Add Store Pins
             const group = [];
             this.pins.forEach(pin => {
-                const isQuick = pin.is_quick;
                 const storeIcon = L.divIcon({
                     html: `
-                        <div class='px-2.5 py-1 rounded-xl bg-slate-950 text-white font-extrabold text-[11px] shadow-xl border ${isQuick ? 'border-amber-400 text-amber-300' : 'border-indigo-400 text-indigo-200'} flex items-center space-x-1.5 cursor-pointer whitespace-nowrap hover:scale-110 transition-transform'>
-                            <span>${isQuick ? '⚡' : '🏪'}</span>
+                        <div class='px-2.5 py-1 rounded-xl bg-slate-950 text-white font-extrabold text-[11px] shadow-xl border border-blue-400 text-blue-200 flex items-center space-x-1.5 cursor-pointer whitespace-nowrap hover:scale-110 transition-transform'>
+                            <span>🏪</span>
                             <span class='truncate max-w-[110px] text-white font-bold'>${pin.name}</span>
                         </div>
                     `,
@@ -68,7 +67,7 @@
                     .bindPopup(`
                         <div class='p-2 space-y-1.5 text-xs font-sans max-w-[210px]'>
                             <div class='flex items-center space-x-2'>
-                                <div class='w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-sm shrink-0 overflow-hidden'>
+                                <div class='w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-sm shrink-0 overflow-hidden'>
                                     ${pin.logo_url ? `<img src='${pin.logo_url}' class='w-full h-full object-cover'>` : '🏪'}
                                 </div>
                                 <div class='min-w-0'>
@@ -81,7 +80,7 @@
                                 <span class='${pin.is_open ? 'text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-bold' : 'text-slate-400'}'>${pin.is_open ? 'Open Now' : 'Closed'}</span>
                             </div>
                             <div class='pt-1.5'>
-                                <a href='${pin.url}' class='px-3 py-1.5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 text-white rounded-xl text-[11px] font-bold block text-center shadow-xs'>Visit Storefront &rarr;</a>
+                                <a href='${pin.url}' class='px-3 py-1.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 text-white rounded-xl text-[11px] font-bold block text-center shadow-xs'>Visit Storefront &rarr;</a>
                             </div>
                         </div>
                     `);
@@ -134,7 +133,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
     <!-- 1. Hero Header Banner -->
-    <div class="p-5 sm:p-7 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white relative overflow-hidden shadow-xl border border-slate-800">
+    <div class="p-5 sm:p-7 rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white relative overflow-hidden shadow-xl border border-slate-800">
         <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#818cf8_1px,transparent_1px)] [background-size:16px_16px]"></div>
         
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
@@ -159,7 +158,7 @@
                     <span>Change Pin Location</span>
                 </button>
                 <a href="{{ route('stores.index', ['all_stores' => 1]) }}"
-                   class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-md shadow-indigo-600/30 flex items-center space-x-1.5 transition cursor-pointer active:scale-95">
+                   class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-600 text-xs font-bold text-white shadow-md shadow-blue-600/30 flex items-center space-x-1.5 transition cursor-pointer active:scale-95">
                     <span>🌐</span>
                     <span>View All Outlets ({{ $totalActiveStores }})</span>
                 </a>
@@ -171,12 +170,12 @@
     <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar scrollbar-none py-1">
         <span class="text-xs font-bold text-slate-500 shrink-0 mr-1">City Hubs:</span>
         <a href="{{ route('stores.index', array_merge(request()->except(['city', 'page']))) }}"
-           class="px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition {{ empty($city) ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/90' }}">
+           class="px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition {{ empty($city) ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/90' }}">
             All Cities ({{ $totalActiveStores }})
         </a>
         @foreach($cityCounts as $cName => $cCount)
             <a href="{{ route('stores.index', array_merge(request()->except('page'), ['city' => $cName])) }}"
-               class="px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition flex items-center space-x-1 {{ $city === $cName ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/90' }}">
+               class="px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition flex items-center space-x-1 {{ $city === $cName ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/90' }}">
                 <span>📍 {{ $cName }}</span>
                 <span class="text-[10px] {{ $city === $cName ? 'text-indigo-200' : 'text-slate-400' }}">({{ $cCount }})</span>
             </a>
@@ -197,21 +196,15 @@
             <!-- Left: Search Box -->
             <div class="relative flex-1 min-w-[240px]">
                 <input type="text" name="q" value="{{ $query }}" placeholder="Search store name, locality, or category..."
-                       class="w-full text-xs sm:text-sm pl-9 pr-4 py-2.5 rounded-2xl border border-slate-200/90 bg-slate-50/50 hover:bg-slate-50 focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 font-medium text-slate-900 transition outline-none">
+                       class="w-full text-xs sm:text-sm pl-9 pr-4 py-2.5 rounded-2xl border border-slate-200/90 bg-slate-50/50 hover:bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 font-medium text-slate-900 transition outline-none">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
 
             <!-- Right: Filter Toggles & Radius -->
             <div class="flex flex-wrap items-center gap-2 text-xs">
-                <!-- Quick Commerce -->
-                <label class="flex items-center space-x-1.5 px-3 py-2 rounded-xl border cursor-pointer font-bold transition select-none {{ !empty($filters['quick_only']) ? 'bg-amber-50 border-amber-300 text-amber-900 shadow-2xs' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700' }}">
-                    <input type="checkbox" name="quick_only" value="1" {{ !empty($filters['quick_only']) ? 'checked' : '' }} onchange="this.form.submit()" class="rounded text-amber-500 focus:ring-amber-400 border-slate-300 w-3.5 h-3.5">
-                    <span>⚡ Quick Delivery</span>
-                </label>
-
                 <!-- In-Store Pickup -->
-                <label class="flex items-center space-x-1.5 px-3 py-2 rounded-xl border cursor-pointer font-semibold transition select-none {{ !empty($filters['pickup_only']) ? 'bg-indigo-50 border-indigo-300 text-indigo-900 shadow-2xs' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700' }}">
-                    <input type="checkbox" name="pickup_only" value="1" {{ !empty($filters['pickup_only']) ? 'checked' : '' }} onchange="this.form.submit()" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 w-3.5 h-3.5">
+                <label class="flex items-center space-x-1.5 px-3 py-2 rounded-xl border cursor-pointer font-semibold transition select-none {{ !empty($filters['pickup_only']) ? 'bg-blue-50 border-indigo-300 text-blue-900 shadow-2xs' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700' }}">
+                    <input type="checkbox" name="pickup_only" value="1" {{ !empty($filters['pickup_only']) ? 'checked' : '' }} onchange="this.form.submit()" class="rounded text-blue-600 focus:ring-blue-600 border-slate-300 w-3.5 h-3.5">
                     <span>🛍️ Pickup</span>
                 </label>
 
@@ -271,7 +264,7 @@
             <div class="text-xs font-bold text-slate-500 flex items-center justify-between px-1">
                 <span>
                     @if(!empty($city))
-                        Showing stores in <strong class="text-indigo-600">{{ $city }}</strong> ({{ $stores->total() }})
+                        Showing stores in <strong class="text-blue-600">{{ $city }}</strong> ({{ $stores->total() }})
                     @elseif(!empty($filters['all_stores']))
                         Showing all stores across {{ setting('name', 'ALLZONE') }} Network ({{ $stores->total() }})
                     @else
@@ -290,7 +283,7 @@
                     $prodCount = $store->products()->count();
                 @endphp
                 <div class="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/90 hover:border-indigo-300 hover:shadow-lg transition-all duration-300 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start"
-                     :class="selectedStoreId === {{ $store->id }} ? 'ring-2 ring-indigo-600 border-indigo-600 bg-indigo-50/20' : ''">
+                     :class="selectedStoreId === {{ $store->id }} ? 'ring-2 ring-blue-600 border-blue-600 bg-blue-50/20' : ''">
 
                     <!-- Store Logo / Banner Box -->
                     <div class="w-full sm:w-36 h-32 sm:h-28 rounded-2xl bg-slate-900 relative overflow-hidden shrink-0 flex items-center justify-center shadow-xs">
@@ -299,7 +292,7 @@
                         @elseif($store->logo_url)
                             <img src="{{ $store->logo_url }}" alt="{{ $store->name }}" class="w-full h-full object-contain p-2 bg-white">
                         @else
-                            <div class="w-full h-full bg-gradient-to-br from-indigo-600 to-indigo-900 flex flex-col items-center justify-center text-white p-2 text-center">
+                            <div class="w-full h-full bg-gradient-to-br from-blue-600 to-blue-900 flex flex-col items-center justify-center text-white p-2 text-center">
                                 <span class="text-2xl mb-0.5">🏪</span>
                                 <span class="text-[10px] font-bold text-white/80 uppercase tracking-wider truncate max-w-[110px]">{{ $store->name }}</span>
                             </div>
@@ -316,11 +309,11 @@
                             <div>
                                 <div class="flex items-center space-x-1.5">
                                     <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">
-                                        <a href="{{ route('store.show', $store->slug) }}" class="hover:text-indigo-600 transition">
+                                        <a href="{{ route('store.show', $store->slug) }}" class="hover:text-blue-600 transition">
                                             {{ $store->name }}
                                         </a>
                                     </h3>
-                                    <span class="w-4 h-4 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-[10px]" title="Verified Merchant">✓</span>
+                                    <span class="w-4 h-4 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-[10px]" title="Verified Merchant">✓</span>
                                 </div>
                                 <div class="text-[11px] text-slate-500 flex items-center space-x-1 mt-0.5">
                                     <span>📍</span>
@@ -343,18 +336,12 @@
                         <!-- Badges Row -->
                         <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold pt-1">
                             @if(isset($store->distance_km) && is_numeric($store->distance_km))
-                                <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100">
                                     {{ number_format((float) $store->distance_km, 1) }} km away
                                 </span>
                             @elseif($loc?->city)
                                 <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
                                     {{ $loc->city }}
-                                </span>
-                            @endif
-
-                            @if($store->accepts_quick_commerce)
-                                <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80">
-                                    ⚡ 15–30m Quick Delivery
                                 </span>
                             @endif
 
@@ -376,7 +363,7 @@
                             @if($lat && $lng)
                                 <button type="button"
                                         @click="focusStore({{ $store->id }}, {{ $lat }}, {{ $lng }})"
-                                        class="text-xs font-bold text-slate-600 hover:text-indigo-600 flex items-center space-x-1 cursor-pointer transition">
+                                        class="text-xs font-bold text-slate-600 hover:text-blue-600 flex items-center space-x-1 cursor-pointer transition">
                                     <span>🗺️ Show on Map</span>
                                 </button>
                             @else
@@ -384,7 +371,7 @@
                             @endif
 
                             <a href="{{ route('store.show', $store->slug) }}"
-                               class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 text-white font-bold text-xs shadow-xs active:scale-95 transition flex items-center space-x-1">
+                               class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 text-white font-bold text-xs shadow-xs active:scale-95 transition flex items-center space-x-1">
                                 <span>Enter Storefront</span>
                                 <span>&rarr;</span>
                             </a>
@@ -406,7 +393,7 @@
 
                     <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
                         <a href="{{ route('stores.index', ['all_stores' => 1]) }}"
-                           class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition">
+                           class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
                             Explore All {{ $totalActiveStores }} Stores
                         </a>
                         <button type="button" @click="$store.location.modalOpen = true"
@@ -440,8 +427,8 @@
                                     </div>
                                     <div class="text-[11px] text-slate-500 truncate">📍 {{ $loc ? "{$loc->city}, {$loc->state}" : 'Verified Outlet' }}</div>
                                     <div class="flex items-center justify-between pt-1">
-                                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">⚡ Quick Active</span>
-                                        <a href="{{ route('store.show', $store->slug) }}" class="text-xs font-bold text-indigo-600 hover:underline">Visit Store &rarr;</a>
+                                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Active Store</span>
+                                        <a href="{{ route('store.show', $store->slug) }}" class="text-xs font-bold text-blue-600 hover:underline">Visit Store &rarr;</a>
                                     </div>
                                 </div>
                             </div>
@@ -468,7 +455,7 @@
                 <div id="stores-map" class="w-full h-[380px] sm:h-[480px] lg:h-[560px] bg-slate-100"></div>
             </div>
 
-            <div class="p-3 bg-indigo-50/60 rounded-2xl border border-indigo-100 text-xs text-indigo-900 flex items-center space-x-2">
+            <div class="p-3 bg-blue-50/60 rounded-2xl border border-blue-100 text-xs text-blue-900 flex items-center space-x-2">
                 <span class="text-base">💡</span>
                 <span>Click any map pin to view store details and navigate directly to its storefront.</span>
             </div>

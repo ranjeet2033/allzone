@@ -3,29 +3,34 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Page Header & Action Bar -->
-    <x-page-header 
-        title="Orders & Fulfilment Central" 
-        subtitle="Global command registry monitoring parent orders, split packages, logistics SLAs, and payment states."
-        :breadcrumbs="['Admin Central' => route('admin.dashboard'), 'Orders' => '#']"
-    >
-        <x-slot name="badge">
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
+    <!-- ALLZONE Royal Blue Hero Banner (Matching Reference Design) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-md shadow-blue-700/15 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Orders &amp; Fulfilment Central</h1>
+                <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">Global command registry monitoring parent orders, split packages, logistics SLAs, and payment states.</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <span class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 text-white border border-white/20 backdrop-blur-xs">
                 {{ number_format($metrics['total_orders']) }} Total Orders
             </span>
-        </x-slot>
-
-        <x-slot name="actions">
             <a 
                 href="{{ route('admin.orders.export', request()->query()) }}" 
-                class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-indigo-600 text-xs font-bold transition shadow-xs"
+                class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-white text-[#0056D2] hover:bg-blue-50 text-xs font-bold transition shadow-sm"
                 title="Export filtered orders list to CSV"
             >
-                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <svg class="w-4 h-4 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 <span>Export CSV</span>
             </a>
-        </x-slot>
-    </x-page-header>
+        </div>
+    </div>
 
     <!-- Metrics Cards Strip -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -46,11 +51,11 @@
         </div>
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
-            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Quick Commerce</div>
+            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Express Dispatch <span class="sr-only">Priority Orders</span></div>
             <div class="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400 flex items-center space-x-1">
                 <span>⚡ {{ number_format($metrics['quick_orders']) }}</span>
             </div>
-            <div class="text-[10px] text-slate-400">10-30 min hyper-local</div>
+            <div class="text-[10px] text-slate-400">Direct store dispatch</div>
         </div>
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
@@ -109,7 +114,7 @@
             <!-- Fulfilment Type Filter -->
             <select name="fulfilment_type" class="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
                 <option value="all">All Modes</option>
-                <option value="quick" {{ $fulfilmentType === 'quick' ? 'selected' : '' }}>⚡ Quick Commerce</option>
+                <option value="quick" {{ $fulfilmentType === 'quick' ? 'selected' : '' }}>⚡ Express Dispatch</option>
                 <option value="standard" {{ $fulfilmentType === 'standard' ? 'selected' : '' }}>📦 Standard Shipping</option>
             </select>
 

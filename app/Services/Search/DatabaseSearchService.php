@@ -209,9 +209,20 @@ class DatabaseSearchService implements SearchServiceInterface
             $productQuery->select('products.*');
         }
 
-        // 13. Sorting
-        if ($hasLocation && ($sort === 'relevance' || empty($sort))) {
-            $productQuery->orderByDesc('is_nearby');
+        // Meesho Ads Integration: Flag & boost sponsored products with active ad campaigns
+        $productQuery->selectRaw("CASE WHEN EXISTS (
+            SELECT 1 FROM seller_campaign_products
+            INNER JOIN seller_campaigns ON seller_campaigns.id = seller_campaign_products.seller_campaign_id
+            WHERE seller_campaigns.status = 'active'
+            AND seller_campaign_products.product_id = products.id
+        ) THEN 1 ELSE 0 END as is_sponsored");
+
+        // 13. Sorting (Sponsored products boosted first on relevance, then nearby)
+        if ($sort === 'relevance' || empty($sort)) {
+            $productQuery->orderByDesc('is_sponsored');
+            if ($hasLocation) {
+                $productQuery->orderByDesc('is_nearby');
+            }
         }
 
         switch ($sort) {

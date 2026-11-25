@@ -218,6 +218,10 @@
     </style>
 </head>
 <body>
+@php
+    $officialLogoPath = public_path('images/allzone-official-logo.jpg');
+    $invoiceLogoBase64 = file_exists($officialLogoPath) ? 'data:image/jpeg;base64,' . base64_encode(file_get_contents($officialLogoPath)) : null;
+@endphp
 
     <!-- Professional Invoice Header -->
     <table class="header-table" width="100%">
@@ -225,22 +229,24 @@
             <td width="60%" style="vertical-align: top;">
                 <table style="width: 100%; border-collapse: collapse;">
                     <tr>
-                        <td style="width: 40px; vertical-align: top;">
-                            <div class="logo-box">AZ</div>
+                        <td style="width: 48px; vertical-align: middle;">
+                            @if($invoiceLogoBase64)
+                                <img src="{{ $invoiceLogoBase64 }}" alt="ALLZONE" style="width: 44px; height: 44px; border-radius: 6px; object-fit: contain;">
+                            @else
+                                <div class="logo-box">AZ</div>
+                            @endif
                         </td>
                         <td style="vertical-align: top; padding-left: 8px;">
                             <div class="brand-title">{{ setting('name', 'ALLZONE') }}</div>
-                            <div class="brand-subtitle">Operated by {{ setting('company_name', 'SK Refrigeration') }}</div>
+                            <div class="brand-subtitle">{{ setting('tagline', 'Shop Smart • Live Better') }} | {{ setting('company_name', 'SK Refrigeration') }}</div>
                         </td>
                     </tr>
                 </table>
                 <div class="corp-details">
-                    Corporate Hub: {{ setting('company_address', setting('default_city', 'Bengaluru') . ', Karnataka - ' . setting('default_pincode', '560001')) }}<br>
-                    Support Email: {{ setting('support_email', 'support@allzone.in') }} | Phone: {{ setting('support_phone', '1800-ALLZONE') }}<br>
-                    @if(!empty(setting('platform_gstin')) || !empty(config('allzone.gstin')))
-                        <strong>Platform GSTIN:</strong> {{ setting('platform_gstin') ?: config('allzone.gstin') }}<br>
-                    @endif
-                    Authorized Multi-Vendor Electronics &amp; Home Appliances Marketplace
+                    Registered Office: {{ setting('office_address', 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010') }}<br>
+                    Support Email: {{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }} | Helpline: {{ setting('support_phone', '9839991773') }}<br>
+                    <strong>GSTIN:</strong> {{ setting('platform_gstin', '03ASJPM4611Q1ZH') }}<br>
+                    Authorized Multi-Vendor Electronics &amp; Appliances Marketplace Platform
                 </div>
             </td>
             <td width="40%" style="vertical-align: top;" class="text-right">
@@ -466,7 +472,7 @@
                 <td width="70%" style="vertical-align: top;">
                     <strong>Warranty &amp; Replacement Policy:</strong> All consumer electronics and home appliances are backed by official brand warranty and eligible for ALLZONE's 7-Day Replacement Guarantee for transit damage or manufacturing defects.<br>
                     <strong>Declaration:</strong> This is a digitally generated Tax Invoice issued by {{ setting('name', 'ALLZONE') }} (Operated by {{ setting('company_name', 'SK Refrigeration') }}). In accordance with the Information Technology Act, 2000, no physical signature is required.<br>
-                    <strong>Customer Support:</strong> Email: {{ setting('support_email', 'support@allzone.in') }} | Hotline: {{ setting('support_phone', '1800-ALLZONE') }} | Web: https://allzone.in
+                    <strong>Customer Support:</strong> Email: {{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }} | Helpline: {{ setting('support_phone', '9839991773') }} | GSTIN: {{ setting('platform_gstin', '03ASJPM4611Q1ZH') }}
                 </td>
                 <td width="30%" class="text-right" style="vertical-align: bottom;">
                     <div style="font-weight: bold; color: #1e3a8a; font-size: 8pt;">ALLZONE Marketplace</div>

@@ -33,7 +33,7 @@
             <!-- Actions -->
             <div class="space-y-3 pt-2">
                 <a href="{{ route('payment.pay', $order->order_number) }}"
-                   class="w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm flex items-center justify-center space-x-2 shadow-lg shadow-indigo-500/25 active:scale-95 transition">
+                   class="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm flex items-center justify-center space-x-2 shadow-lg shadow-blue-600/25 active:scale-95 transition">
                     <span>Retry Online Payment</span>
                 </a>
 

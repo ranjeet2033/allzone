@@ -56,7 +56,7 @@
                 'py-2.5 bg-white dark:bg-slate-900 border ' . 
                 ($hasError 
                     ? 'border-rose-400 dark:border-rose-500 focus:border-rose-500 focus:ring-rose-500 text-rose-900 dark:text-rose-100 placeholder-rose-300' 
-                    : 'border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500') . 
+                    : 'border-slate-300 dark:border-slate-700 focus:border-[#0056D2] focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500') . 
                 ($disabled ? ' bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed opacity-75' : '')
             ]) }}
         />

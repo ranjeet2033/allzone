@@ -131,7 +131,8 @@ class Product extends Model
             $url = image_url($item->path);
             if ($url) {
                 $cleanPath = ltrim($item->path, '/');
-                $targetFile = public_path('storage/' . $cleanPath);
+                $relativePath = str_starts_with($cleanPath, 'storage/') ? substr($cleanPath, 8) : $cleanPath;
+                $targetFile = public_path('storage/' . $relativePath);
                 $version = file_exists($targetFile) ? filemtime($targetFile) : 'v2';
                 $sep = str_contains($url, '?') ? '&' : '?';
                 return $url . $sep . 'v=' . $version;

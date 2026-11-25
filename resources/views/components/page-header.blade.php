@@ -13,7 +13,7 @@
                 @else
                     @foreach($breadcrumbs as $label => $url)
                         @if(!$loop->last)
-                            <a href="{{ $url }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">{{ $label }}</a>
+                            <a href="{{ $url }}" class="hover:text-[#0056D2] dark:hover:text-blue-400 transition">{{ $label }}</a>
                             <span class="text-slate-400 dark:text-slate-600">/</span>
                         @else
                             <span class="text-slate-800 dark:text-slate-200 font-semibold">{{ $label }}</span>

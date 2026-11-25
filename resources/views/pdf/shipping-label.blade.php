@@ -46,11 +46,11 @@
             <tr>
                 <td>
                     <div style="font-size: 16px; font-weight: 900; letter-spacing: -0.5px;">{{ strtoupper(setting('name', 'ALLZONE')) }} LOGISTICS</div>
-                    <div style="font-size: 9px; font-weight: bold;">SURFACE / HYPERLOCAL DISPATCH</div>
+                    <div style="font-size: 9px; font-weight: bold;">PARCEL &amp; EXPRESS DISPATCH</div>
                 </td>
                 <td style="text-align: right;">
                     <div style="font-size: 12px; font-weight: bold; border: 1px solid #000; padding: 2px 6px; display: inline-block;">
-                        {{ $fo->fulfilment_type === \App\Enums\FulfilmentType::QUICK ? '⚡ QUICK 30M' : 'STANDARD' }}
+                        {{ $fo->fulfilment_type === \App\Enums\FulfilmentType::PICKUP ? 'STORE PICKUP' : 'STANDARD PARCEL' }}
                     </div>
                 </td>
             </tr>

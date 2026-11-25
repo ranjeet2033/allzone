@@ -16,7 +16,7 @@
                 </span>
                 @if($store->accepts_quick_commerce)
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-400 text-slate-950 shadow-xs">
-                        ⚡ 10-30m Quick
+                        ⚡ Express Dispatch
                     </span>
                 @endif
             </div>

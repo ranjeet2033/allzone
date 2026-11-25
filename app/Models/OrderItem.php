@@ -56,4 +56,11 @@ class OrderItem extends Model
     {
         return $this->hasMany(OrderReturn::class);
     }
+
+    public function getImageUrlAttribute(): string
+    {
+        return $this->variant?->product?->primary_image_url
+            ?? $this->product?->primary_image_url
+            ?? asset('images/placeholder-banner.svg');
+    }
 }

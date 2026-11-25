@@ -90,14 +90,6 @@ return [
             'section' => 'Commerce & Operations',
             'items' => [
                 [
-                    'title' => 'Quick Commerce Ops',
-                    'route' => 'admin.quick.index',
-                    'active' => 'admin.quick*',
-                    'icon' => 'bolt',
-                    'badge' => 'Live',
-                    'badge_color' => 'amber',
-                ],
-                [
                     'title' => 'Orders Central',
                     'route' => 'admin.orders.index',
                     'active' => 'admin.orders*',
@@ -127,14 +119,14 @@ return [
                     'badge_color' => 'slate',
                 ],
                 [
-                    'title' => 'Stores & Dark Stores',
+                    'title' => 'Merchant Stores',
                     'route' => 'admin.stores.index',
                     'active' => 'admin.stores*',
                     'icon' => 'store',
                     'badge' => null,
                 ],
                 [
-                    'title' => 'Stores Live Map',
+                    'title' => 'Stores Geo Map',
                     'route' => 'admin.stores.map',
                     'active' => 'admin.stores.map',
                     'icon' => 'map-pin',
@@ -295,14 +287,6 @@ return [
                     'active' => 'seller.orders*',
                     'icon' => 'truck',
                     'badge' => 'New',
-                    'badge_color' => 'amber',
-                ],
-                [
-                    'title' => 'Quick Dispatch',
-                    'route' => 'seller.quick.live',
-                    'active' => 'seller.quick*',
-                    'icon' => 'bolt',
-                    'badge' => '⚡ Live',
                     'badge_color' => 'amber',
                 ],
                 [

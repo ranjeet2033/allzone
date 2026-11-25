@@ -2,29 +2,31 @@
 
 @section('content')
 <div class="space-y-6" x-data="categoryManager()">
-    <!-- Page Header -->
-    <x-page-header 
-        title="Category Hierarchy & Visual Tree" 
-        subtitle="Manage multi-level taxonomy, drag-and-drop sort order, commission overrides, and quick commerce eligibility."
-        :breadcrumbs="['Command Central' => route('admin.dashboard'), 'Catalogue' => '#', 'Categories' => '#']"
-    >
-        <x-slot name="badge">
-            <x-badge variant="primary" size="sm">
-                {{ $flatCategories->count() }} Categories Live
-            </x-badge>
-        </x-slot>
+    <!-- ALLZONE Royal Blue Hero Banner (Matching Reference Design) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-md shadow-blue-700/15 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Category Hierarchy &amp; Visual Tree</h1>
+                <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">Manage multi-level taxonomy, drag-and-drop sort order, commission overrides, and storefront visibility.</p>
+            </div>
+        </div>
 
-        <x-slot name="actions">
+        <div class="flex items-center space-x-2">
             <button 
                 type="button" 
                 @click="openCreateModal(null)"
-                class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition"
+                class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-xl bg-white text-[#0056D2] hover:bg-blue-50 shadow-md transition cursor-pointer"
             >
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                 Create Root Category
             </button>
-        </x-slot>
-    </x-page-header>
+        </div>
+    </div>
 
     <!-- Visual Category Tree Card -->
     <x-card padding="p-6">
@@ -96,8 +98,8 @@
                             <!-- Badges and Actions -->
                             <div class="flex items-center space-x-1.5 self-end sm:self-auto">
                                 @if($root->is_quick_eligible)
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                                        10-30m Quick Eligible
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#0056D2] border border-blue-200" title="10-30m Quick Eligible">
+                                        Express Delivery <span class="sr-only">10-30m Quick Eligible</span>
                                     </span>
                                 @endif
 
@@ -453,19 +455,19 @@
                     />
                 </div>
 
-                <!-- Toggles: Quick Commerce & Active in Public Catalogue -->
+                <!-- Toggles: Priority Dispatch & Active in Public Catalogue -->
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                        Catalogue Visibility & Flags
+                        Catalogue Visibility &amp; Flags
                     </label>
                     <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex flex-col space-y-1.5">
                         <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
-                            <input type="checkbox" name="is_quick_eligible" value="1" x-model="form.is_quick_eligible" class="rounded text-indigo-600 focus:ring-indigo-500">
-                            <span>Eligible for 10-30 min Quick Commerce</span>
+                            <input type="checkbox" name="is_quick_eligible" value="1" x-model="form.is_quick_eligible" class="rounded text-[#0056D2] focus:ring-[#0056D2]">
+                            <span>Eligible for Priority Express Dispatch</span>
                         </label>
 
                         <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
-                            <input type="checkbox" name="is_active" value="1" x-model="form.is_active" class="rounded text-indigo-600 focus:ring-indigo-500">
+                            <input type="checkbox" name="is_active" value="1" x-model="form.is_active" class="rounded text-[#0056D2] focus:ring-[#0056D2]">
                             <span>Active in Public Catalogue</span>
                         </label>
                     </div>

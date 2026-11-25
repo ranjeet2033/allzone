@@ -6,13 +6,13 @@
     <!-- Page Header Component -->
     <x-page-header 
         title="Physical & Dark Stores Network" 
-        subtitle="Manage merchant retail outlets, 10-minute dark stores, delivery radiuses, and store operating states."
+        subtitle="Manage merchant retail stores, fulfillment locations, delivery radiuses, and store operating states."
         :breadcrumbs="['Command Central' => route('admin.dashboard'), 'Stores Directory' => '#']"
     >
         <x-slot name="badge">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#0056D2] border border-blue-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
-                {{ $metrics['total_stores'] }} Outlets
+                {{ $metrics['total_stores'] }} Merchant Stores
             </span>
         </x-slot>
 
@@ -53,7 +53,7 @@
             </div>
         </div>
         <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-500 block mb-1">Quick Commerce (10-30m)</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-500 block mb-1">Express Dispatch Outlets</span>
             <div class="flex items-baseline justify-between">
                 <span class="text-2xl font-black font-mono text-amber-500">{{ $metrics['quick_stores'] }}</span>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Express Delivery</span>
@@ -116,7 +116,7 @@
                         class="w-full py-2 px-3 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                     >
                         <option value="">All Fulfillment Models</option>
-                        <option value="1" {{ request('quick_only') === '1' ? 'selected' : '' }}>⚡ Quick Commerce (10-30m)</option>
+                        <option value="1" {{ request('quick_only') === '1' ? 'selected' : '' }}>⚡ Express Dispatch Outlets</option>
                         <option value="0" {{ request('quick_only') === '0' ? 'selected' : '' }}>Standard Delivery Only</option>
                     </select>
                 </div>
@@ -197,8 +197,8 @@
                         <td class="px-5 py-4">
                             <div class="flex flex-col space-y-1">
                                 @if($s->accepts_quick_commerce)
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 shadow-xs w-max">
-                                        ⚡ 10-30m Quick
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-100 text-[#0056D2] shadow-xs w-max">
+                                        ⚡ Express Dispatch <span class="sr-only">Express Mode</span>
                                     </span>
                                 @else
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 w-max">

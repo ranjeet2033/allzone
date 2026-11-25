@@ -17,7 +17,7 @@
             <button 
                 type="button" 
                 @click="openCreateModal()"
-                class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition"
+                class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white shadow-xs transition cursor-pointer"
             >
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                 Create Attribute Group
@@ -205,7 +205,7 @@
 
         <x-slot name="footer">
             <button type="button" @click="$dispatch('close-modal', 'attribute-modal')" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 transition">Cancel</button>
-            <button form="attributeForm" type="submit" class="px-5 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
+            <button form="attributeForm" type="submit" class="px-5 py-2 text-xs font-bold rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                 <span x-text="modalMode === 'create' ? 'Create Group' : 'Save Changes'"></span>
             </button>

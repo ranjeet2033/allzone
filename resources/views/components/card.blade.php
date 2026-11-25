@@ -17,16 +17,19 @@
     $cardStyle = $variantClasses[$variant] ?? $variantClasses['default'];
 @endphp
 
-<div {{ $attributes->merge(['class' => 'rounded-2xl transition-all duration-200 ' . $cardStyle]) }}>
+<div {{ $attributes->merge(['class' => 'rounded-xl transition-all duration-200 ' . $cardStyle]) }}>
     @if($title || $subtitle || $action)
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-4">
-            <div>
-                @if($title)
-                    <h3 class="text-base font-bold text-slate-900 dark:text-white tracking-tight">{{ $title }}</h3>
-                @endif
-                @if($subtitle)
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-normal">{{ $subtitle }}</p>
-                @endif
+        <div class="px-5 py-3.5 border-b border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-4 bg-gradient-to-r from-blue-50/40 via-white to-white dark:from-slate-900 dark:to-slate-900 rounded-t-xl">
+            <div class="flex items-start space-x-2.5">
+                <span class="mt-0.5 w-1.5 h-5 rounded-full bg-[#0056D2] shrink-0"></span>
+                <div>
+                    @if($title)
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">{{ $title }}</h3>
+                    @endif
+                    @if($subtitle)
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-normal">{{ $subtitle }}</p>
+                    @endif
+                </div>
             </div>
             @if($action)
                 <div class="flex items-center space-x-2 shrink-0">{{ $action }}</div>

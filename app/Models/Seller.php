@@ -159,6 +159,14 @@ class Seller extends Model
     }
 
     /**
+     * Advertising & Marketing Campaigns.
+     */
+    public function campaigns(): HasMany
+    {
+        return $this->hasMany(SellerCampaign::class);
+    }
+
+    /**
      * Payout bank accounts.
      */
     public function bankAccounts(): HasMany

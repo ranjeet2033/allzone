@@ -38,79 +38,73 @@
     }
 }" x-init="setInterval(() => pollOrders(), 20000)">
 
-    <!-- Page Header & New Order Audio Chime Controls -->
-    <x-page-header 
-        title="Orders & Dispatch Console" 
-        subtitle="Manage 10-30m instant store pickups, standard parcel dispatch, and order fulfillment SLAs."
-        :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Orders' => '#']"
-    >
-        <x-slot name="badge">
-            <div class="flex items-center space-x-2">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-black bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse mr-1.5"></span>
-                    <span x-text="lastCount + ' Need Action'">{{ $counts['action_needed'] }} Need Action</span>
-                </span>
-
-                <button 
-                    @click="soundEnabled = !soundEnabled" 
-                    type="button" 
-                    class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition flex items-center space-x-1"
-                    :class="soundEnabled ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-300 dark:border-slate-700'"
-                    :title="soundEnabled ? 'Audio Chime Enabled' : 'Audio Chime Muted'"
-                >
-                    <span x-text="soundEnabled ? '🔔 Sound On' : '🔕 Muted'">🔔 Sound On</span>
-                </button>
+    <!-- ALLZONE Royal Blue Hero Banner (Matching Reference Design) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-md shadow-blue-700/15 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                </svg>
             </div>
-        </x-slot>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Orders &amp; Dispatch Console</h1>
+                <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">Manage store pickups, standard parcel dispatch, and order fulfillment.</p>
+            </div>
+        </div>
 
-        <x-slot name="actions">
-            <x-button variant="outline" size="sm" @click="playAlertChime()">
+        <div class="flex items-center space-x-3">
+            <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-black bg-white/15 text-white border border-white/20 backdrop-blur-xs">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse mr-1.5"></span>
+                <span x-text="lastCount + ' Need Action'">{{ $counts['action_needed'] }} Need Action</span>
+            </span>
+
+            <button 
+                @click="soundEnabled = !soundEnabled" 
+                type="button" 
+                class="px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white border-white/20 cursor-pointer"
+                :title="soundEnabled ? 'Audio Chime Enabled' : 'Audio Chime Muted'"
+            >
+                <span x-text="soundEnabled ? '🔔 Sound On' : '🔕 Muted'">🔔 Sound On</span>
+            </button>
+            
+            <button 
+                type="button"
+                @click="playAlertChime()"
+                class="px-3 py-1.5 rounded-full text-xs font-bold bg-white text-[#0056D2] hover:bg-blue-50 border border-white transition shadow-sm cursor-pointer"
+            >
                 Test Audio Ping
-            </x-button>
-        </x-slot>
-    </x-page-header>
+            </button>
+        </div>
+    </div>
 
-    <!-- Navigation Tabs: All / Quick / Online / Pickup -->
+    <!-- Navigation Tabs: All / Online / Pickup -->
     <div class="flex items-center space-x-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto text-xs font-bold scrollbar-none pb-px">
         <a 
             href="{{ route('seller.orders.index', ['tab' => 'all', 'status' => $status, 'store_id' => $storeId, 'search' => $search]) }}"
-            class="px-4 py-3 border-b-2 transition whitespace-nowrap flex items-center space-x-2 {{ $tab === 'all' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 font-black' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200' }}"
+            class="px-4 py-3 border-b-2 transition whitespace-nowrap flex items-center space-x-2 {{ $tab === 'all' ? 'border-[#0056D2] text-[#0056D2] font-black' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200' }}"
         >
             <span>All Packages</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] {{ $tab === 'all' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500' }}">
+            <span class="px-2 py-0.5 rounded-full text-[10px] {{ $tab === 'all' ? 'bg-blue-100 text-[#0056D2] font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-500' }}">
                 {{ $counts['all'] }}
             </span>
         </a>
 
         <a 
-            href="{{ route('seller.orders.index', ['tab' => 'quick', 'status' => $status, 'store_id' => $storeId, 'search' => $search]) }}"
-            class="px-4 py-3 border-b-2 transition whitespace-nowrap flex items-center space-x-2 {{ $tab === 'quick' ? 'border-amber-500 text-amber-600 dark:text-amber-400 font-black' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200' }}"
-        >
-            <span class="flex items-center space-x-1">
-                <span>⚡ Quick Commerce</span>
-                <span class="text-[10px] text-amber-500 font-normal">(10-30m)</span>
-            </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] {{ $tab === 'quick' ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-black' : 'bg-slate-100 dark:bg-slate-800 text-slate-500' }}">
-                {{ $counts['quick'] }}
-            </span>
-        </a>
-
-        <a 
             href="{{ route('seller.orders.index', ['tab' => 'online', 'status' => $status, 'store_id' => $storeId, 'search' => $search]) }}"
-            class="px-4 py-3 border-b-2 transition whitespace-nowrap flex items-center space-x-2 {{ $tab === 'online' ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 font-black' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200' }}"
+            class="px-4 py-3 border-b-2 transition whitespace-nowrap flex items-center space-x-2 {{ $tab === 'online' ? 'border-[#0056D2] text-[#0056D2] font-black' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200' }}"
         >
             <span>📦 Standard Online</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] {{ $tab === 'online' ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500' }}">
+            <span class="px-2 py-0.5 rounded-full text-[10px] {{ $tab === 'online' ? 'bg-blue-100 text-[#0056D2] font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-500' }}">
                 {{ $counts['online'] }}
             </span>
         </a>
 
         <a 
             href="{{ route('seller.orders.index', ['tab' => 'pickup', 'status' => $status, 'store_id' => $storeId, 'search' => $search]) }}"
-            class="px-4 py-3 border-b-2 transition whitespace-nowrap flex items-center space-x-2 {{ $tab === 'pickup' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 font-black' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200' }}"
+            class="px-4 py-3 border-b-2 transition whitespace-nowrap flex items-center space-x-2 {{ $tab === 'pickup' ? 'border-[#0056D2] text-[#0056D2] font-black' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200' }}"
         >
             <span>🏬 Store Pickup</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] {{ $tab === 'pickup' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500' }}">
+            <span class="px-2 py-0.5 rounded-full text-[10px] {{ $tab === 'pickup' ? 'bg-blue-100 text-[#0056D2] font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-500' }}">
                 {{ $counts['pickup'] }}
             </span>
         </a>
@@ -158,7 +152,7 @@
                     name="store_id" 
                     class="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
                 >
-                    <option value="">All Outlets</option>
+                    <option value="">All Stores</option>
                     @foreach($stores as $st)
                         <option value="{{ $st->id }}" {{ (string) $storeId === (string) $st->id ? 'selected' : '' }}>
                             {{ $st->name }}
@@ -230,18 +224,18 @@
                                         {{ $fo->order?->address_snapshot['city'] ?? '' }} ({{ $fo->order?->address_snapshot['pincode'] ?? '' }})
                                     </div>
                                     <div class="text-[10px] text-slate-400">
-                                        Outlet: <strong class="text-slate-600 dark:text-slate-300">{{ $fo->store?->name ?? 'Main Hub' }}</strong>
+                                        Store: <strong class="text-slate-600 dark:text-slate-300">{{ $fo->store?->name ?? 'Primary Store' }}</strong>
                                     </div>
                                 </td>
 
                                 <td class="p-4">
-                                    @if($isQuick)
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                                            ⚡ Quick (10-30m)
+                                    @if($fo->fulfilment_type === \App\Enums\FulfilmentType::PICKUP)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            🏬 Store Pickup
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                                            📦 Standard
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#0056D2] border border-blue-200">
+                                            📦 Standard Delivery
                                         </span>
                                     @endif
                                 </td>

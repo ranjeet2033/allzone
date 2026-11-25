@@ -74,6 +74,7 @@ class BannerController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'position' => ['required', 'string', 'in:hero,home_hero,deal_banner,home_sub,category_strip,category_top,sidebar'],
             'image' => ['nullable', 'image', 'max:5120'],
+            'image_file' => ['nullable', 'image', 'max:5120'],
             'image_url' => ['nullable', 'string', 'max:500'],
             'link' => ['nullable', 'string', 'max:500'],
             'sort' => ['nullable', 'integer', 'min:0'],
@@ -82,9 +83,10 @@ class BannerController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
+        $imageFile = $request->file('image') ?? $request->file('image_file');
         $imagePath = $validated['image_url'] ?? null;
-        if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('banners', 'public');
+        if ($imageFile) {
+            $imagePath = $imageFile->store('banners', 'public');
         }
 
         $position = $this->normalizePosition($validated['position']);
@@ -122,6 +124,7 @@ class BannerController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'position' => ['required', 'string', 'in:hero,home_hero,deal_banner,home_sub,category_strip,category_top,sidebar'],
             'image' => ['nullable', 'image', 'max:5120'],
+            'image_file' => ['nullable', 'image', 'max:5120'],
             'image_url' => ['nullable', 'string', 'max:500'],
             'link' => ['nullable', 'string', 'max:500'],
             'sort' => ['nullable', 'integer', 'min:0'],
@@ -130,11 +133,12 @@ class BannerController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
-        if ($request->hasFile('image')) {
+        $imageFile = $request->file('image') ?? $request->file('image_file');
+        if ($imageFile) {
             if ($banner->image && !str_starts_with($banner->image, 'http') && Storage::disk('public')->exists($banner->image)) {
                 Storage::disk('public')->delete($banner->image);
             }
-            $validated['image'] = $request->file('image')->store('banners', 'public');
+            $validated['image'] = $imageFile->store('banners', 'public');
         } elseif (!empty($validated['image_url'])) {
             $validated['image'] = $validated['image_url'];
         } else {

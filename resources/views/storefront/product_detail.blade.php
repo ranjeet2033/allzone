@@ -8,7 +8,7 @@
     $mediaList = $product->media;
 @endphp
 
-<div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-6 space-y-4 sm:space-y-8 pb-24 sm:pb-12 w-full max-w-full overflow-x-hidden min-w-0"
+<div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-2.5 sm:py-5 space-y-4 sm:space-y-6 pb-24 sm:pb-12 w-full max-w-full overflow-x-hidden min-w-0"
      x-data="{
         activeVariantId: {{ $defaultVariant ? $defaultVariant->id : ($product->variants->first()?->id ?? 0) }},
         variants: {{ json_encode($variantsData) }},
@@ -163,7 +163,7 @@
          style="-ms-overflow-style: none; scrollbar-width: none;">
         @foreach($breadcrumbs as $crumb)
             @if(!$loop->last)
-                <a href="{{ $crumb['url'] }}" class="hover:text-indigo-600 font-medium whitespace-nowrap">{{ $crumb['name'] }}</a>
+                <a href="{{ $crumb['url'] }}" class="hover:text-blue-600 font-medium whitespace-nowrap">{{ $crumb['name'] }}</a>
                 <span class="text-slate-300">/</span>
             @else
                 <span class="font-bold text-slate-800 whitespace-nowrap truncate max-w-xs">{{ $crumb['name'] }}</span>
@@ -188,10 +188,10 @@
                              class="w-full h-full object-contain p-2 sm:p-4 group-hover:scale-105 transition-transform duration-300">
                     </template>
 
-                    <!-- Quick Commerce Badge -->
+                    <!-- Express Badge -->
                     @if($product->is_quick_capable)
-                        <span class="absolute top-2.5 left-2.5 inline-flex items-center space-x-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-black bg-amber-400 text-slate-950 shadow-xs border border-amber-300">
-                            <span>⚡ 15 MIN DELIVERY</span>
+                        <span class="absolute top-2.5 left-2.5 inline-flex items-center space-x-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-black bg-blue-600 text-white shadow-xs">
+                            <span>⚡ EXPRESS DISPATCH</span>
                         </span>
                     @endif
 
@@ -214,15 +214,15 @@
                          style="-ms-overflow-style: none; scrollbar-width: none;">
                         @foreach($mediaList as $m)
                             @php
-                                $mUrl = (str_starts_with($m->path, 'http://') || str_starts_with($m->path, 'https://')) ? $m->path : asset('storage/' . $m->path);
+                                $mUrl = image_url($m->path);
                                 $isVideo = ($m->type?->value ?? '') === 'video' || str_ends_with($m->path, '.mp4');
                             @endphp
                             <button type="button"
                                     @click="selectedMediaUrl = '{{ $mUrl }}'; selectedMediaType = '{{ $isVideo ? 'video' : 'image' }}'"
-                                    :class="selectedMediaUrl === '{{ $mUrl }}' ? 'ring-2 ring-indigo-600 border-indigo-600' : 'opacity-70 hover:opacity-100 border-slate-200'"
+                                    :class="selectedMediaUrl === '{{ $mUrl }}' ? 'ring-2 ring-blue-600 border-blue-600' : 'opacity-70 hover:opacity-100 border-slate-200'"
                                     class="w-13 h-13 sm:w-16 sm:h-16 rounded-xl border bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 transition cursor-pointer">
                                 @if($isVideo)
-                                    <span class="text-[10px] sm:text-xs font-bold text-indigo-600">▶ Video</span>
+                                    <span class="text-[10px] sm:text-xs font-bold text-blue-600">▶ Video</span>
                                 @else
                                     <img src="{{ $mUrl }}" alt="{{ $product->title }} preview" loading="lazy" decoding="async" class="w-full h-full object-contain p-1">
                                 @endif
@@ -256,7 +256,7 @@
             <div class="space-y-1.5 sm:space-y-2">
                 @if($product->brand)
                     <div class="flex items-center space-x-1.5">
-                        <a href="{{ route('brand.show', $product->brand->slug) }}" class="text-xs font-bold text-indigo-600 hover:underline uppercase tracking-wider">
+                        <a href="{{ route('brand.show', $product->brand->slug) }}" class="text-xs font-bold text-blue-600 hover:underline uppercase tracking-wider">
                             {{ $product->brand->name }}
                         </a>
                         @if($product->brand->is_verified)
@@ -274,7 +274,7 @@
                     <div class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md sm:rounded-lg bg-emerald-600 text-white font-bold text-[11px] sm:text-xs">
                         <span>★ {{ number_format($avgRating, 1) }}</span>
                     </div>
-                    <a href="#reviews" class="text-slate-500 hover:text-indigo-600 font-medium text-[11px] sm:text-xs">
+                    <a href="#reviews" class="text-slate-500 hover:text-blue-600 font-medium text-[11px] sm:text-xs">
                         {{ $totalReviews }} Ratings &amp; Reviews
                     </a>
                     <span class="text-slate-300 hidden sm:inline">&bull;</span>
@@ -301,7 +301,7 @@
                 <div class="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-2.5 sm:space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">
-                            Select Option: <span class="text-indigo-600 font-extrabold" x-text="currentVariant.name"></span>
+                            Select Option: <span class="text-blue-600 font-extrabold" x-text="currentVariant.name"></span>
                         </h3>
                         <span class="text-[10px] font-semibold text-slate-400">{{ $product->variants->count() }} options</span>
                     </div>
@@ -310,7 +310,7 @@
                         <template x-for="v in variants" :key="v.id">
                             <button type="button"
                                     @click="selectVariant(v.id)"
-                                    :class="Number(activeVariantId) === Number(v.id) ? 'border-indigo-600 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-600/30' : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-white'"
+                                    :class="Number(activeVariantId) === Number(v.id) ? 'border-blue-600 bg-blue-50 text-blue-700 ring-2 ring-blue-600/30' : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-white'"
                                     class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl border text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer">
                                 <span x-text="v.name"></span>
                                 <span class="text-[10px] sm:text-[11px] font-medium text-slate-400" x-text="v.formatted_selling_price"></span>
@@ -341,19 +341,19 @@
                         <button type="button"
                                 @click="addToCart()"
                                 :disabled="!currentVariant.in_stock"
-                                class="w-full py-3 px-3 sm:py-3.5 sm:px-6 rounded-xl sm:rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-extrabold text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center space-x-1.5 cursor-pointer">
+                                class="w-full py-3 px-3 sm:py-3.5 sm:px-6 rounded-xl sm:rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-extrabold text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center space-x-1.5 cursor-pointer">
                             <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                             <span x-text="currentVariant.in_stock ? 'ADD TO CART' : 'OUT OF STOCK'">ADD TO CART</span>
                         </button>
                     </template>
 
                     <template x-if="inCartQty > 0">
-                        <div class="flex items-center justify-between p-1.5 sm:p-2 rounded-xl sm:rounded-2xl bg-indigo-50 border border-indigo-200">
-                            <span class="text-[11px] sm:text-xs font-bold text-indigo-700 pl-2">In Cart:</span>
-                            <div class="inline-flex items-center rounded-lg sm:rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm shadow-2xs overflow-hidden">
-                                <button type="button" @click="decrement()" class="px-3 py-1.5 sm:px-4 sm:py-2 hover:bg-indigo-700 active:bg-indigo-800 font-black">-</button>
+                        <div class="flex items-center justify-between p-1.5 sm:p-2 rounded-xl sm:rounded-2xl bg-blue-50 border border-indigo-200">
+                            <span class="text-[11px] sm:text-xs font-bold text-blue-700 pl-2">In Cart:</span>
+                            <div class="inline-flex items-center rounded-lg sm:rounded-xl bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-2xs overflow-hidden">
+                                <button type="button" @click="decrement()" class="px-3 py-1.5 sm:px-4 sm:py-2 hover:bg-blue-700 active:bg-indigo-800 font-black">-</button>
                                 <span class="px-2.5 py-1.5 sm:px-4 sm:py-2 font-black min-w-[24px] sm:min-w-[32px] text-center" x-text="inCartQty"></span>
-                                <button type="button" @click="increment()" class="px-3 py-1.5 sm:px-4 sm:py-2 hover:bg-indigo-700 active:bg-indigo-800 font-black">+</button>
+                                <button type="button" @click="increment()" class="px-3 py-1.5 sm:px-4 sm:py-2 hover:bg-blue-700 active:bg-indigo-800 font-black">+</button>
                             </div>
                         </div>
                     </template>
@@ -373,7 +373,7 @@
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center space-x-1.5">
                         <span>🚚 Delivery & Availability Check</span>
                     </h3>
-                    <span class="text-[11px] text-indigo-600 font-semibold" x-text="$store.location.current.city || 'Select City'"></span>
+                    <span class="text-[11px] text-blue-600 font-semibold" x-text="$store.location.current.city || 'Select City'"></span>
                 </div>
 
                 <div class="flex items-center space-x-2">
@@ -381,7 +381,7 @@
                            x-model="pincode"
                            maxlength="6"
                            placeholder="Enter 6-digit Pincode"
-                           class="flex-1 min-w-0 text-xs py-2.5 px-3 rounded-xl border border-slate-200 focus:ring-indigo-500 font-medium">
+                           class="flex-1 min-w-0 text-xs py-2.5 px-3 rounded-xl border border-slate-200 focus:ring-blue-600 font-medium">
                     <button type="button"
                             @click="checkPincode()"
                             :disabled="pincodeLoading"
@@ -518,7 +518,7 @@
 
             <button type="button"
                     @click="reviewModalOpen = true"
-                    class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition shrink-0 cursor-pointer">
+                    class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition shrink-0 cursor-pointer">
                 Write Review
             </button>
         </div>
@@ -603,7 +603,7 @@
                 <input type="text"
                        x-model="questionText"
                        placeholder="Have a question? Ask it here..."
-                       class="flex-1 min-w-0 text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:ring-indigo-500">
+                       class="flex-1 min-w-0 text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:ring-blue-600">
                 <button type="button"
                         @click="submitQuestion()"
                         :disabled="questionSubmitting || !questionText"
@@ -619,7 +619,7 @@
             @forelse($product->questions as $q)
                 <div class="pt-3 sm:pt-4 space-y-2 text-xs">
                     <div class="font-bold text-slate-900 flex items-start space-x-2">
-                        <span class="text-indigo-600 font-black">Q:</span>
+                        <span class="text-blue-600 font-black">Q:</span>
                         <span>{{ $q->question }}</span>
                     </div>
 
@@ -712,21 +712,21 @@
                 <div class="space-y-1">
                     <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">Review Headline <span class="text-rose-500">*</span></label>
                     <input type="text" x-model="reviewTitle" placeholder="e.g. Fresh quality, fast delivery!"
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 font-semibold text-slate-800 transition">
+                           class="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 font-semibold text-slate-800 transition">
                 </div>
 
                 <div class="space-y-1">
                     <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">Detailed Review <span class="text-rose-500">*</span></label>
                     <textarea x-model="reviewBody" rows="4" placeholder="What did you like or dislike about this product? Packaging, quality, taste, freshness..."
-                              class="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 font-medium text-slate-800 transition"></textarea>
+                              class="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 font-medium text-slate-800 transition"></textarea>
                 </div>
 
-                <div x-show="reviewMessage" x-text="reviewMessage" class="font-bold text-indigo-600 text-xs"></div>
+                <div x-show="reviewMessage" x-text="reviewMessage" class="font-bold text-blue-600 text-xs"></div>
 
                 <div class="pt-2 flex justify-end space-x-2 border-t border-slate-100">
                     <button type="button" @click="reviewModalOpen = false" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50 transition cursor-pointer">Cancel</button>
                     <button type="button" @click="submitReview()" :disabled="reviewSubmitting || !reviewTitle || !reviewBody"
-                            class="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 text-white font-extrabold text-xs shadow-md shadow-indigo-600/25 active:scale-95 transition disabled:opacity-50 cursor-pointer">
+                            class="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 text-white font-extrabold text-xs shadow-md shadow-blue-600/25 active:scale-95 transition disabled:opacity-50 cursor-pointer">
                         <span x-text="reviewSubmitting ? 'Submitting...' : 'Submit Review'">Submit Review</span>
                     </button>
                 </div>
@@ -760,7 +760,7 @@
                 <button type="button"
                         @click="addToCart()"
                         :disabled="!currentVariant.in_stock"
-                        class="py-2.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-extrabold text-xs shadow-md shadow-indigo-600/20 active:scale-95 transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap">
+                        class="py-2.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-extrabold text-xs shadow-md shadow-blue-600/20 active:scale-95 transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                     <span x-text="currentVariant.in_stock ? 'Add to Cart' : 'Out of Stock'">Add to Cart</span>
                 </button>
@@ -768,10 +768,10 @@
 
             <template x-if="inCartQty > 0">
                 <div class="flex items-center space-x-2">
-                    <div class="inline-flex items-center rounded-xl bg-indigo-50 border border-indigo-200/90 text-indigo-700 shadow-2xs">
-                        <button type="button" @click="decrement()" class="w-8 h-8 flex items-center justify-center hover:bg-indigo-100 font-black text-sm active:scale-90 transition cursor-pointer" aria-label="Decrease quantity">-</button>
-                        <span class="w-7 text-center text-xs font-black text-indigo-950" x-text="inCartQty"></span>
-                        <button type="button" @click="increment()" class="w-8 h-8 flex items-center justify-center hover:bg-indigo-100 font-black text-sm active:scale-90 transition cursor-pointer" aria-label="Increase quantity">+</button>
+                    <div class="inline-flex items-center rounded-xl bg-blue-50 border border-indigo-200/90 text-blue-700 shadow-2xs">
+                        <button type="button" @click="decrement()" class="w-8 h-8 flex items-center justify-center hover:bg-blue-100 font-black text-sm active:scale-90 transition cursor-pointer" aria-label="Decrease quantity">-</button>
+                        <span class="w-7 text-center text-xs font-black text-blue-950" x-text="inCartQty"></span>
+                        <button type="button" @click="increment()" class="w-8 h-8 flex items-center justify-center hover:bg-blue-100 font-black text-sm active:scale-90 transition cursor-pointer" aria-label="Increase quantity">+</button>
                     </div>
 
                     <button type="button"

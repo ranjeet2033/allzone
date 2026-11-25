@@ -65,7 +65,7 @@
                 <!-- User Identity Section -->
                 <div class="flex items-start sm:items-center space-x-3.5 sm:space-x-5 min-w-0">
                     <div class="relative shrink-0">
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-xl sm:text-2xl flex items-center justify-center shadow-md shadow-blue-500/20 border-2 border-white">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-blue-600 text-white font-black text-xl sm:text-2xl flex items-center justify-center shadow-md shadow-blue-500/20 border-2 border-white">
                             {{ strtoupper(substr($user->name, 0, 1)) }}
                         </div>
                         <span class="absolute -bottom-1 -right-1 w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-[9px] text-white font-bold" title="Account Active">✓</span>

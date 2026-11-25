@@ -1,13 +1,13 @@
 @extends('layouts.storefront')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+<div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-5 space-y-6">
 
     <!-- Breadcrumbs -->
     <nav class="flex items-center space-x-2 text-xs text-slate-500 overflow-x-auto no-scrollbar">
         @foreach($breadcrumbs as $crumb)
             @if(!$loop->last)
-                <a href="{{ $crumb['url'] }}" class="hover:text-indigo-600 font-medium whitespace-nowrap">{{ $crumb['name'] }}</a>
+                <a href="{{ $crumb['url'] }}" class="hover:text-blue-600 font-medium whitespace-nowrap">{{ $crumb['name'] }}</a>
                 <span class="text-slate-300">/</span>
             @else
                 <span class="font-bold text-slate-800 whitespace-nowrap">{{ $crumb['name'] }}</span>
@@ -18,16 +18,17 @@
     <!-- Brand Showcase Header Banner -->
     <div class="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center gap-6">
         <div class="w-24 h-24 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center p-3 flex-shrink-0 overflow-hidden shadow-xs">
-            @if($brand->logo)
-                <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" class="w-full h-full object-contain">
+            @if($brand->logo_url)
+                <img src="{{ $brand->logo_url }}" alt="{{ $brand->name }}" class="w-full h-full object-contain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+                <span style="display:none;" class="text-3xl font-black text-blue-600">{{ substr($brand->name, 0, 2) }}</span>
             @else
-                <span class="text-3xl font-black text-indigo-600">{{ substr($brand->name, 0, 2) }}</span>
+                <span class="text-3xl font-black text-blue-600">{{ substr($brand->name, 0, 2) }}</span>
             @endif
         </div>
 
         <div class="space-y-1.5 flex-1 text-center sm:text-left">
             <div class="flex items-center justify-center sm:justify-start space-x-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-700">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700">
                     OFFICIAL BRAND STORE
                 </span>
                 @if($brand->is_verified)
@@ -58,7 +59,7 @@
 
             <!-- Sorting Dropdown (Mobile) -->
             <form method="GET" action="{{ url()->current() }}">
-                <select name="sort" onchange="this.form.submit()" class="text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl py-2 pl-3 pr-8 focus:ring-indigo-500">
+                <select name="sort" onchange="this.form.submit()" class="text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl py-2 pl-3 pr-8 focus:ring-blue-600">
                     <option value="relevance" {{ $sort === 'relevance' ? 'selected' : '' }}>Relevance & Nearby</option>
                     <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
                     <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
@@ -97,20 +98,6 @@
                 <input type="hidden" name="sort" value="{{ $sort }}">
 
                 <!-- Delivery Speed -->
-                <div class="space-y-2">
-                    <h4 class="font-bold text-slate-900 text-xs">Delivery Speed</h4>
-                    <label class="flex items-center space-x-2.5 cursor-pointer">
-                        <input type="radio" name="delivery_type" value="" {{ empty($filters['delivery_type']) ? 'checked' : '' }} onchange="this.form.submit()" class="text-blue-600 focus:ring-0">
-                        <span class="text-slate-600">All Delivery Speeds</span>
-                    </label>
-                    <label class="flex items-center space-x-2.5 cursor-pointer">
-                        <input type="radio" name="delivery_type" value="quick" {{ $filters['delivery_type'] === 'quick' ? 'checked' : '' }} onchange="this.form.submit()" class="text-blue-600 focus:ring-0">
-                        <span class="font-extrabold text-amber-600 flex items-center">
-                            <span>⚡ 15-30 Min Quick</span>
-                        </span>
-                    </label>
-                </div>
-
                 <!-- Availability Toggle -->
                 <div class="pt-3 border-t border-slate-100">
                     <label class="flex items-center justify-between cursor-pointer">
@@ -245,7 +232,7 @@
             @else
                 <div class="p-12 text-center bg-white rounded-3xl border border-slate-200">
                     <p class="text-sm font-bold text-slate-800">No products found for this brand matching your filters.</p>
-                    <a href="{{ route('brand.show', $brand->slug) }}" class="inline-block mt-3 text-xs font-bold text-indigo-600 hover:underline">
+                    <a href="{{ route('brand.show', $brand->slug) }}" class="inline-block mt-3 text-xs font-bold text-blue-600 hover:underline">
                         Reset filters
                     </a>
                 </div>

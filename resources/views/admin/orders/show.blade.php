@@ -155,7 +155,7 @@
                             </span>
                             @if($isQuick)
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-                                    ⚡ 10-30m Quick Commerce
+                                    ⚡ Express Dispatch
                                 </span>
                             @else
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
@@ -226,10 +226,17 @@
                                 @foreach($fo->items as $item)
                                     <tr>
                                         <td class="py-2.5 font-bold text-slate-900 dark:text-white">
-                                            {{ $item->title }}
-                                            @if($item->variant_name && $item->variant_name !== 'Default')
-                                                <span class="text-[11px] text-slate-400 font-normal">({{ $item->variant_name }})</span>
-                                            @endif
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
+                                                    <img src="{{ $item->image_url }}" alt="{{ $item->title }}" class="w-full h-full object-cover" onerror="this.src='{{ asset('images/placeholder-banner.svg') }}'">
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <span class="block truncate max-w-xs">{{ $item->title }}</span>
+                                                    @if($item->variant_name && $item->variant_name !== 'Default')
+                                                        <span class="text-[11px] text-slate-400 font-normal block">({{ $item->variant_name }})</span>
+                                                    @endif
+                                                </div>
+                                            </div>
                                         </td>
                                         <td class="py-2.5 font-mono text-slate-400">{{ $item->sku }}</td>
                                         <td class="py-2.5 text-center font-bold">{{ $item->qty }}</td>

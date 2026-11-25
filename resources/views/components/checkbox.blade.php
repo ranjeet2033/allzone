@@ -24,7 +24,7 @@
             @if(old($name, $checked)) checked @endif
             @if($disabled) disabled @endif
             {{ $attributes->merge([
-                'class' => 'h-4 w-4 rounded-md border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-indigo-600 focus:ring-indigo-500/30 transition-all ' . 
+                'class' => 'h-4 w-4 rounded-md border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-[#0056D2] focus:ring-blue-500/30 transition-all ' . 
                 ($hasError ? 'border-rose-400 focus:ring-rose-400' : '') .
                 ($disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer')
             ]) }}

@@ -74,13 +74,12 @@ class AdminShippingTest extends TestCase
 
         $response = $this->actingAs($this->adminUser)->get(route('admin.shipping.index'));
         $response->assertStatus(200);
-        $response->assertSee('Logistics &amp; Shipping Oversight', false);
-        $response->assertSee('Courier Fallback Priority Chain');
+        $response->assertSee('Shiprocket Logistics Hub');
+        $response->assertSee('Shiprocket Aggregator Configuration');
         $response->assertSee('Recent Cargo Consignments');
         $response->assertSee('SHP-99101');
         $response->assertSee('ORD-SHP-001');
         $response->assertSee('Prime Electronics Ltd');
-        $response->assertSee('Delhivery Express');
     }
 
     public function test_admin_can_update_shipping_and_cargo_configurations(): void
@@ -89,15 +88,14 @@ class AdminShippingTest extends TestCase
             'default_weight_kg' => 0.85,
             'cod_max_limit' => 4000.00,
             'free_shipping_threshold' => 699.00,
-            'quick_max_radius_km' => 7.5,
             'standard_base_fee' => 45.00,
             'rto_max_attempts' => 2,
-            'courier_priorities' => ['delhivery', 'onestall_cargo', 'bluedart', 'shadowfax'],
-            'cargo_base_url' => 'https://api.onestallcargo.internal/v2',
-            'cargo_api_key' => 'live_api_key_123',
-            'cargo_api_secret' => 'live_secret_456',
-            'cargo_webhook_secret' => 'live_wh_secret_789',
-            'cargo_fake' => 1,
+            'shiprocket_email' => 'logistics@allzone.in',
+            'shiprocket_password' => 'secret123',
+            'shiprocket_api_key' => 'live_sr_token_123',
+            'shiprocket_base_url' => 'https://apiv2.shiprocket.in/v1/external',
+            'shiprocket_enabled' => 1,
+            'shiprocket_fake' => 1,
         ]);
 
         $response->assertRedirect();
@@ -106,10 +104,10 @@ class AdminShippingTest extends TestCase
         $this->assertEquals(0.85, (float) Setting::get('shipping_default_weight_kg'));
         $this->assertEquals(4000.00, (float) Setting::get('shipping_cod_max_limit'));
         $this->assertEquals(699.00, (float) Setting::get('shipping_free_threshold'));
-        $this->assertEquals(7.5, (float) Setting::get('shipping_quick_max_radius_km'));
         $this->assertEquals(45.00, (float) Setting::get('shipping_standard_base_fee'));
         $this->assertEquals(2, (int) Setting::get('shipping_rto_max_attempts'));
-        $this->assertEquals(['delhivery', 'onestall_cargo', 'bluedart', 'shadowfax'], Setting::get('shipping_courier_priorities'));
+        $this->assertEquals('shiprocket', Setting::get('shipping_active_provider'));
+        $this->assertEquals('logistics@allzone.in', Setting::get('shiprocket_email'));
 
         // Cross-sync check
         $this->assertEquals(699.00, (float) Setting::get('free_shipping_threshold'));
@@ -125,20 +123,16 @@ class AdminShippingTest extends TestCase
             'default_weight_kg' => -5,
             'cod_max_limit' => -100,
             'free_shipping_threshold' => -50,
-            'quick_max_radius_km' => 0,
             'standard_base_fee' => -10,
             'rto_max_attempts' => 9, // max is 5
-            'courier_priorities' => 'not-an-array',
         ]);
 
         $response->assertSessionHasErrors([
             'default_weight_kg',
             'cod_max_limit',
             'free_shipping_threshold',
-            'quick_max_radius_km',
             'standard_base_fee',
             'rto_max_attempts',
-            'courier_priorities',
         ]);
     }
 
@@ -191,7 +185,7 @@ class AdminShippingTest extends TestCase
         $shipment = Shipment::create([
             'fulfilment_order_id' => $fo->id,
             'shipment_number' => 'SHP-RETRY-01',
-            'provider' => 'onestall_cargo',
+            'provider' => 'shiprocket',
             'courier' => 'Delhivery Express',
             'awb' => null,
             'status' => ShipmentStatus::FAILED,

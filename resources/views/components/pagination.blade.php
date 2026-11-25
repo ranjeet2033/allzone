@@ -68,7 +68,7 @@
                             @foreach ($element as $page => $url)
                                 @if ($page == $paginator->currentPage())
                                     <span aria-current="page">
-                                        <span class="relative inline-flex items-center px-3.5 py-2 text-xs font-bold text-white bg-indigo-600 border border-indigo-600 z-10">{{ $page }}</span>
+                                        <span class="relative inline-flex items-center px-3.5 py-2 text-xs font-bold text-white bg-[#0056D2] border border-[#0056D2] z-10">{{ $page }}</span>
                                     </span>
                                 @else
                                     <a href="{{ $url }}" class="relative inline-flex items-center px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">

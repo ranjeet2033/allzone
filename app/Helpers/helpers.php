@@ -107,6 +107,14 @@ if (!function_exists('image_url')) {
             return asset($clean);
         }
 
+        if (str_starts_with($clean, 'images/') || str_starts_with($clean, 'build/') || str_starts_with($clean, 'assets/')) {
+            return asset($clean);
+        }
+
+        if (file_exists(public_path($clean))) {
+            return asset($clean);
+        }
+
         return asset('storage/' . $clean);
     }
 }

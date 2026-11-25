@@ -33,7 +33,8 @@
         updatePreview(file) {
             this.fileName = file.name;
             this.fileSize = (file.size / 1024).toFixed(1) + ' KB';
-            if (file.type.startsWith('image/')) {
+            const isImg = (file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|svg|bmp|avif)$/i.test(file.name);
+            if (isImg) {
                 const reader = new FileReader();
                 reader.onload = (e) => { this.previewUrl = e.target.result; };
                 reader.readAsDataURL(file);
@@ -58,7 +59,7 @@
         @dragover.prevent="isDragging = true"
         @dragleave.prevent="isDragging = false"
         @drop.prevent="handleDrop($event)"
-        :class="isDragging ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 ring-2 ring-indigo-500/20' : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600 bg-slate-50/50 dark:bg-slate-900/50'"
+        :class="isDragging ? 'border-[#0056D2] bg-blue-50/60 dark:bg-blue-950/20 ring-2 ring-blue-500/20' : 'border-blue-200 dark:border-slate-700 hover:border-[#0056D2] dark:hover:border-slate-600 bg-[#F8FAFC] dark:bg-slate-900/50'"
         class="relative border-2 border-dashed rounded-2xl p-6 text-center transition-all duration-200 cursor-pointer flex flex-col items-center justify-center min-h-[140px]"
         @click="$refs.input.click()"
     >

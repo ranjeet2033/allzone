@@ -43,7 +43,7 @@
                     type="button"
                     @click="currentTab = '{{ $tabId }}'"
                     :class="currentTab === '{{ $tabId }}' 
-                        ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 font-bold' 
+                        ? 'border-[#0056D2] text-[#0056D2] dark:text-blue-400 font-bold' 
                         : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:border-slate-300 font-medium'"
                     class="py-3 px-1 border-b-2 text-sm transition-all duration-150 flex items-center space-x-2 shrink-0 cursor-pointer"
                 >

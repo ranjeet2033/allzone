@@ -25,7 +25,7 @@
                 </span>
                 @if($product->is_quick_capable)
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                        10-30m Quick Delivery
+                        Priority Express Delivery
                     </span>
                 @endif
             </div>
@@ -164,7 +164,7 @@
                         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-center">
                             <span class="text-[10px] text-slate-400 block">Quick Commerce</span>
                             <strong class="{{ $product->is_quick_capable ? 'text-amber-600' : 'text-slate-400' }} text-xs">
-                                {{ $product->is_quick_capable ? 'Yes (10-30m)' : 'No' }}
+                                {{ $product->is_quick_capable ? 'Yes (Express)' : 'No' }}
                             </strong>
                         </div>
                         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-center">

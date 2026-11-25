@@ -58,8 +58,8 @@
                             'out_for_delivery' => ['bg' => 'bg-amber-50 text-amber-800 border-amber-200', 'dot' => 'bg-amber-500 animate-pulse', 'text' => 'Out for Delivery'],
                             'in_transit' => ['bg' => 'bg-blue-50 text-blue-800 border-blue-200', 'dot' => 'bg-blue-500 animate-pulse', 'text' => 'In Transit'],
                             'picked_up' => ['bg' => 'bg-blue-50 text-blue-800 border-blue-200', 'dot' => 'bg-blue-500', 'text' => 'Picked Up'],
-                            'ready_for_pickup' => ['bg' => 'bg-indigo-50 text-indigo-800 border-indigo-200', 'dot' => 'bg-indigo-500', 'text' => 'Ready to Ship'],
-                            'packed' => ['bg' => 'bg-indigo-50 text-indigo-800 border-indigo-200', 'dot' => 'bg-indigo-500', 'text' => 'Packed'],
+                            'ready_for_pickup' => ['bg' => 'bg-blue-50 text-indigo-800 border-indigo-200', 'dot' => 'bg-blue-600', 'text' => 'Ready to Ship'],
+                            'packed' => ['bg' => 'bg-blue-50 text-indigo-800 border-indigo-200', 'dot' => 'bg-blue-600', 'text' => 'Packed'],
                             'processing' => ['bg' => 'bg-slate-100 text-slate-800 border-slate-200', 'dot' => 'bg-slate-400', 'text' => 'Processing'],
                             'placed' => ['bg' => 'bg-slate-100 text-slate-800 border-slate-200', 'dot' => 'bg-slate-400', 'text' => 'Order Placed'],
                             'cancelled' => ['bg' => 'bg-rose-50 text-rose-800 border-rose-200', 'dot' => 'bg-rose-500', 'text' => 'Cancelled'],
@@ -128,7 +128,7 @@
                     @foreach($fo->items->take(2) as $it)
                         <div class="flex items-center space-x-2.5 text-xs">
                             <div class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/80 p-0.5 shrink-0 overflow-hidden">
-                                <img src="{{ $it->variant?->product?->primaryImageUrl() }}" alt="{{ $it->title }}" class="w-full h-full object-contain">
+                                <img src="{{ $it->image_url }}" alt="{{ $it->title }}" class="w-full h-full object-contain" onerror="this.src='{{ asset('images/placeholder-banner.svg') }}'">
                             </div>
                             <div class="min-w-0 flex-1">
                                 <p class="font-bold text-slate-900 truncate">{{ $it->title }}</p>

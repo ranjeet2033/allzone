@@ -2,23 +2,30 @@
 
 @section('content')
 <div class="space-y-6" x-data="sellerProductList()">
-    <!-- Header -->
-    <x-page-header 
-        title="Products Catalogue" 
-        subtitle="Manage your inventory catalog, variant pricing, quick-commerce capabilities, and moderation approvals."
-        :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Products' => '#']"
-    >
-        <x-slot name="actions">
-            <x-button variant="outline" size="sm" href="{{ route('seller.products.export', request()->query()) }}">
+    <!-- ALLZONE Royal Blue Hero Banner (Matching Reference Design) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-md shadow-blue-700/15 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">My Product Catalogue</h1>
+                <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">Manage live stock, pricing, multi-channel distribution, and catalog moderation status.</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <x-button variant="outline" size="sm" href="{{ route('seller.products.export', request()->query()) }}" class="bg-white/10 hover:bg-white/20 text-white border-white/20">
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 Export CSV
             </x-button>
-            <x-button variant="primary" size="sm" href="{{ route('seller.products.create') }}">
+            <x-button variant="primary" size="sm" href="{{ route('seller.products.create') }}" class="bg-white text-[#0056D2] hover:bg-blue-50 border-white font-extrabold shadow-sm">
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                 Add New Product
             </x-button>
-        </x-slot>
-    </x-page-header>
+        </div>
+    </div>
 
     @if (session('success'))
         <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center space-x-2">
@@ -38,9 +45,9 @@
     <div class="flex items-center space-x-2 overflow-x-auto pb-1 text-xs">
         <a 
             href="{{ route('seller.products.index', array_merge(request()->except('status', 'page'), ['status' => 'all'])) }}"
-            class="px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition {{ !request('status') || request('status') === 'all' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50' }}"
+            class="px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition {{ !request('status') || request('status') === 'all' ? 'bg-[#0056D2] text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50' }}"
         >
-            All Products <span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] {{ !request('status') || request('status') === 'all' ? 'bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600' }}">{{ $counts['all'] }}</span>
+            All Products <span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] {{ !request('status') || request('status') === 'all' ? 'bg-[#0044A8] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600' }}">{{ $counts['all'] }}</span>
         </a>
         <a 
             href="{{ route('seller.products.index', array_merge(request()->except('status', 'page'), ['status' => 'active'])) }}"
@@ -124,7 +131,7 @@
             <div class="flex items-center space-x-2">
                 <select name="quick_capable" class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 p-2.5 text-slate-900 dark:text-white">
                     <option value="">Delivery: All</option>
-                    <option value="1" {{ request('quick_capable') === '1' ? 'selected' : '' }}>⚡ Quick 10-30m Only</option>
+                    <option value="1" {{ request('quick_capable') === '1' ? 'selected' : '' }}>Express Fast Dispatch</option>
                     <option value="0" {{ request('quick_capable') === '0' ? 'selected' : '' }}>Standard Cargo Only</option>
                 </select>
                 <button type="submit" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shrink-0">
@@ -232,8 +239,8 @@
                                                     {{ $product->product_type->value }}
                                                 </span>
                                                 @if($product->is_quick_capable)
-                                                    <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 font-bold">
-                                                        ⚡ Quick
+                                                    <span class="px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 font-bold">
+                                                        Express
                                                     </span>
                                                 @endif
                                             </div>

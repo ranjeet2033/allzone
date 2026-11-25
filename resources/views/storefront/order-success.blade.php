@@ -18,7 +18,7 @@
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Thank You For Your Order!</h1>
                 <p class="text-xs sm:text-sm text-slate-500 font-medium">
-                    Order Reference: <strong class="text-indigo-600 font-black">{{ $order->order_number }}</strong>
+                    Order Reference: <strong class="text-blue-600 font-black">{{ $order->order_number }}</strong>
                 </p>
             </div>
 
@@ -35,8 +35,8 @@
                     </div>
                     <div class="flex-1 h-0.5 bg-emerald-500 mx-2"></div>
                     <div class="flex flex-col items-center">
-                        <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs animate-pulse">●</div>
-                        <span class="mt-1.5 text-[11px] text-indigo-700">Processing</span>
+                        <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs animate-pulse">●</div>
+                        <span class="mt-1.5 text-[11px] text-blue-700">Processing</span>
                     </div>
                     <div class="flex-1 h-0.5 bg-slate-200 mx-2"></div>
                     <div class="flex flex-col items-center opacity-40">
@@ -64,7 +64,7 @@
                     <!-- Package Header -->
                     <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center space-x-3">
-                            <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs font-black">
+                            <span class="w-7 h-7 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xs font-black">
                                 {{ $index + 1 }}
                             </span>
                             <div>
@@ -81,7 +81,7 @@
                             <span class="px-3 py-1 rounded-full text-[11px] font-black {{ $fo->fulfilment_type->value === 'quick' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-800 border border-slate-200' }}">
                                 {{ $fo->fulfilment_type->value === 'quick' ? '⚡ Quick Delivery' : '📦 Standard Delivery' }}
                             </span>
-                            <span class="text-xs font-bold text-indigo-700">
+                            <span class="text-xs font-bold text-blue-700">
                                 ETA: {{ $fo->estimated_delivery_at ? $fo->estimated_delivery_at->diffForHumans() : 'Soon' }}
                             </span>
                         </div>
@@ -160,7 +160,7 @@
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-sm font-black text-slate-900">
                         <span>Total Paid:</span>
-                        <span class="text-indigo-600 text-base">{{ format_currency($order->total) }}</span>
+                        <span class="text-blue-600 text-base">{{ format_currency($order->total) }}</span>
                     </div>
                 </div>
             </div>
@@ -170,7 +170,7 @@
         <!-- Back to Shopping CTA -->
         <div class="mt-8 text-center space-x-3">
             <a href="{{ route('home') }}"
-               class="px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md shadow-indigo-500/20 active:scale-95 transition inline-block">
+               class="px-8 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md shadow-blue-600/20 active:scale-95 transition inline-block">
                 Continue Shopping
             </a>
         </div>

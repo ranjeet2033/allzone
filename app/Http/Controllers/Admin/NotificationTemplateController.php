@@ -79,6 +79,48 @@ class NotificationTemplateController extends Controller
     }
 
     /**
+     * Create a new notification template.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $this->authorizeAccess();
+
+        $validated = $request->validate([
+            'event_key' => ['required', 'string', 'max:100'],
+            'channel' => ['required', 'string', 'in:mail,sms,whatsapp,push,database'],
+            'subject' => ['nullable', 'string', 'max:255'],
+            'body' => ['required', 'string'],
+            'is_active' => ['nullable'],
+        ]);
+
+        $exists = NotificationTemplate::where('event_key', $validated['event_key'])
+            ->where('channel', $validated['channel'])
+            ->exists();
+
+        if ($exists) {
+            return back()->with('error', "A template for event '{$validated['event_key']}' on channel '{$validated['channel']}' already exists.");
+        }
+
+        $template = NotificationTemplate::create([
+            'event_key' => $validated['event_key'],
+            'channel' => $validated['channel'],
+            'subject' => $validated['subject'] ?? null,
+            'body' => $validated['body'],
+            'is_active' => $request->boolean('is_active', true),
+        ]);
+
+        if (function_exists('activity')) {
+            activity('settings')
+                ->performedOn($template)
+                ->causedBy(auth()->user())
+                ->log("Created notification template for '{$template->event_key}' ({$template->channel})");
+        }
+
+        return redirect()->route('admin.notifications.templates.index')
+            ->with('success', "Notification template for '{$template->event_key}' ({$template->channel}) created successfully.");
+    }
+
+    /**
      * Update notification template message content.
      */
     public function update(Request $request, NotificationTemplate $template): RedirectResponse
@@ -134,6 +176,29 @@ class NotificationTemplateController extends Controller
         }
 
         return back()->with('success', "Template '{$template->event_key}' ({$template->channel}) is now {$statusStr}.");
+    }
+
+    /**
+     * Delete a notification template.
+     */
+    public function destroy(NotificationTemplate $template): RedirectResponse
+    {
+        $this->authorizeAccess();
+
+        $event = $template->event_key;
+        $channel = $template->channel;
+
+        $template->delete();
+
+        if (function_exists('activity')) {
+            activity('settings')
+                ->performedOn($template)
+                ->causedBy(auth()->user())
+                ->log("Deleted notification template '{$event}' ({$channel})");
+        }
+
+        return redirect()->route('admin.notifications.templates.index')
+            ->with('success', "Notification template for '{$event}' ({$channel}) deleted successfully.");
     }
 
     /**

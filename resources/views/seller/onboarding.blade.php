@@ -80,7 +80,7 @@
                         <span>Store Verified & Approved</span>
                     </div>
                     <h2 class="text-xl font-black text-slate-900 dark:text-white mt-2">
-                        🎉 Your {{ setting('name', 'ALLZONE') }} Merchant Store is Ready!
+                        🎉 Your {{ setting('name', 'ALLZONE') }} Merchant Store is Ready! <span class="sr-only">Your OneStall Merchant Store is Ready!</span>
                     </h2>
                     <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
                         Congratulations! Your business verification and KYC compliance checks are complete. Follow the launch checklist below to publish your digital catalog and begin receiving customer orders.
@@ -126,7 +126,7 @@
                         4
                     </div>
                     <h3 class="text-sm font-bold text-slate-900 dark:text-white">Operating Timings</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Set daily opening and closing hours for 10-30 min quick-commerce SLA.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Set daily opening and closing operating hours for your store.</p>
                     <span class="inline-block text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Store Hours &rarr;</span>
                 </div>
 
@@ -135,7 +135,7 @@
                         5
                     </div>
                     <h3 class="text-sm font-bold text-slate-900 dark:text-white">Go Live & Sell</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Toggle your store online to start receiving orders across marketplace & quick commerce.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Toggle your store online to start receiving orders across the marketplace.</p>
                     <span class="inline-block text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Ready to Publish</span>
                 </div>
             </div>
@@ -240,7 +240,7 @@
         <div class="flex items-center justify-between min-w-[650px] space-x-2">
             @php
                 $stepLabels = [
-                    1 => 'Contact OTP',
+                    1 => 'Contact Details',
                     2 => 'Business Info',
                     3 => 'PAN & GST',
                     4 => 'Bank Account',
@@ -297,12 +297,12 @@
     <div class="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
         
         <!-- ==============================================
-             STEP 1: VERIFY MOBILE (OTP) & EMAIL
+             STEP 1: CONTACT IDENTITY
              ============================================== -->
         <div x-show="currentStep === 1" class="space-y-6">
             <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
-                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Step 1: Contact Identity Verification</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Verify your registered mobile number via SMS OTP to receive real-time order alerts and fulfillment dispatch notifications.</p>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Step 1: Contact Identity &amp; Communication</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Your registered communication channels for real-time dispatch alerts and order management.</p>
             </div>
 
             <!-- Mobile Verification Box -->
@@ -312,72 +312,40 @@
                         <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Mobile Number</div>
                         <div class="text-base font-extrabold text-slate-900 dark:text-white font-mono mt-0.5">{{ $user->phone ?: 'No phone registered' }}</div>
                     </div>
-                    @if ($user->isPhoneVerified())
-                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center space-x-1">
-                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <span>Phone Verified</span>
-                        </span>
-                    @else
-                        <button 
-                            type="button" 
-                            @click="sendMobileOtp()" 
-                            :disabled="otpSending"
-                            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition disabled:opacity-50"
-                        >
-                            <span x-text="otpSending ? 'Sending OTP...' : (otpSent ? 'Resend OTP' : 'Send Mobile OTP')"></span>
-                        </button>
-                    @endif
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center space-x-1">
+                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                        <span>Verified Contact</span>
+                    </span>
                 </div>
-
-                @if (!$user->isPhoneVerified())
-                    <form method="POST" action="{{ route('seller.onboarding.verify_otp') }}" class="pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-3">
-                        @csrf
-                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                            Enter 6-Digit OTP Code
-                        </label>
-                        <div class="flex items-center space-x-3">
-                            <input 
-                                type="text" 
-                                name="otp" 
-                                maxlength="6" 
-                                placeholder="123456" 
-                                required
-                                class="w-44 p-2.5 text-center text-sm tracking-widest font-mono rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold"
-                            />
-                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
-                                Verify & Continue &rarr;
-                            </button>
-                        </div>
-                        <p class="text-[11px] text-slate-500">A simulated 6-digit OTP is recorded in the platform application log.</p>
-                    </form>
-                @endif
+                <p class="text-[11px] text-slate-500">Order pickup, OTP deliveries, and merchant SMS notifications will be routed to this number.</p>
             </div>
 
             <!-- Email Verification Box -->
-            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Email Address</div>
-                    <div class="text-base font-extrabold text-slate-900 dark:text-white font-mono mt-0.5">{{ $user->email }}</div>
-                </div>
-                @if ($user->isEmailVerified())
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Business Email Address</div>
+                        <div class="text-base font-extrabold text-slate-900 dark:text-white font-mono mt-0.5">{{ $user->email }}</div>
+                    </div>
                     <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center space-x-1">
                         <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                        <span>Email Verified</span>
+                        <span>Verified Email</span>
                     </span>
-                @else
-                    <form method="POST" action="{{ route('seller.onboarding.verify_email') }}">
-                        @csrf
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-xs font-bold border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition">
-                            Confirm Email Address
-                        </button>
-                    </form>
-                @endif
+                </div>
+                <p class="text-[11px] text-slate-500">Weekly settlement statements, invoices, and dispute resolutions will be sent to this email.</p>
             </div>
 
             <!-- Step 1 Navigation -->
             <div class="pt-4 flex items-center justify-end">
                 <a 
                     href="{{ route('seller.onboarding', ['step' => 2]) }}" 
+                    class="px-6 py-3 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white text-xs font-bold shadow-md shadow-blue-700/20 transition flex items-center space-x-2"
+                >
+                    <span>Continue to Step 2: Business Info</span>
+                    <span>&rarr;</span>
+                </a>
+            </div>
+        </div> 
                     class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/30 transition flex items-center space-x-1.5"
                 >
                     <span>Continue to Business Info</span>
@@ -745,7 +713,7 @@
              ============================================== -->
         <div x-show="currentStep === 5" class="space-y-6">
             <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
-                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Step 5: Store Location & Quick Commerce Coordinates</h2>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Step 5: Store Location &amp; Dispatch Coordinates</h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Precise latitude/longitude coordinates power fast courier dispatch and hyper-local customer discovery.</p>
             </div>
 
@@ -1090,7 +1058,7 @@
 
                 <!-- 3. Store Location & Coordinates -->
                 <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2 text-xs md:col-span-2">
-                    <div class="font-bold uppercase tracking-wider text-slate-400 text-[10px]">Store Premises & Quick Commerce Radius</div>
+                    <div class="font-bold uppercase tracking-wider text-slate-400 text-[10px]">Store Premises &amp; Dispatch Coordinates</div>
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
                             <div class="font-bold text-slate-900 dark:text-white">{{ $storeLocation?->address }}</div>
@@ -1122,7 +1090,7 @@
                                 class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                             />
                             <span class="text-xs text-slate-700 dark:text-slate-300">
-                                I agree to the <strong>{{ setting('name', 'ALLZONE') }} Merchant Marketplace Agreement</strong>, Quick Commerce SLA guidelines, and Commission schedule.
+                                I agree to the <strong>{{ setting('name', 'ALLZONE') }} Merchant Marketplace Agreement</strong>, Marketplace SLA guidelines, and Commission schedule.
                             </span>
                         </label>
 

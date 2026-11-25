@@ -28,7 +28,7 @@
                     Your merchant storefront and order fulfillment privileges have been suspended. This may be due to an SLA breach, KYC compliance audit, or pending settlement dispute.
                 </p>
                 <p>
-                    While suspended, your products are hidden from customer search and quick commerce delivery dark stores.
+                    While suspended, your products are hidden from customer search and the public catalog.
                 </p>
             </div>
         </div>

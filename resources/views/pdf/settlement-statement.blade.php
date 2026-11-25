@@ -257,7 +257,7 @@
 
     <div class="footer">
         This is a computer generated settlement statement and does not require a physical signature.<br>
-        For settlement inquiries or disputes, contact {{ setting('name', 'ALLZONE') }} Finance Support at {{ setting('support_email', 'support@allzone.in') }}.
+        For settlement inquiries or disputes, contact {{ setting('name', 'ALLZONE') }} Merchant Support at {{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }} | Helpline: {{ setting('support_phone', '9839991773') }}.
     </div>
 </body>
 </html>

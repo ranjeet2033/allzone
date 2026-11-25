@@ -49,6 +49,24 @@ class ProductDetailController extends Controller
             ])
             ->firstOrFail();
 
+        // Meesho Ads Telemetry: Track Impression and PPC Click for active campaigns
+        $adCampaign = \App\Models\SellerCampaign::where('status', 'active')
+            ->whereHas('products', fn ($p) => $p->where('products.id', $product->id))
+            ->first();
+
+        if ($adCampaign) {
+            $adCampaign->increment('views_count');
+            if ($request->boolean('from_ad') || $request->has('from_ad')) {
+                $cpc = $adCampaign->bidding_type === 'cpc' ? ($adCampaign->cpc_bid ?? 1.50) : 1.20;
+                $adCampaign->increment('clicks_count');
+                $adCampaign->increment('spend', (float) $cpc);
+
+                if ($adCampaign->spend >= $adCampaign->daily_budget) {
+                    $adCampaign->update(['status' => 'paused']);
+                }
+            }
+        }
+
         $location = $this->locationService->getCurrentLocation($request);
 
         // Calculate Ratings Breakdown

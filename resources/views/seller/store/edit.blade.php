@@ -406,7 +406,7 @@
         </x-card>
 
         <!-- SECTION 3: OPERATING TIMINGS (COPY-TO-ALL & 24x7 PRESET) -->
-        <x-card title="3. Operating Schedule & Timings" subtitle="Daily opening and closing hours for 10-30m instant dispatch. Configure normal hours, overnight shifts, or 24x7.">
+        <x-card title="3. Operating Schedule & Timings" subtitle="Daily opening and closing hours for store operation and order fulfillment. Configure normal hours, overnight shifts, or 24x7.">
             <x-slot name="action">
                 <div class="flex items-center space-x-2">
                     <button 
@@ -598,7 +598,7 @@
 
             <!-- Fulfillment Mode Toggles -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <!-- Quick Commerce Toggle -->
+                <!-- Express Dispatch Toggle -->
                 <label class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 flex items-start space-x-3 cursor-pointer">
                     <input 
                         type="checkbox" 
@@ -608,8 +608,8 @@
                         class="mt-0.5 rounded border-slate-300 text-amber-500 focus:ring-amber-500"
                     />
                     <div>
-                        <span class="text-xs font-bold text-slate-900 dark:text-white block">⚡ 10-30m Quick Commerce</span>
-                        <span class="text-[11px] text-slate-500">Enable rider dispatch within store radius.</span>
+                        <span class="text-xs font-bold text-slate-900 dark:text-white block">⚡ Express Local Dispatch</span>
+                        <span class="text-[11px] text-slate-500">Enable priority dispatch within store service zone.</span>
                     </div>
                 </label>
 

@@ -8,41 +8,115 @@
     ]);
 @endphp
 
-<div class="space-y-6" x-data="sellerProductForm({
+<div class="space-y-6" x-data="sellerProductWizard({
     isEdit: false,
+    initialStep: 1,
     productType: @js(old('product_type', 'simple')),
     title: @js(old('title', '')),
     shortDesc: @js(old('short_desc', '')),
+    description: @js(old('description', '')),
+    categoryId: @js(old('category_id', $categories[0]['id'] ?? '')),
+    brandId: @js(old('brand_id', '')),
     metaTitle: @js(old('meta_title', '')),
     metaDesc: @js(old('meta_description', '')),
     initialSku: @js(old('simple_sku', '')),
-    initialMrp: {{ old('simple_mrp') !== null ? (float) old('simple_mrp') : 0 }},
-    initialPrice: {{ old('simple_selling_price') !== null ? (float) old('simple_selling_price') : 0 }},
-    initialCost: {{ old('simple_cost_price') !== null ? (float) old('simple_cost_price') : 0 }},
+    initialMrp: {{ old('simple_mrp') !== null ? (float) old('simple_mrp') : 999 }},
+    initialPrice: {{ old('simple_selling_price') !== null ? (float) old('simple_selling_price') : 499 }},
+    initialCost: {{ old('simple_cost_price') !== null ? (float) old('simple_cost_price') : 250 }},
+    initialStock: {{ old('simple_stock') !== null ? (int) old('simple_stock') : 100 }},
     initialVariants: @js($oldVariants),
     initialSpecs: @js($oldSpecs),
     checkSkuUrl: '{{ route("seller.products.check_sku") }}'
 })">
-    <!-- Header -->
-    <x-page-header 
-        title="Create New Catalogue Product" 
-        subtitle="List a standard or multi-variant product, assign categories, configure quick-commerce eligibility, and submit for QC."
-        :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Products' => route('seller.products.index'), 'New' => '#']"
-    >
-        <x-slot name="actions">
-            <x-button variant="outline" size="sm" href="{{ route('seller.products.index') }}">
-                &larr; Back to Catalogue
-            </x-button>
-        </x-slot>
-    </x-page-header>
+
+    <!-- ALLZONE Royal Blue Hero Banner (Matching Reference Design 1, 2, 3, 4, 5) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-md shadow-blue-700/15">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex items-center space-x-4">
+                <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Add a New Product</h1>
+                    <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">List your products in just a few simple steps and reach millions of customers.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap md:flex-col gap-2 md:gap-1.5 text-xs font-semibold text-white/95">
+                <div class="flex items-center space-x-2 bg-white/10 backdrop-blur-xs px-3 py-1 rounded-full border border-white/15">
+                    <span class="w-4 h-4 rounded-full bg-emerald-400 text-slate-900 flex items-center justify-center text-[10px] font-black">✓</span>
+                    <span>Reach More Customers</span>
+                </div>
+                <div class="flex items-center space-x-2 bg-white/10 backdrop-blur-xs px-3 py-1 rounded-full border border-white/15">
+                    <span class="w-4 h-4 rounded-full bg-emerald-400 text-slate-900 flex items-center justify-center text-[10px] font-black">✓</span>
+                    <span>Manage Your Inventory</span>
+                </div>
+                <div class="flex items-center space-x-2 bg-white/10 backdrop-blur-xs px-3 py-1 rounded-full border border-white/15">
+                    <span class="w-4 h-4 rounded-full bg-emerald-400 text-slate-900 flex items-center justify-center text-[10px] font-black">✓</span>
+                    <span>Grow Your Sales</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Decorative background glow and lines -->
+        <div class="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-blue-400/20 blur-2xl pointer-events-none"></div>
+    </div>
+
+    <!-- 6-Step Horizontal Progress Stepper (Pixel-Perfect Reference Match) -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 px-4 py-4 shadow-2xs overflow-x-auto">
+        <div class="flex items-center justify-between min-w-[760px] gap-2 text-xs">
+            @foreach([
+                ['num' => 1, 'label' => 'Select Category'],
+                ['num' => 2, 'label' => 'Image Addition'],
+                ['num' => 3, 'label' => 'Price, Stock & Shipping Info'],
+                ['num' => 4, 'label' => 'Product Description'],
+                ['num' => 5, 'label' => 'Additional Description'],
+                ['num' => 6, 'label' => 'Variant Addition'],
+            ] as $step)
+                <button 
+                    type="button" 
+                    @click="goToStep({{ $step['num'] }})"
+                    class="flex flex-col items-center group shrink-0 transition text-center focus:outline-hidden"
+                >
+                    <div class="flex items-center space-x-2 mb-1.5">
+                        <span 
+                            class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all shadow-2xs"
+                            :class="currentStep === {{ $step['num'] }} 
+                                ? 'bg-[#0056D2] text-white ring-4 ring-blue-100' 
+                                : (currentStep > {{ $step['num'] }} ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500 border border-slate-200 group-hover:bg-blue-50 group-hover:text-[#0056D2]')"
+                        >
+                            <span x-show="currentStep <= {{ $step['num'] }}">{{ $step['num'] }}</span>
+                            <span x-show="currentStep > {{ $step['num'] }}" x-cloak>✓</span>
+                        </span>
+                    </div>
+                    <span 
+                        class="text-[11px] font-bold transition"
+                        :class="currentStep === {{ $step['num'] }} 
+                            ? 'text-[#0056D2]' 
+                            : (currentStep > {{ $step['num'] }} ? 'text-slate-800' : 'text-slate-500 group-hover:text-slate-800')"
+                    >
+                        {{ $step['label'] }}
+                    </span>
+                </button>
+                @if(!$loop->last)
+                    <div 
+                        class="flex-1 h-0.5 mx-2 rounded-full transition-colors"
+                        :class="currentStep > {{ $step['num'] }} ? 'bg-emerald-500' : 'bg-slate-200'"
+                    ></div>
+                @endif
+            @endforeach
+        </div>
+    </div>
 
     @if(isset($errors) && $errors->any())
-        <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 text-xs shadow-sm">
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs shadow-2xs">
             <div class="font-bold mb-1.5 flex items-center space-x-1.5">
                 <svg class="w-4 h-4 shrink-0 text-rose-500" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
                 </svg>
-                <span>Please correct the following errors before submitting:</span>
+                <span>Please fix the following validation errors:</span>
             </div>
             <ul class="list-disc pl-6 space-y-1">
                 @foreach($errors->all() as $error)
@@ -52,731 +126,1195 @@
         </div>
     @endif
 
+    <!-- MAIN FORM: Encapsulates all steps so full payload is submitted seamlessly -->
     <form 
         id="product-form"
         method="POST" 
         action="{{ route('seller.products.store') }}" 
         enctype="multipart/form-data"
         @submit="handleFormSubmit($event)"
-        class="space-y-6 pb-20"
+        class="space-y-6 pb-24"
     >
         @csrf
         <input type="hidden" name="submit_action" x-model="submitAction" value="save_draft" />
 
-        <!-- 1. Basic Details -->
-        <x-card title="1. Basic Information" subtitle="Provide the fundamental title, type, and rich description for this item">
-            <div class="space-y-4">
-                <!-- Product Title -->
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                            Product Title <span class="text-rose-500">*</span>
-                        </label>
-                        <span class="text-[10px] font-mono text-slate-400" x-text="`${title.length} / 255`"></span>
+        <!-- ============================================================== -->
+        <!-- STEP 1: SELECT CATEGORY & BASIC PRODUCT DETAILS (Images 1 & 5) -->
+        <!-- ============================================================== -->
+        <div x-show="currentStep === 1" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Category Browser & Icon Grid (Image 5 & 1) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+                        <div class="flex items-center space-x-2 text-[#0056D2] font-bold text-sm mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                            <span>Select Category</span>
+                        </div>
+
+                        <!-- Category Search Input -->
+                        <div class="relative mb-4">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            </span>
+                            <input 
+                                type="text" 
+                                x-model="categorySearch" 
+                                placeholder="Search Category..." 
+                                class="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#F4F7FB] border border-slate-200 focus:bg-white focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
+                            />
+                        </div>
+
+                        <!-- Category Vertical List with Icons -->
+                        <div class="space-y-1.5 max-h-[480px] overflow-y-auto pr-1">
+                            @foreach($categories as $cat)
+                                @php
+                                    $catName = is_array($cat) ? ($cat['name'] ?? $cat['title'] ?? 'Category') : $cat->name;
+                                    $catId = is_array($cat) ? $cat['id'] : $cat->id;
+                                    $catPath = is_array($cat) ? ($cat['path'] ?? $catName) : ($cat->path ?? $catName);
+                                    $catImg = is_array($cat) ? ($cat['image_url'] ?? (!empty($cat['image']) ? asset('storage/' . $cat['image']) : asset('storage/categories/refrigerators-freezers.svg'))) : ($cat->image_url ?? asset('storage/' . ($cat->image ?? 'categories/refrigerators-freezers.svg')));
+                                @endphp
+                                <button 
+                                    type="button" 
+                                    @click="selectCategory('{{ $catId }}', '{{ addslashes($catName) }}', '{{ addslashes($catPath) }}', '{{ $catImg }}')"
+                                    class="w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs font-semibold transition cursor-pointer"
+                                    :class="selectedCategoryId == '{{ $catId }}' ? 'bg-[#EBF3FF] text-[#0056D2] font-bold border border-blue-200 shadow-2xs' : 'text-slate-700 hover:bg-slate-50 border border-transparent'"
+                                >
+                                    <div class="flex items-center space-x-2.5 truncate">
+                                        <img 
+                                            src="{{ $catImg }}" 
+                                            alt="{{ $catName }}" 
+                                            class="w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-slate-200/80 shrink-0 shadow-2xs"
+                                            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+                                        />
+                                        <span class="w-8 h-8 rounded-lg bg-blue-50 text-[#0056D2] hidden items-center justify-center shrink-0 text-sm font-bold shadow-2xs">
+                                            📦
+                                        </span>
+                                        <span class="truncate font-semibold">{!! $catPath !!}</span>
+                                    </div>
+                                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                            @endforeach
+                        </div>
                     </div>
-                    <input 
-                        type="text" 
-                        name="title" 
-                        x-model="title"
-                        @input="markDirty()"
-                        maxlength="255"
-                        placeholder="e.g. Organic Pure Desi Cow Ghee (500ml Glass Jar)"
-                        required
-                        class="w-full p-3 text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition" 
-                    />
                 </div>
 
-                <!-- Product Type Selector -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
-                        Product Structure <span class="text-rose-500">*</span>
-                    </label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <label class="p-4 rounded-xl border cursor-pointer transition flex items-start space-x-3" :class="productType === 'simple' ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30 ring-2 ring-indigo-500/20' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 hover:bg-slate-100/50'">
-                            <input type="radio" name="product_type" value="simple" x-model="productType" @change="markDirty()" class="mt-0.5 text-indigo-600 focus:ring-indigo-500" />
-                            <div>
-                                <span class="text-xs font-bold text-slate-900 dark:text-white block flex items-center gap-1.5">
-                                    <span>Simple Product</span>
-                                    <span class="px-1.5 py-0.2 rounded text-[10px] bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300 font-normal">Standard</span>
-                                </span>
-                                <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">A standalone item with a single SKU, price, and inventory level (e.g. 500ml Ghee, Pack of Biscuits).</span>
+                <!-- Right: Product Details & Basic Image Card (Images 1 & 5) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
+                        <!-- Card Header -->
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 gap-2 mb-5">
+                            <div class="flex items-center space-x-2.5 text-slate-900 font-extrabold text-sm">
+                                <template x-if="selectedCategoryImg">
+                                    <img :src="selectedCategoryImg" class="w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-slate-200 shrink-0 shadow-2xs" alt="Category Icon">
+                                </template>
+                                <template x-if="!selectedCategoryImg">
+                                    <span class="w-8 h-8 rounded-lg bg-blue-50 text-[#0056D2] flex items-center justify-center text-sm font-bold shadow-2xs">📦</span>
+                                </template>
+                                <div>
+                                    <span class="block leading-tight">Product Details</span>
+                                    <span class="block text-[10px] text-slate-400 font-medium" x-text="selectedCategoryName ? ('Category: ' + selectedCategoryName) : ''"></span>
+                                </div>
                             </div>
-                        </label>
-                        <label class="p-4 rounded-xl border cursor-pointer transition flex items-start space-x-3" :class="productType === 'variable' ? 'border-purple-600 bg-purple-50/40 dark:bg-purple-950/30 ring-2 ring-purple-500/20' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 hover:bg-slate-100/50'">
-                            <input type="radio" name="product_type" value="variable" x-model="productType" @change="markDirty()" class="mt-0.5 text-purple-600 focus:ring-purple-500" />
-                            <div>
-                                <span class="text-xs font-bold text-slate-900 dark:text-white block flex items-center gap-1.5">
-                                    <span>Variable Product</span>
-                                    <span class="px-1.5 py-0.2 rounded text-[10px] bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300 font-normal">Multi-Option</span>
-                                </span>
-                                <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">Item with variations like Size, Color, Weight, or Flavor (e.g. T-Shirt with S, M, L or Rice in 1kg, 5kg).</span>
+                            <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-[11px] font-bold">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                                <span>Select category to see relevant fields for your product</span>
                             </div>
-                        </label>
-                    </div>
-                </div>
+                        </div>
 
-                <!-- Short Description -->
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                            Short Summary / Tagline
-                        </label>
-                        <span class="text-[10px] font-mono text-slate-400" x-text="`${(shortDesc || '').length} / 1000`"></span>
-                    </div>
-                    <input 
-                        type="text" 
-                        name="short_desc" 
-                        x-model="shortDesc"
-                        @input="markDirty()"
-                        maxlength="1000"
-                        placeholder="Brief 1-sentence value proposition for storefront listings"
-                        class="w-full p-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition" 
-                    />
-                </div>
+                        <div class="space-y-4">
+                            <!-- Category and Subcategory Dropdowns -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                                        Main Category <span class="text-rose-500">*</span>
+                                    </label>
+                                    <select 
+                                        name="category_id" 
+                                        x-model="selectedCategoryId"
+                                        required 
+                                        @change="markDirty()"
+                                        class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 text-slate-900 font-medium focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
+                                    >
+                                        <option value="">Select Category...</option>
+                                        @foreach($categories as $cat)
+                                            <option value="{{ $cat['id'] }}" {{ old('category_id') == $cat['id'] ? 'selected' : '' }}>
+                                                {!! $cat['path'] !!}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
 
-                <!-- Rich Description -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                        Full Product Description &amp; Specifications (Rich HTML)
-                    </label>
-                    <textarea 
-                        name="description" 
-                        rows="6"
-                        @input="markDirty()"
-                        placeholder="Detailed product features, highlights, ingredients, directions for use, certifications..."
-                        class="w-full p-3 text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
-                    >{{ old('description') }}</textarea>
-                    <p class="text-[10px] text-slate-400 mt-1">HTML formatting tags (&lt;p&gt;, &lt;b&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;table&gt;) are sanitized automatically on save.</p>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                                        Brand <span class="text-rose-500">*</span>
+                                    </label>
+                                    <select 
+                                        name="brand_id" 
+                                        x-model="brandId"
+                                        @change="markDirty()"
+                                        class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 text-slate-900 font-medium focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
+                                    >
+                                        <option value="">Select Brand (or Generic)</option>
+                                        @foreach($brands as $brand)
+                                            <option value="{{ $brand->id }}" {{ old('brand_id') == $brand->id ? 'selected' : '' }}>
+                                                {{ $brand->name }} {{ $brand->is_verified ? '✓ Verified' : '' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Product Name / Title -->
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-bold text-slate-700">
+                                        Product Name / Title <span class="text-rose-500">*</span>
+                                    </label>
+                                    <span class="text-[10px] font-mono text-slate-400" x-text="`${title.length}/200`"></span>
+                                </div>
+                                <input 
+                                    type="text" 
+                                    name="title" 
+                                    x-model="title"
+                                    @input="markDirty()"
+                                    maxlength="200"
+                                    placeholder="Enter Product Title... e.g. Musical Tumbling Monkey Toy with Voice Response"
+                                    required
+                                    class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 text-slate-900 font-medium focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
+                                />
+                            </div>
+
+                            <!-- Seller SKU ID with Auto Generate -->
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-bold text-slate-700">
+                                        Seller SKU ID <span class="text-rose-500">*</span>
+                                    </label>
+                                    <button type="button" @click="suggestSkuAction()" class="text-[11px] text-[#0056D2] font-bold hover:underline cursor-pointer">
+                                        Auto Generate
+                                    </button>
+                                </div>
+                                <div class="relative">
+                                    <input 
+                                        type="text" 
+                                        name="simple_sku" 
+                                        x-model="simpleSku"
+                                        @input="markDirty(); checkSkuLive()"
+                                        placeholder="Enter SKU ID... e.g. OXM-001" 
+                                        required
+                                        class="w-full p-2.5 text-xs rounded-xl uppercase font-mono bg-white border border-slate-200 text-slate-900 font-bold focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
+                                    />
+                                </div>
+                                <p class="text-[10px] mt-1 font-semibold" :class="skuAvailable ? 'text-emerald-600' : 'text-rose-500'" x-text="skuMessage"></p>
+                            </div>
+
+                            <!-- Product Images (Min. 5 images recommended) Box (Image 1) -->
+                            <div class="pt-3 border-t border-slate-100">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center space-x-1.5 text-xs font-bold text-slate-700">
+                                        <svg class="w-4 h-4 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <span>Product Images (Min. 5 images recommended)</span>
+                                    </div>
+                                    <span class="text-[11px] text-slate-400">Supported: JPG, PNG | Min Size: 1100 × 1100 px</span>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <!-- Drag & Drop / Upload Trigger Box -->
+                                    <div 
+                                        @click="$refs.fileInput.click()"
+                                        @dragover.prevent="isDragging = true"
+                                        @dragleave.prevent="isDragging = false"
+                                        @drop.prevent="isDragging = false; handleDrop($event)"
+                                        class="w-56 h-32 rounded-xl border-2 border-dashed flex flex-col items-center justify-center p-3 text-center cursor-pointer transition"
+                                        :class="isDragging ? 'border-[#0056D2] bg-blue-50/50' : 'border-slate-300 hover:border-[#0056D2] bg-[#F8FAFC]'"
+                                    >
+                                        <svg class="w-7 h-7 text-[#0056D2] mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                        <div class="text-[11px] font-bold text-slate-700">Drag &amp; Drop Images Here</div>
+                                        <span class="text-[10px] text-slate-400">or</span>
+                                        <div class="mt-1 px-3 py-1 rounded-lg bg-[#0056D2] text-white text-[10px] font-bold shadow-2xs hover:bg-[#0044A8] transition">
+                                            Choose Images
+                                        </div>
+                                    </div>
+
+                                    <!-- Uploaded Thumbnails Preview Row -->
+                                    <template x-for="(m, mIdx) in mediaFiles" :key="mIdx">
+                                        <div class="relative w-28 h-32 rounded-xl border border-slate-200 overflow-hidden bg-white shadow-2xs group flex flex-col items-center justify-center p-1.5">
+                                            <img :src="m.url" class="w-full h-24 object-contain" />
+                                            <button 
+                                                type="button" 
+                                                @click="removeMedia(mIdx)"
+                                                class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-800/80 hover:bg-rose-600 text-white flex items-center justify-center text-[10px] font-bold shadow-xs transition cursor-pointer"
+                                            >
+                                                &times;
+                                            </button>
+                                            <div class="text-[9px] text-slate-500 truncate w-full text-center mt-1" x-text="m.name"></div>
+                                        </div>
+                                    </template>
+
+                                    <!-- Add More Button -->
+                                    <button 
+                                        type="button"
+                                        @click="$refs.fileInput.click()"
+                                        class="w-24 h-32 rounded-xl border border-dashed border-slate-300 hover:border-[#0056D2] hover:bg-blue-50/30 flex flex-col items-center justify-center text-slate-500 hover:text-[#0056D2] transition cursor-pointer"
+                                    >
+                                        <span class="text-xl font-bold">+</span>
+                                        <span class="text-[11px] font-bold mt-0.5">Add More</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </x-card>
+        </div>
 
-        <!-- 2. Category & Brand -->
-        <x-card title="2. Category & Brand Classification" subtitle="Tag the item into the correct storefront aisle and brand registry">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- Nested Category Picker -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                        Storefront Category <span class="text-rose-500">*</span>
-                    </label>
-                    <select 
-                        name="category_id" 
-                        required 
-                        @change="markDirty()"
-                        class="w-full p-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
-                    >
-                        <option value="">Select Nested Category...</option>
-                        @foreach($categories as $cat)
-                            <option value="{{ $cat['id'] }}" {{ old('category_id') == $cat['id'] ? 'selected' : '' }}>
-                                {!! $cat['path'] !!}
-                            </option>
-                        @endforeach
-                    </select>
+        <!-- ============================================================== -->
+        <!-- STEP 2: IMAGE ADDITION (FULL GALLERY VIEW)                     -->
+        <!-- ============================================================== -->
+        <div x-show="currentStep === 2" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-2xs space-y-6">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Upload &amp; Manage Product Images</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">High-quality packaging and demonstration photos significantly increase conversion rates.</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-blue-50 text-[#0056D2] text-xs font-bold">
+                        <span x-text="mediaFiles.length"></span> Images Added
+                    </span>
                 </div>
 
-                <!-- Brand Picker -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                        Brand / Manufacturer
-                    </label>
-                    <select 
-                        name="brand_id" 
-                        @change="markDirty()"
-                        class="w-full p-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
-                    >
-                        <option value="">No Brand / Generic (Unbranded)</option>
-                        @foreach($brands as $brand)
-                            <option value="{{ $brand->id }}" {{ old('brand_id') == $brand->id ? 'selected' : '' }}>
-                                {{ $brand->name }} {{ $brand->is_verified ? '✓ Verified' : '' }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-        </x-card>
-
-        <!-- 3. Media & Visuals (Interactive Drag & Drop with Live Preview) -->
-        <x-card title="3. Product Media & Gallery" subtitle="Upload high-res packaging photos, product angles, and demonstration videos">
-            <div class="space-y-4">
-                <!-- Dropzone -->
+                <!-- Drag & Drop Big Box -->
                 <div 
-                    class="p-6 rounded-2xl border-2 border-dashed transition-all text-center cursor-pointer relative"
-                    :class="isDragging ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/40 ring-2 ring-indigo-500/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 hover:bg-slate-100/50'"
+                    class="p-8 rounded-2xl border-2 border-dashed transition-all text-center cursor-pointer bg-[#F8FAFC]"
+                    :class="isDragging ? 'border-[#0056D2] bg-blue-50/50' : 'border-slate-300 hover:border-[#0056D2]'"
                     @dragover.prevent="isDragging = true"
                     @dragleave.prevent="isDragging = false"
                     @drop.prevent="isDragging = false; handleDrop($event)"
                     @click="$refs.fileInput.click()"
                 >
-                    <svg class="w-10 h-10 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                    <div class="text-xs font-bold text-slate-800 dark:text-slate-200">
-                        Drag and drop product photos or <span class="text-indigo-600 dark:text-indigo-400 underline">browse files</span>
+                    <div class="w-12 h-12 mx-auto rounded-full bg-blue-100 text-[#0056D2] flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-1">Supports JPG, PNG, WebP or MP4 up to 10MB each. The first image becomes the main storefront primary thumbnail.</p>
-                    
-                    <input 
-                        type="file" 
-                        id="product-media-input"
-                        x-ref="fileInput"
-                        name="media[]" 
-                        multiple 
-                        accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime"
-                        @change="handleFileSelect($event)"
-                        class="hidden" 
-                    />
+                    <div class="text-sm font-bold text-slate-800">
+                        Drag and drop product photos or <span class="text-[#0056D2] underline">browse your device</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">Recommended: 1100 × 1100 px. Supports JPG, PNG, WebP up to 10MB each.</p>
                 </div>
 
-                <!-- Live Media Previews Grid -->
+                <!-- Uploaded Images Grid -->
                 <template x-if="mediaFiles.length > 0">
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                                Selected Media (<span x-text="mediaFiles.length"></span>)
-                            </span>
-                            <span class="text-[11px] text-slate-400">First item is primary</span>
-                        </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
-                            <template x-for="(m, mIdx) in mediaFiles" :key="mIdx">
-                                <div class="relative group rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-900 aspect-square shadow-xs">
-                                    <template x-if="m.isVideo">
-                                        <div class="w-full h-full flex flex-col items-center justify-center bg-slate-900 text-white p-2">
-                                            <svg class="w-8 h-8 text-indigo-400" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-                                            <span class="text-[10px] truncate max-w-full font-mono mt-1" x-text="m.name"></span>
-                                        </div>
-                                    </template>
-                                    <template x-if="!m.isVideo">
-                                        <img :src="m.url" :alt="m.name" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform" @click="openPreview(m.url)" />
-                                    </template>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                        <template x-for="(m, mIdx) in mediaFiles" :key="mIdx">
+                            <div class="relative group rounded-2xl border border-slate-200 overflow-hidden bg-white aspect-square shadow-2xs p-2 flex flex-col items-center justify-center">
+                                <img :src="m.url" class="w-full h-full object-contain cursor-pointer" @click="openPreview(m.url)" />
+                                
+                                <template x-if="mIdx === 0">
+                                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#0056D2] text-white text-[9px] font-black uppercase tracking-wider shadow-xs">
+                                        Primary
+                                    </span>
+                                </template>
 
-                                    <!-- Primary Badge on 1st item -->
-                                    <template x-if="mIdx === 0">
-                                        <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[9px] font-black uppercase tracking-wider shadow-sm">
-                                            Primary
-                                        </span>
-                                    </template>
-
-                                    <!-- Remove button -->
-                                    <button 
-                                        type="button" 
-                                        @click="removeMedia(mIdx)"
-                                        title="Remove photo"
-                                        class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-xs font-black shadow-md transition cursor-pointer"
-                                    >
-                                        &times;
-                                    </button>
-
-                                    <!-- File Info overlay -->
-                                    <div class="absolute bottom-0 inset-x-0 bg-slate-950/70 p-1 text-[9px] text-white truncate font-mono">
-                                        <span x-text="m.name"></span> (<span x-text="m.size"></span>)
-                                    </div>
+                                <button 
+                                    type="button" 
+                                    @click="removeMedia(mIdx)"
+                                    class="absolute top-2 right-2 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-xs font-black shadow-md transition cursor-pointer"
+                                >
+                                    &times;
+                                </button>
+                                
+                                <div class="absolute bottom-1 inset-x-1 bg-white/95 rounded-lg px-2 py-1 text-[10px] text-slate-600 truncate font-mono text-center border border-slate-100 shadow-2xs">
+                                    <span x-text="m.name"></span>
                                 </div>
-                            </template>
-                        </div>
+                            </div>
+                        </template>
                     </div>
                 </template>
             </div>
-        </x-card>
+        </div>
 
-        <!-- 4. Pricing, Inventory & Variants -->
-        <!-- SIMPLE PRODUCT VARIANT SECTION -->
-        <template x-if="productType === 'simple'">
-            <x-card title="4. Pricing & Inventory (Simple Item)" subtitle="Configure price points, stock units, and shipping dimensions">
-                <div class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                        <!-- SKU -->
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                                    SKU Code <span class="text-rose-500">*</span>
-                                </label>
-                                <button type="button" @click="suggestSkuAction()" class="text-[11px] text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer">
-                                    Auto-Generate
-                                </button>
-                            </div>
-                            <input 
-                                type="text" 
-                                name="simple_sku" 
-                                x-model="simpleSku"
-                                @input="markDirty(); checkSkuLive()"
-                                placeholder="e.g. GHEE-500ML" 
-                                required
-                                class="w-full p-2.5 text-xs rounded-xl font-mono uppercase bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
-                            />
-                            <p class="text-[10px] mt-1 font-semibold" :class="skuAvailable ? 'text-emerald-500' : 'text-rose-500'" x-text="skuMessage"></p>
+        <!-- ============================================================== -->
+        <!-- STEP 3: PRICE, STOCK & SHIPPING INFORMATION (Image 2)          -->
+        <!-- ============================================================== -->
+        <div x-show="currentStep === 3" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Product Image Preview (Matching Image 2) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Product Image Preview</h3>
+                            <span class="px-2 py-0.5 rounded-md bg-[#0056D2] text-white text-[10px] font-black">
+                                <span x-text="mediaFiles.length > 0 ? '1/' + mediaFiles.length : '0/0'"></span>
+                            </span>
                         </div>
 
-                        <!-- Barcode -->
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                                Barcode / EAN / UPC
-                            </label>
-                            <input 
-                                type="text" 
-                                name="simple_barcode" 
-                                @input="markDirty()"
-                                value="{{ old('simple_barcode') }}" 
-                                placeholder="8901234567890" 
-                                class="w-full p-2.5 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                            />
-                        </div>
-
-                        <!-- MRP -->
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                                Maximum Retail Price (₹) <span class="text-rose-500">*</span>
-                            </label>
-                            <input 
-                                type="number" 
-                                step="0.01" 
-                                min="0.01"
-                                name="simple_mrp" 
-                                x-model="simpleMrp"
-                                @input="markDirty()"
-                                placeholder="499.00" 
-                                required
-                                class="w-full p-2.5 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold"
-                            />
-                        </div>
-
-                        <!-- Selling Price with Discount Badge -->
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                                    Selling Price (₹) <span class="text-rose-500">*</span>
-                                </label>
-                                <template x-if="discountPercent > 0">
-                                    <span class="px-1.5 py-0.2 rounded text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 font-extrabold" x-text="`${discountPercent}% OFF`"></span>
-                                </template>
-                            </div>
-                            <input 
-                                type="number" 
-                                step="0.01" 
-                                min="0.01"
-                                name="simple_selling_price" 
-                                x-model="simplePrice"
-                                @input="markDirty()"
-                                placeholder="429.00" 
-                                required
-                                class="w-full p-2.5 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border text-slate-900 dark:text-white font-bold"
-                                :class="Number(simplePrice) > Number(simpleMrp) && Number(simpleMrp) > 0 ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-slate-200 dark:border-slate-700'"
-                            />
-                            <template x-if="Number(simplePrice) > Number(simpleMrp) && Number(simpleMrp) > 0">
-                                <p class="text-[10px] text-rose-500 font-bold mt-1">⚠️ Selling price cannot exceed MRP.</p>
+                        <!-- Main Preview Card -->
+                        <div class="relative rounded-2xl border border-slate-100 bg-[#F8FAFC] aspect-square flex items-center justify-center p-4 overflow-hidden mb-3">
+                            <template x-if="mediaFiles.length > 0">
+                                <img :src="mediaFiles[0].url" class="w-full h-full object-contain" />
                             </template>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
-                        <!-- Cost Price & Margin Calculator -->
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                                    Purchase Cost (₹)
-                                </label>
-                                <template x-if="profitMargin !== null">
-                                    <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400" x-text="`${profitMargin.margin}% Margin`"></span>
-                                </template>
-                            </div>
-                            <input 
-                                type="number" 
-                                step="0.01" 
-                                min="0" 
-                                name="simple_cost_price" 
-                                x-model="simpleCost"
-                                @input="markDirty()"
-                                placeholder="320.00" 
-                                class="w-full p-2.5 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                            />
-                            <template x-if="profitMargin !== null">
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                                    Est. Profit: <strong class="text-emerald-600">₹<span x-text="profitMargin.profit"></span></strong> / unit
-                                </p>
+                            <template x-if="mediaFiles.length === 0">
+                                <div class="text-center text-slate-400">
+                                    <svg class="w-12 h-12 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    <span class="text-xs font-semibold">No images added yet</span>
+                                </div>
                             </template>
                         </div>
 
-                        <!-- Initial Stock Units -->
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                                Stock on Hand (Units)
-                            </label>
-                            <input 
-                                type="number" 
-                                step="1" 
-                                min="0" 
-                                name="simple_stock" 
-                                @input="markDirty()"
-                                value="{{ old('simple_stock', 50) }}" 
-                                class="w-full p-2.5 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                            />
+                        <!-- Thumbnails Row -->
+                        <div class="flex items-center space-x-2 overflow-x-auto pb-2">
+                            <template x-for="(m, mIdx) in mediaFiles.slice(0, 4)" :key="mIdx">
+                                <div class="w-12 h-12 rounded-lg border border-slate-200 overflow-hidden bg-white shrink-0 p-0.5">
+                                    <img :src="m.url" class="w-full h-full object-contain" />
+                                </div>
+                            </template>
+                            <button 
+                                type="button" 
+                                @click="currentStep = 2" 
+                                class="w-12 h-12 rounded-lg border border-dashed border-slate-300 hover:border-[#0056D2] flex items-center justify-center text-slate-400 hover:text-[#0056D2] shrink-0 text-lg font-bold"
+                            >
+                                +
+                            </button>
                         </div>
 
-                        <!-- Low Stock Threshold -->
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                                Low Stock Alert Limit
-                            </label>
-                            <input 
-                                type="number" 
-                                step="1" 
-                                min="1" 
-                                name="simple_low_stock_threshold" 
-                                @input="markDirty()"
-                                value="{{ old('simple_low_stock_threshold', 5) }}" 
-                                class="w-full p-2.5 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                            />
-                        </div>
+                        <button 
+                            type="button" 
+                            @click="currentStep = 2"
+                            class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-[#0056D2] flex items-center justify-center space-x-1.5 transition cursor-pointer mt-2"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <span>Change Images</span>
+                        </button>
 
-                        <!-- Weight (grams) -->
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                                Net Weight (grams)
-                            </label>
-                            <input 
-                                type="number" 
-                                step="1" 
-                                min="0" 
-                                name="simple_weight_grams" 
-                                @input="markDirty()"
-                                value="{{ old('simple_weight_grams', 500) }}" 
-                                class="w-full p-2.5 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                            />
-                        </div>
-                    </div>
-
-                    <!-- Package Dimensions for Cargo -->
-                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                            Shipping Dimensions (cm) - Volumetric Cargo Weight Calculation
-                        </label>
-                        <div class="grid grid-cols-3 gap-3">
-                            <input type="number" step="0.1" min="0" name="simple_length" placeholder="Length (cm)" value="{{ old('simple_length', 10) }}" @input="markDirty()" class="p-2 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
-                            <input type="number" step="0.1" min="0" name="simple_width" placeholder="Width (cm)" value="{{ old('simple_width', 10) }}" @input="markDirty()" class="p-2 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
-                            <input type="number" step="0.1" min="0" name="simple_height" placeholder="Height (cm)" value="{{ old('simple_height', 15) }}" @input="markDirty()" class="p-2 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
+                        <div class="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center space-x-2">
+                            <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                            <span>Images Uploaded Successfully (<span x-text="mediaFiles.length"></span> Images)</span>
                         </div>
                     </div>
                 </div>
-            </x-card>
-        </template>
 
-        <!-- VARIABLE PRODUCT OPTION BUILDER SECTION -->
-        <template x-if="productType === 'variable'">
-            <x-card title="4. Variants Option Builder (Size, Color, etc.)" subtitle="Define configurable variation attributes and generate the variant inventory matrix">
-                <div class="space-y-6">
-                    <!-- Option Attributes Inputs -->
-                    <div class="space-y-3">
+                <!-- Right: Price, Stock and Shipping Information Form (Matching Image 2) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <!-- Price & Stock Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+                        <div class="flex items-center space-x-2 text-slate-900 font-extrabold text-sm pb-3 border-b border-slate-100">
+                            <span class="w-6 h-6 rounded-lg bg-blue-50 text-[#0056D2] flex items-center justify-center text-xs">📊</span>
+                            <span>Price, Stock and Shipping Information</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <!-- MRP -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    MRP <span class="text-rose-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-bold text-xs">₹</span>
+                                    <input 
+                                        type="number" 
+                                        step="0.01" 
+                                        min="0.01"
+                                        name="simple_mrp" 
+                                        x-model="simpleMrp"
+                                        @input="markDirty()"
+                                        placeholder="999" 
+                                        required
+                                        class="w-full pl-7 pr-3 py-2.5 text-xs rounded-xl font-bold bg-white border border-slate-200 focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20"
+                                    />
+                                </div>
+                            </div>
+
+                            <!-- Selling Price -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    Selling Price <span class="text-rose-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-bold text-xs">₹</span>
+                                    <input 
+                                        type="number" 
+                                        step="0.01" 
+                                        min="0.01"
+                                        name="simple_selling_price" 
+                                        x-model="simplePrice"
+                                        @input="markDirty()"
+                                        placeholder="499" 
+                                        required
+                                        class="w-full pl-7 pr-3 py-2.5 text-xs rounded-xl font-bold bg-white border border-slate-200 focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20"
+                                    />
+                                </div>
+                            </div>
+
+                            <!-- Discount % (Auto calculated) -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    Discount (%)
+                                </label>
+                                <div class="relative">
+                                    <input 
+                                        type="text" 
+                                        readonly 
+                                        :value="discountPercent"
+                                        class="w-full pr-8 pl-3 py-2.5 text-xs rounded-xl font-bold bg-[#F8FAFC] border border-slate-200 text-emerald-600"
+                                    />
+                                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 font-bold text-xs">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Purchase Price / Cost Price -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    Purchase Price / Cost Price
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-bold text-xs">₹</span>
+                                    <input 
+                                        type="number" 
+                                        step="0.01" 
+                                        name="simple_cost_price" 
+                                        x-model="simpleCost"
+                                        @input="markDirty()"
+                                        placeholder="250" 
+                                        class="w-full pl-7 pr-3 py-2.5 text-xs rounded-xl bg-white border border-slate-200 font-bold"
+                                    />
+                                </div>
+                            </div>
+
+                            <!-- Stock Quantity -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    Stock Quantity <span class="text-rose-500">*</span>
+                                </label>
+                                <input 
+                                    type="number" 
+                                    step="1" 
+                                    min="0"
+                                    name="simple_stock" 
+                                    x-model="simpleStock"
+                                    @input="markDirty()"
+                                    placeholder="100" 
+                                    required
+                                    class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 font-bold"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Minimum Order Quantity -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    Minimum Order Quantity
+                                </label>
+                                <input 
+                                    type="number" 
+                                    step="1" 
+                                    min="1"
+                                    value="1" 
+                                    class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 font-medium"
+                                />
+                            </div>
+
+                            <!-- SKU Display -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    SKU <span class="text-rose-500">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    readonly 
+                                    :value="simpleSku" 
+                                    class="w-full p-2.5 text-xs rounded-xl font-mono bg-[#F8FAFC] border border-slate-200 text-slate-800 font-bold"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- HSN Code -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    HSN Code
+                                </label>
+                                <input 
+                                    type="text" 
+                                    name="hsn_code" 
+                                    value="{{ old('hsn_code', '950300') }}"
+                                    placeholder="e.g. 950300" 
+                                    class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 font-mono"
+                                />
+                            </div>
+
+                            <!-- GST / Tax Rate -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    GST / Tax Rate <span class="text-rose-500">*</span>
+                                </label>
+                                <select 
+                                    name="tax_percent" 
+                                    class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 font-medium"
+                                >
+                                    <option value="0.00" {{ old('tax_percent') == '0.00' ? 'selected' : '' }}>0% GST</option>
+                                    <option value="5.00" {{ old('tax_percent') == '5.00' ? 'selected' : '' }}>5% GST</option>
+                                    <option value="12.00" {{ old('tax_percent') == '12.00' ? 'selected' : '' }}>12% GST</option>
+                                    <option value="18.00" {{ old('tax_percent', '18.00') == '18.00' ? 'selected' : '' }}>18% GST</option>
+                                    <option value="28.00" {{ old('tax_percent') == '28.00' ? 'selected' : '' }}>28% GST</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Package Details Card (Image 2) -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-3">
+                        <div class="flex items-center space-x-2 text-slate-900 font-extrabold text-sm pb-2 border-b border-slate-100">
+                            <span class="w-6 h-6 rounded-lg bg-blue-50 text-[#0056D2] flex items-center justify-center text-xs">🚚</span>
+                            <span>Package Details</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Package Length</label>
+                                <div class="relative">
+                                    <input type="number" step="0.1" name="simple_length" value="{{ old('simple_length', 15) }}" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
+                                    <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 text-xs">cm</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Package Width</label>
+                                <div class="relative">
+                                    <input type="number" step="0.1" name="simple_width" value="{{ old('simple_width', 10) }}" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
+                                    <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 text-xs">cm</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Package Height</label>
+                                <div class="relative">
+                                    <input type="number" step="0.1" name="simple_height" value="{{ old('simple_height', 5) }}" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
+                                    <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 text-xs">cm</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Package Weight</label>
+                                <div class="relative">
+                                    <input type="number" step="0.01" name="simple_weight_grams" value="{{ old('simple_weight_grams', 500) }}" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
+                                    <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 text-xs">g</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping & Delivery + Return Policy (Image 2) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs space-y-3">
+                            <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs pb-1 border-b border-slate-100">
+                                <span>📦</span>
+                                <span>Shipping &amp; Delivery</span>
+                            </div>
+                            <div class="space-y-2">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Shipping Method</label>
+                                    <select class="w-full p-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                        <option>Standard Shipping</option>
+                                        <option>Express Shipping</option>
+                                        <option>Hyperlocal 15-30m Delivery</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Availability</label>
+                                        <select class="w-full p-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                            <option>All India</option>
+                                            <option>State Only</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Dispatch Time</label>
+                                        <select class="w-full p-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                            <option>1-2 Days</option>
+                                            <option>Same Day</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs space-y-3">
+                            <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs pb-1 border-b border-slate-100">
+                                <span>🔄</span>
+                                <span>Return / Replacement Policy</span>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Policy Window</label>
+                                <select name="return_window_days" class="w-full p-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                    <option value="7" selected>7 Days Return</option>
+                                    <option value="10">10 Days Replacement</option>
+                                    <option value="30">30 Days Return</option>
+                                    <option value="0">No Returns Allowed</option>
+                                </select>
+                            </div>
+                            <div class="p-2 rounded-xl bg-blue-50 border border-blue-200 text-[#0056D2] text-[10px] font-semibold flex items-center space-x-1.5">
+                                <span>ℹ️</span>
+                                <span>Customer can return the product within selected window.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- STEP 4: PRODUCT DESCRIPTION & LIVE PREVIEW (Image 4)           -->
+        <!-- ============================================================== -->
+        <div x-show="currentStep === 4" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Product Description Form (Image 4) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+                        <div class="flex items-center space-x-2 text-slate-900 font-extrabold text-sm pb-3 border-b border-slate-100">
+                            <span class="w-6 h-6 rounded-lg bg-blue-50 text-[#0056D2] flex items-center justify-center text-xs">📝</span>
+                            <span>Product Description</span>
+                        </div>
+
+                        <!-- Product Title -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-bold text-slate-700">
+                                    Product Title <span class="text-rose-500">*</span>
+                                </label>
+                                <span class="text-[10px] font-mono text-slate-400" x-text="`${title.length}/200`"></span>
+                            </div>
+                            <input 
+                                type="text" 
+                                x-model="title" 
+                                @input="markDirty()" 
+                                maxlength="200" 
+                                class="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-white font-medium focus:border-[#0056D2]"
+                            />
+                        </div>
+
+                        <!-- Short Description -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-bold text-slate-700">
+                                    Short Description <span class="text-rose-500">*</span>
+                                </label>
+                                <span class="text-[10px] font-mono text-slate-400" x-text="`${shortDesc.length}/200`"></span>
+                            </div>
+                            <input 
+                                type="text" 
+                                name="short_desc" 
+                                x-model="shortDesc" 
+                                @input="markDirty()" 
+                                maxlength="200" 
+                                placeholder="A fun musical toy for kids with clapping and high-five features."
+                                class="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-white font-medium focus:border-[#0056D2]"
+                            />
+                        </div>
+
+                        <!-- Full Product Description with Visual Toolbar -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-bold text-slate-700">
+                                    Full Product Description <span class="text-rose-500">*</span>
+                                </label>
+                                <span class="text-[10px] font-mono text-slate-400" x-text="`${description.length}/5000`"></span>
+                            </div>
+
+                            <!-- Visual Editor Toolbar (Matching Image 4) -->
+                            <div class="flex items-center space-x-1 p-2 bg-[#F8FAFC] border border-b-0 border-slate-200 rounded-t-xl text-xs text-slate-600">
+                                <button type="button" class="p-1 hover:bg-white rounded font-black w-6 h-6">B</button>
+                                <button type="button" class="p-1 hover:bg-white rounded italic w-6 h-6">I</button>
+                                <button type="button" class="p-1 hover:bg-white rounded underline w-6 h-6">U</button>
+                                <div class="h-4 w-px bg-slate-300 mx-1"></div>
+                                <button type="button" class="p-1 hover:bg-white rounded text-[11px] font-mono">≡</button>
+                                <button type="button" class="p-1 hover:bg-white rounded text-[11px]">≣</button>
+                                <button type="button" class="p-1 hover:bg-white rounded text-[11px]">⋮≡</button>
+                                <div class="h-4 w-px bg-slate-300 mx-1"></div>
+                                <button type="button" class="p-1 hover:bg-white rounded text-xs">🔗</button>
+                                <button type="button" class="p-1 hover:bg-white rounded text-xs">🖼️</button>
+                                <button type="button" class="p-1 hover:bg-white rounded text-xs">▶️</button>
+                            </div>
+
+                            <textarea 
+                                name="description" 
+                                rows="6" 
+                                x-model="description"
+                                @input="markDirty()"
+                                placeholder="Detailed description of features, materials, highlights, safety certifications..."
+                                class="w-full p-3 text-xs rounded-b-xl border border-slate-200 bg-white font-sans focus:border-[#0056D2] focus:ring-0"
+                            ></textarea>
+                        </div>
+
+                        <!-- Key Features & Specs Chips (Image 4) -->
+                        <div class="space-y-3 pt-3 border-t border-slate-100">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                    Key Features <span class="text-[10px] text-slate-400 font-normal">(Separate with comma)</span>
+                                </label>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Music</span>
+                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Clapping</span>
+                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Tumbling</span>
+                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Talking</span>
+                                    <button type="button" class="px-2.5 py-1 rounded-full border border-dashed border-slate-300 text-slate-500 hover:text-[#0056D2] text-xs font-bold">+</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                    Product Specifications <span class="text-[10px] text-slate-400 font-normal">(Separate with comma)</span>
+                                </label>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Plastic</span>
+                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Battery Operated</span>
+                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Safe for Kids</span>
+                                    <button type="button" class="px-2.5 py-1 rounded-full border border-dashed border-slate-300 text-slate-500 hover:text-[#0056D2] text-xs font-bold">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Video URL & Metadata fields (Image 4) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Video URL (YouTube/MP4)</label>
+                                <input type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-white" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Country of Origin</label>
+                                <select class="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-white font-medium">
+                                    <option>India</option>
+                                    <option>United States</option>
+                                    <option>Germany</option>
+                                    <option>Japan</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Live Storefront Preview Card (Pixel-Perfect Image 4 Match) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+                        <div class="flex items-center space-x-2 text-[#0056D2] font-extrabold text-xs uppercase tracking-wider">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            <span>Live Preview</span>
+                        </div>
+
+                        <!-- Storefront Card Simulation -->
+                        <div class="rounded-2xl border border-slate-100 bg-[#F8FAFC] p-4 text-center">
+                            <div class="h-44 flex items-center justify-center overflow-hidden mb-3">
+                                <template x-if="mediaFiles.length > 0">
+                                    <img :src="mediaFiles[0].url" class="max-h-full max-w-full object-contain" />
+                                </template>
+                                <template x-if="mediaFiles.length === 0">
+                                    <div class="text-slate-300">
+                                        <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <h4 class="text-xs font-bold text-slate-900 line-clamp-2 text-left" x-text="title || 'Product Title on Storefront'"></h4>
+
+                            <!-- Stars & Reviews -->
+                            <div class="flex items-center space-x-1.5 mt-2 text-left">
+                                <span class="text-amber-400 text-xs">★★★★★</span>
+                                <span class="text-xs font-bold text-slate-800">4.3</span>
+                                <span class="text-[11px] text-slate-400">(1,245 reviews)</span>
+                            </div>
+
+                            <!-- Selling Price & Discount -->
+                            <div class="flex items-baseline space-x-2 mt-2 text-left">
+                                <span class="text-base font-black text-[#0056D2]">₹<span x-text="simplePrice || 499"></span></span>
+                                <span class="text-xs text-slate-400 line-through">₹<span x-text="simpleMrp || 999"></span></span>
+                                <span class="text-[10px] font-bold text-emerald-600" x-text="`${discountPercent}% OFF`"></span>
+                            </div>
+
+                            <!-- Green Check Benefits -->
+                            <div class="mt-3 space-y-1.5 text-left text-xs font-semibold text-slate-700">
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                                    <span>Fun Musical Toy for Kids</span>
+                                </div>
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                                    <span>Clapping &amp; High-Five Features</span>
+                                </div>
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                                    <span>Safe &amp; Durable Material</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- STEP 5: ADDITIONAL DESCRIPTION (Image 3)                       -->
+        <!-- ============================================================== -->
+        <div x-show="currentStep === 5" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Category Details Summary Card (Image 3) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-3">
+                        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Category Details</h3>
+
+                        <div class="space-y-2 text-xs">
+                            <div>
+                                <span class="text-slate-400 block text-[10px] font-bold">Main Category</span>
+                                <span class="font-bold text-slate-800" x-text="selectedCategoryName || 'Toys & Baby'"></span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[10px] font-bold">Subcategory</span>
+                                <span class="font-bold text-slate-800">Musical Toys</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[10px] font-bold">Product Name / Title</span>
+                                <span class="font-bold text-slate-800 truncate block" x-text="title || 'Product Title'"></span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[10px] font-bold">Seller SKU ID</span>
+                                <span class="font-mono font-bold text-[#0056D2]" x-text="simpleSku || 'OXM-001'"></span>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100">
+                            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center justify-between">
+                                <div>
+                                    <span class="block">✓ Selected Category</span>
+                                    <span class="text-[10px] text-emerald-600 font-normal" x-text="selectedCategoryName || 'Toys & Baby'"></span>
+                                </div>
+                                <button type="button" @click="currentStep = 1" class="text-[10px] text-[#0056D2] underline font-bold cursor-pointer">
+                                    Change
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Detailed Specifications Subsections (Image 3) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-6">
+                        <div class="flex items-center space-x-2 text-slate-900 font-extrabold text-sm pb-3 border-b border-slate-100">
+                            <span class="w-6 h-6 rounded-lg bg-blue-50 text-[#0056D2] flex items-center justify-center text-xs">⚙️</span>
+                            <span>Additional Description &amp; Technical Attributes</span>
+                        </div>
+
+                        <!-- 1. Product Details Subsection -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-black text-[#0056D2] uppercase tracking-wider flex items-center space-x-1.5">
+                                <span class="w-5 h-5 rounded-md bg-[#0056D2] text-white flex items-center justify-center text-[10px]">1</span>
+                                <span>Product Details</span>
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Maximum Age</label>
+                                    <input type="text" placeholder="36 Month" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">EAN / UPC / Barcode</label>
+                                    <input type="text" name="simple_barcode" value="{{ old('simple_barcode', '8901234567890') }}" placeholder="8901234567890" class="w-full p-2 text-xs rounded-xl border border-slate-200 font-mono" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Power Requirements Subsection (Image 3) -->
+                        <div class="space-y-3 pt-3 border-t border-slate-100">
+                            <h4 class="text-xs font-black text-[#0056D2] uppercase tracking-wider flex items-center space-x-1.5">
+                                <span class="w-5 h-5 rounded-md bg-[#0056D2] text-white flex items-center justify-center text-[10px]">2</span>
+                                <span>Power Requirements</span>
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Powered By</label>
+                                    <input type="text" placeholder="AAA Battery" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Rechargeable</label>
+                                    <select class="w-full p-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                        <option>No</option>
+                                        <option>Yes</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Dimensions Subsection (Image 3) -->
+                        <div class="space-y-3 pt-3 border-t border-slate-100">
+                            <h4 class="text-xs font-black text-[#0056D2] uppercase tracking-wider flex items-center space-x-1.5">
+                                <span class="w-5 h-5 rounded-md bg-[#0056D2] text-white flex items-center justify-center text-[10px]">3</span>
+                                <span>Dimensions</span>
+                            </h4>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Depth (inch)</label>
+                                    <input type="number" step="0.1" value="4" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Box Width (cm)</label>
+                                    <input type="number" step="0.1" value="15" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Box Depth (cm)</label>
+                                    <input type="number" step="0.1" value="10" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Box Weight (g)</label>
+                                    <input type="number" step="1" value="500" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. Additional Features Subsection (Image 3) -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100">
+                            <h4 class="text-xs font-black text-[#0056D2] uppercase tracking-wider flex items-center space-x-1.5">
+                                <span class="w-5 h-5 rounded-md bg-[#0056D2] text-white flex items-center justify-center text-[10px]">4</span>
+                                <span>Additional Features</span>
+                            </h4>
+                            <textarea rows="3" placeholder="Enter other special features..." class="w-full p-2.5 text-xs rounded-xl border border-slate-200"></textarea>
+                        </div>
+
+                        <!-- 5. Warranty Subsection (Image 3) -->
+                        <div class="space-y-3 pt-3 border-t border-slate-100">
+                            <h4 class="text-xs font-black text-[#0056D2] uppercase tracking-wider flex items-center space-x-1.5">
+                                <span class="w-5 h-5 rounded-md bg-[#0056D2] text-white flex items-center justify-center text-[10px]">5</span>
+                                <span>Warranty</span>
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Domestic Warranty</label>
+                                    <input type="text" placeholder="1 Year Manufacturer Warranty" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Warranty Service Type</label>
+                                    <input type="text" placeholder="Carry-in to service center" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- STEP 6: VARIANT ADDITION (MATRIX BUILDER)                       -->
+        <!-- ============================================================== -->
+        <div x-show="currentStep === 6" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-2xs space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 gap-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Product Variations &amp; SKU Matrix</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Toggle between a single standalone item or generate multi-attribute variations (Size, Color, Weight).</p>
+                    </div>
+
+                    <!-- Simple vs Variable Pill Switcher -->
+                    <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-bold">
+                        <button 
+                            type="button" 
+                            @click="productType = 'simple'; markDirty()"
+                            class="px-4 py-1.5 rounded-lg transition"
+                            :class="productType === 'simple' ? 'bg-[#0056D2] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+                        >
+                            Simple Product
+                        </button>
+                        <button 
+                            type="button" 
+                            @click="productType = 'variable'; markDirty()"
+                            class="px-4 py-1.5 rounded-lg transition"
+                            :class="productType === 'variable' ? 'bg-[#0056D2] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+                        >
+                            Variable Product
+                        </button>
+                    </div>
+                </div>
+
+                <input type="hidden" name="product_type" :value="productType" />
+
+                <!-- Simple Product Notification -->
+                <template x-if="productType === 'simple'">
+                    <div class="p-5 rounded-2xl bg-blue-50 border border-blue-200 text-slate-800 text-xs space-y-2">
+                        <div class="font-extrabold text-[#0056D2] flex items-center space-x-1.5">
+                            <span>✓</span>
+                            <span>Simple Product Selected</span>
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">
+                            This item uses the single primary SKU, pricing, and stock details configured in <strong>Step 3 (Price, Stock &amp; Shipping Info)</strong>.
+                            You do not need to create variant combinations. You can proceed directly to submit for approval!
+                        </p>
+                    </div>
+                </template>
+
+                <!-- Variable Product Builder -->
+                <template x-if="productType === 'variable'">
+                    <div class="space-y-5">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">Variation Options</span>
-                            <button type="button" @click="addOption()" class="px-3 py-1 rounded-lg bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-300 text-xs font-bold hover:bg-purple-100 transition cursor-pointer">
-                                + Add Option (e.g. Size, Flavor)
+                            <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Variation Options</span>
+                            <button type="button" @click="addOption()" class="px-3 py-1 rounded-lg bg-blue-50 text-[#0056D2] text-xs font-bold hover:bg-blue-100 transition cursor-pointer">
+                                + Add Option (e.g. Size, Color)
                             </button>
                         </div>
 
                         <template x-for="(opt, optIdx) in options" :key="optIdx">
-                            <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 flex flex-col sm:flex-row sm:items-center gap-3">
+                            <div class="p-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center gap-3">
                                 <div class="w-full sm:w-1/3">
-                                    <input type="text" x-model="opt.name" placeholder="Option Name (e.g. Size)" @input="markDirty()" class="w-full p-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold" />
+                                    <input type="text" x-model="opt.name" placeholder="Option Name (e.g. Size)" @input="markDirty()" class="w-full p-2 text-xs rounded-lg border border-slate-200 bg-white font-bold" />
                                 </div>
                                 <div class="w-full sm:w-2/3 flex items-center space-x-2">
-                                    <input type="text" x-model="opt.values" placeholder="Comma-separated values (e.g. S, M, L, XL)" @input="markDirty()" class="w-full p-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                                    <input type="text" x-model="opt.values" placeholder="Comma-separated values (e.g. S, M, L, XL)" @input="markDirty()" class="w-full p-2 text-xs rounded-lg border border-slate-200 bg-white" />
                                     <button type="button" @click="removeOption(optIdx)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2 cursor-pointer">&times;</button>
                                 </div>
                             </div>
                         </template>
 
                         <div class="flex items-center justify-between pt-2">
-                            <p class="text-[11px] text-slate-400">Values must be separated by commas. Example: <code class="text-indigo-600">Red, Blue, Green</code></p>
+                            <p class="text-[11px] text-slate-400">Values must be separated by commas. Example: <code class="text-[#0056D2]">Red, Blue, Green</code></p>
                             <button 
                                 type="button" 
                                 @click="generateVariantsMatrix()"
-                                class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md transition cursor-pointer flex items-center space-x-1.5"
+                                class="px-4 py-2 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white font-bold text-xs shadow-md transition cursor-pointer flex items-center space-x-1.5"
                             >
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                                 <span>Generate Variants Matrix &darr;</span>
                             </button>
                         </div>
-                    </div>
 
-                    <!-- Generated Variants Matrix Table -->
-                    <template x-if="variants.length > 0">
-                        <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                <div>
-                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                                        Generated Variants (<span x-text="variants.length"></span>)
-                                    </span>
-                                    <p class="text-[10px] text-slate-400">Configure prices, stocks, and SKUs for each combination</p>
-                                </div>
-                                <!-- Bulk Apply -->
-                                <div class="flex items-center space-x-2 text-xs bg-slate-100 dark:bg-slate-800/80 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <input type="number" step="0.01" placeholder="Bulk MRP" x-model="bulkMrp" class="w-20 p-1 text-xs border rounded-lg bg-white dark:bg-slate-900" />
-                                    <input type="number" step="0.01" placeholder="Bulk Price" x-model="bulkPrice" class="w-20 p-1 text-xs border rounded-lg bg-white dark:bg-slate-900" />
-                                    <input type="number" step="1" placeholder="Bulk Stock" x-model="bulkStock" class="w-20 p-1 text-xs border rounded-lg bg-white dark:bg-slate-900" />
-                                    <button type="button" @click="applyBulkValues()" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-[11px] transition cursor-pointer">
-                                        Apply All
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs">
+                        <!-- Generated Matrix Table -->
+                        <template x-if="variants.length > 0">
+                            <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-2xs">
                                 <table class="w-full text-left text-xs">
-                                    <thead class="bg-slate-100 dark:bg-slate-950 text-[10px] uppercase font-bold text-slate-500">
+                                    <thead class="bg-[#F8FAFC] text-[10px] uppercase font-bold text-slate-500">
                                         <tr>
                                             <th class="p-2.5">Variant Combination</th>
                                             <th class="p-2.5">SKU *</th>
                                             <th class="p-2.5">MRP (₹) *</th>
                                             <th class="p-2.5">Selling Price (₹) *</th>
                                             <th class="p-2.5">Stock</th>
-                                            <th class="p-2.5">Weight (g)</th>
-                                            <th class="p-2.5 text-center">Active</th>
                                             <th class="p-2.5 text-right">&times;</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    <tbody class="divide-y divide-slate-100">
                                         <template x-for="(v, vIdx) in variants" :key="vIdx">
-                                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/60 transition">
-                                                <td class="p-2.5 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                            <tr class="hover:bg-slate-50 transition">
+                                                <td class="p-2.5 font-bold text-slate-900 whitespace-nowrap">
                                                     <span x-text="v.name"></span>
                                                     <input type="hidden" :name="`variants[${vIdx}][name]`" :value="v.name" />
                                                     <input type="hidden" :name="`variants[${vIdx}][attributes]`" :value="JSON.stringify(v.attributes)" />
                                                 </td>
                                                 <td class="p-2.5">
-                                                    <input type="text" :name="`variants[${vIdx}][sku]`" x-model="v.sku" required @input="markDirty()" class="w-28 p-1 text-xs font-mono uppercase rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                                                    <input type="text" :name="`variants[${vIdx}][sku]`" x-model="v.sku" required class="w-28 p-1 text-xs font-mono uppercase rounded border border-slate-200 bg-white" />
                                                 </td>
                                                 <td class="p-2.5">
-                                                    <input type="number" step="0.01" min="0.01" :name="`variants[${vIdx}][mrp]`" x-model="v.mrp" required @input="markDirty()" class="w-20 p-1 text-xs font-mono rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                                                    <input type="number" step="0.01" :name="`variants[${vIdx}][mrp]`" x-model="v.mrp" required class="w-20 p-1 text-xs font-mono rounded border border-slate-200 bg-white" />
                                                 </td>
                                                 <td class="p-2.5">
-                                                    <input type="number" step="0.01" min="0.01" :name="`variants[${vIdx}][selling_price]`" x-model="v.selling_price" required @input="markDirty()" class="w-20 p-1 text-xs font-mono rounded border bg-white dark:bg-slate-900" :class="Number(v.selling_price) > Number(v.mrp) ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-200 dark:border-slate-700'" />
+                                                    <input type="number" step="0.01" :name="`variants[${vIdx}][selling_price]`" x-model="v.selling_price" required class="w-20 p-1 text-xs font-mono rounded border bg-white" />
                                                 </td>
                                                 <td class="p-2.5">
-                                                    <input type="number" step="1" min="0" :name="`variants[${vIdx}][stock]`" x-model="v.stock" @input="markDirty()" class="w-16 p-1 text-xs font-mono rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
-                                                </td>
-                                                <td class="p-2.5">
-                                                    <input type="number" step="1" min="0" :name="`variants[${vIdx}][weight_grams]`" x-model="v.weight_grams" @input="markDirty()" class="w-16 p-1 text-xs font-mono rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
-                                                </td>
-                                                <td class="p-2.5 text-center">
-                                                    <input type="checkbox" :name="`variants[${vIdx}][is_active]`" value="1" x-model="v.is_active" @change="markDirty()" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                                                    <input type="number" step="1" :name="`variants[${vIdx}][stock]`" x-model="v.stock" class="w-16 p-1 text-xs font-mono rounded border border-slate-200 bg-white" />
                                                 </td>
                                                 <td class="p-2.5 text-right">
-                                                    <button type="button" @click="variants.splice(vIdx, 1); markDirty()" class="text-rose-500 hover:text-rose-700 font-bold cursor-pointer">&times;</button>
+                                                    <button type="button" @click="variants.splice(vIdx, 1); markDirty()" class="text-rose-500 hover:text-rose-700 font-bold">&times;</button>
                                                 </td>
                                             </tr>
                                         </template>
                                     </tbody>
                                 </table>
                             </div>
-                        </div>
-                    </template>
-
-                    <template x-if="variants.length === 0">
-                        <div class="p-4 rounded-xl border border-dashed border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 text-xs flex items-center space-x-2">
-                            <span>ℹ️ You have selected Variable Product. Enter your option values above and click <strong>"Generate Variants Matrix"</strong> to populate variant combinations.</span>
-                        </div>
-                    </template>
-                </div>
-            </x-card>
-        </template>
-
-        <!-- 5. Specifications & Attributes -->
-        <x-card title="5. Dynamic Product Specifications" subtitle="Add key-value pairs grouped by technical, general, or dietary highlights">
-            <div class="space-y-3">
-                <template x-for="(spec, sIdx) in specifications" :key="sIdx">
-                    <div class="flex items-center space-x-2">
-                        <input type="text" :name="`specifications[${sIdx}][group]`" x-model="spec.group" placeholder="Group (e.g. General, Nutrition)" @input="markDirty()" class="w-1/4 p-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60" />
-                        <input type="text" :name="`specifications[${sIdx}][key]`" x-model="spec.key" placeholder="Key (e.g. Shelf Life, Ingredients)" @input="markDirty()" class="w-1/3 p-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60" />
-                        <input type="text" :name="`specifications[${sIdx}][value]`" x-model="spec.value" placeholder="Value (e.g. 6 Months, Organic A2 Cow Milk)" @input="markDirty()" class="w-1/2 p-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60" />
-                        <button type="button" @click="specifications.splice(sIdx, 1); markDirty()" class="text-rose-500 hover:text-rose-700 font-bold px-2 cursor-pointer">&times;</button>
+                        </template>
                     </div>
                 </template>
-                <button type="button" @click="specifications.push({ group: 'General', key: '', value: '' }); markDirty()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold text-xs text-indigo-600 dark:text-indigo-400 hover:bg-slate-100 transition cursor-pointer">
-                    + Add Specification Row
-                </button>
             </div>
-        </x-card>
+        </div>
 
-        <!-- 6. Tax, Logistics & Omnichannel Flags -->
-        <x-card title="6. Tax, Return Policy & Omnichannel Flags" subtitle="Mandatory GST tax codes, return windows, COD eligibility, and 10-30m instant dispatch capability">
-            <div class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <!-- HSN Code -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                            HSN Code
-                        </label>
-                        <input 
-                            type="text" 
-                            name="hsn_code" 
-                            @input="markDirty()"
-                            value="{{ old('hsn_code') }}" 
-                            placeholder="e.g. 04012000" 
-                            class="w-full p-2.5 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                        />
-                    </div>
+        <!-- Hidden input containers for SEO, logistics & standard features -->
+        <input type="hidden" name="meta_title" x-model="metaTitle" />
+        <input type="hidden" name="meta_description" x-model="metaDesc" />
+        <input type="hidden" name="is_quick_capable" value="1" />
+        <input type="hidden" name="is_returnable" value="1" />
+        <input type="hidden" name="is_cod_allowed" value="1" />
+        <input type="file" id="product-media-input" x-ref="fileInput" name="media[]" multiple accept="image/jpeg,image/png,image/webp,video/mp4" @change="handleFileSelect($event)" class="hidden" />
 
-                    <!-- GST Tax Percent -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                            GST / Tax Percent (%) <span class="text-rose-500">*</span>
-                        </label>
-                        <select 
-                            name="tax_percent" 
-                            required 
-                            @change="markDirty()"
-                            class="w-full p-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
-                        >
-                            <option value="0.00" {{ old('tax_percent', '5.00') == '0.00' ? 'selected' : '' }}>0% (Exempt)</option>
-                            <option value="5.00" {{ old('tax_percent', '5.00') == '5.00' ? 'selected' : '' }}>5% (Essentials - Milk, Ghee, Flour)</option>
-                            <option value="12.00" {{ old('tax_percent') == '12.00' ? 'selected' : '' }}>12% (Standard Low - Processed foods)</option>
-                            <option value="18.00" {{ old('tax_percent') == '18.00' ? 'selected' : '' }}>18% (Standard High - Electronics, Personal Care)</option>
-                            <option value="28.00" {{ old('tax_percent') == '28.00' ? 'selected' : '' }}>28% (Luxury / Aerated)</option>
-                        </select>
-                    </div>
-
-                    <!-- Return Window Days -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                            Return Window (Days) <span class="text-rose-500">*</span>
-                        </label>
-                        <input 
-                            type="number" 
-                            step="1" 
-                            min="0" 
-                            max="90" 
-                            name="return_window_days" 
-                            @input="markDirty()"
-                            value="{{ old('return_window_days', 7) }}" 
-                            class="w-full p-2.5 text-xs rounded-xl font-mono bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                        />
-                    </div>
-                </div>
-
-                <!-- Toggles -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-                    <label class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 flex items-start space-x-3 cursor-pointer hover:bg-slate-100/50">
-                        <input type="checkbox" name="is_quick_capable" value="1" {{ old('is_quick_capable', true) ? 'checked' : '' }} @change="markDirty()" class="mt-0.5 rounded text-amber-500 focus:ring-amber-500" />
-                        <div>
-                            <span class="text-xs font-bold text-slate-900 dark:text-white block">⚡ 10-30m Quick Delivery Candidate</span>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Eligible for instant hyper-local dark store rider dispatch.</span>
-                        </div>
-                    </label>
-
-                    <label class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 flex items-start space-x-3 cursor-pointer hover:bg-slate-100/50">
-                        <input type="checkbox" name="is_returnable" value="1" {{ old('is_returnable', true) ? 'checked' : '' }} @change="markDirty()" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
-                        <div>
-                            <span class="text-xs font-bold text-slate-900 dark:text-white block">Customer Returns Allowed</span>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Permit buyers to raise a return pickup request within window.</span>
-                        </div>
-                    </label>
-
-                    <label class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 flex items-start space-x-3 cursor-pointer hover:bg-slate-100/50">
-                        <input type="checkbox" name="is_cod_allowed" value="1" {{ old('is_cod_allowed', true) ? 'checked' : '' }} @change="markDirty()" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500" />
-                        <div>
-                            <span class="text-xs font-bold text-slate-900 dark:text-white block">Cash on Delivery (COD) Allowed</span>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Allow customers to pay via cash/UPI at doorstep.</span>
-                        </div>
-                    </label>
-                </div>
-            </div>
-        </x-card>
-
-        <!-- 7. SEO Meta -->
-        <x-card title="7. Search Engine Optimization (SEO)" subtitle="Custom title and meta description for Google indexing and social sharing">
-            <div class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                                Meta Title
-                            </label>
-                            <span class="text-[10px] font-mono" :class="metaTitle.length > 60 ? 'text-amber-500 font-bold' : 'text-slate-400'" x-text="`${metaTitle.length} / 60 optimal`"></span>
-                        </div>
-                        <input 
-                            type="text" 
-                            name="meta_title" 
-                            x-model="metaTitle"
-                            @input="markDirty()"
-                            maxlength="160"
-                            placeholder="Buy Fresh Ghee Online - Best Price in India" 
-                            class="w-full p-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                        />
-                    </div>
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                                Meta Description
-                            </label>
-                            <span class="text-[10px] font-mono" :class="metaDesc.length > 160 ? 'text-amber-500 font-bold' : 'text-slate-400'" x-text="`${metaDesc.length} / 160 optimal`"></span>
-                        </div>
-                        <textarea 
-                            name="meta_description" 
-                            x-model="metaDesc"
-                            @input="markDirty()"
-                            maxlength="320"
-                            rows="2" 
-                            placeholder="Order pure cow ghee with lightning-fast 15-30 minute delivery." 
-                            class="w-full p-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                        ></textarea>
-                    </div>
-                </div>
-
-                <!-- Google SERP Snippet Preview -->
-                <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-1 font-sans shadow-xs">
-                    <div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono">https://allzone.in &rsaquo; product &rsaquo; ...</div>
-                    <div class="text-sm font-semibold text-indigo-700 dark:text-indigo-400 hover:underline cursor-pointer" x-text="metaTitle || title || 'Product Title on ALLZONE'"></div>
-                    <div class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2" x-text="metaDesc || shortDesc || 'Product description snippet will appear here in search engine results.'"></div>
-                </div>
-            </div>
-        </x-card>
-
-        <!-- Form Bottom Action Bar (Niche) -->
-        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex items-center space-x-3">
-                <span class="w-3 h-3 rounded-full shrink-0" :class="isDirty ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'"></span>
+        <!-- ============================================================== -->
+        <!-- BOTTOM STICKY ACTION BAR (Pixel-Perfect Reference Match)       -->
+        <!-- ============================================================== -->
+        <div class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3.5 px-4 sm:px-8 shadow-lg">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <!-- Left: Previous / Save & Go Back Button -->
                 <div>
-                    <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white" x-text="isDirty ? 'Unsaved modifications in form' : 'All changes saved'"></h4>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Save as draft to complete later, or submit directly to Quality Control for storefront publication.</p>
+                    <button 
+                        type="button" 
+                        x-show="currentStep > 1"
+                        @click="prevStep()"
+                        class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer"
+                    >
+                        <span>&larr; Save &amp; Go Back</span>
+                    </button>
+                    <a 
+                        href="{{ route('seller.products.index') }}" 
+                        x-show="currentStep === 1"
+                        class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center space-x-1.5"
+                    >
+                        <span>&larr; Go to Dashboard</span>
+                    </a>
                 </div>
-            </div>
 
-            <div class="flex flex-wrap items-center gap-3 shrink-0">
-                <a href="{{ route('seller.products.index') }}" class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 transition">
-                    Cancel
-                </a>
-                <button 
-                    type="button" 
-                    @click="submitForm('save_draft')"
-                    :disabled="isSubmitting"
-                    class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 text-xs font-bold transition disabled:opacity-50 cursor-pointer flex items-center space-x-1.5 shadow-2xs"
-                >
-                    <span x-show="!isSubmitting || submitAction !== 'save_draft'">Save as Draft</span>
-                    <span x-show="isSubmitting && submitAction === 'save_draft'" x-cloak class="flex items-center space-x-1.5">
-                        <svg class="animate-spin h-3.5 w-3.5 text-slate-600" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                        <span>Saving Draft...</span>
-                    </span>
-                </button>
-                <button 
-                    type="button" 
-                    @click="submitForm('submit_review')"
-                    :disabled="isSubmitting"
-                    class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-indigo-600/25 transition disabled:opacity-50 cursor-pointer flex items-center space-x-2"
-                >
-                    <span x-show="!isSubmitting || submitAction !== 'submit_review'">Submit for QC Review &rarr;</span>
-                    <span x-show="isSubmitting && submitAction === 'submit_review'" x-cloak class="flex items-center space-x-1.5">
-                        <svg class="animate-spin h-3.5 w-3.5 text-white" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                        <span>Submitting for QC...</span>
-                    </span>
-                </button>
+                <!-- Right: Save as Draft, Preview Listing, Save & Go Next / Submit for Approval -->
+                <div class="flex items-center space-x-3 shrink-0">
+                    <!-- Save as Draft (White button with blue border/text) -->
+                    <button 
+                        type="button" 
+                        @click="submitForm('save_draft')"
+                        :disabled="isSubmitting"
+                        class="px-4 py-2.5 rounded-xl border border-[#0056D2] bg-white hover:bg-blue-50 text-[#0056D2] text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer shadow-2xs"
+                    >
+                        <svg class="w-4 h-4 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                        <span>Save as Draft</span>
+                    </button>
+
+                    <!-- Preview Listing -->
+                    <button 
+                        type="button" 
+                        @click="currentStep = 4"
+                        class="px-4 py-2.5 rounded-xl border border-[#0056D2] bg-white hover:bg-blue-50 text-[#0056D2] text-xs font-bold transition hidden sm:flex items-center space-x-1.5 cursor-pointer shadow-2xs"
+                    >
+                        <svg class="w-4 h-4 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        <span>Preview Listing</span>
+                    </button>
+
+                    <!-- Next Step Button (when step < 6) -->
+                    <button 
+                        type="button" 
+                        x-show="currentStep < 6"
+                        @click="nextStep()"
+                        class="px-6 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-2"
+                    >
+                        <span>Save &amp; Go Next &rarr;</span>
+                    </button>
+
+                    <!-- Submit for Approval (when step === 6 or ready) -->
+                    <button 
+                        type="button" 
+                        x-show="currentStep === 6"
+                        @click="submitForm('submit_review')"
+                        :disabled="isSubmitting"
+                        class="px-6 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-2"
+                    >
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        <span>Submit for Approval</span>
+                    </button>
+                </div>
             </div>
         </div>
     </form>
 
-    <!-- Image Lightbox Modal for Full Resolution Zoom -->
+    <!-- Image Lightbox Modal -->
     <div 
         x-show="previewModalUrl" 
         @click="closePreview()" 
         x-cloak 
         class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 transition-all"
     >
-        <div class="relative max-w-3xl max-h-[90vh] bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl p-2" @click.stop>
+        <div class="relative max-w-3xl max-h-[90vh] bg-white rounded-3xl overflow-hidden shadow-2xl p-2" @click.stop>
             <button 
                 type="button" 
                 @click="closePreview()" 
@@ -784,41 +1322,41 @@
             >
                 &times;
             </button>
-            <img :src="previewModalUrl" class="w-full max-h-[80vh] object-contain rounded-2xl" alt="High-Res Product Preview" />
+            <img :src="previewModalUrl" class="w-full max-h-[80vh] object-contain rounded-2xl" alt="Product Preview" />
         </div>
     </div>
 </div>
 
 <script>
-function sellerProductForm(config) {
+function sellerProductWizard(config) {
     return {
+        currentStep: config.initialStep || 1,
         isDirty: false,
         isSubmitting: false,
         isDragging: false,
         productType: config.productType || 'simple',
         title: config.title || '',
         shortDesc: config.shortDesc || '',
+        description: config.description || '',
+        selectedCategoryId: config.categoryId || '',
+        selectedCategoryName: '',
+        selectedCategoryImg: @js(!empty($categories[0]['image_url']) ? $categories[0]['image_url'] : asset('storage/categories/refrigerators-freezers.svg')),
+        categorySearch: '',
+        brandId: config.brandId || '',
         metaTitle: config.metaTitle || '',
         metaDesc: config.metaDesc || '',
         submitAction: 'save_draft',
-        simpleSku: config.initialSku || '',
-        simpleMrp: config.initialMrp || 0,
-        simplePrice: config.initialPrice || 0,
-        simpleCost: config.initialCost || 0,
+        simpleSku: config.initialSku || 'OXM-001',
+        simpleMrp: config.initialMrp || 999,
+        simplePrice: config.initialPrice || 499,
+        simpleCost: config.initialCost || 250,
+        simpleStock: config.initialStock || 100,
         skuAvailable: true,
         skuMessage: '',
 
-        // Media files array with preview URLs & Lightbox
+        // Media files
         mediaFiles: [],
         previewModalUrl: null,
-
-        openPreview(url) {
-            this.previewModalUrl = url;
-        },
-
-        closePreview() {
-            this.previewModalUrl = null;
-        },
 
         // Options for variable product
         options: [
@@ -830,22 +1368,36 @@ function sellerProductForm(config) {
         bulkPrice: 0,
         bulkStock: 50,
 
-        // Specifications
-        specifications: config.initialSpecs && config.initialSpecs.length > 0 
-            ? config.initialSpecs 
-            : [{ group: 'General', key: 'Brand Origin', value: 'India' }],
-
         init() {
             if (this.simpleSku) {
                 this.checkSkuLive();
             }
+        },
 
-            window.addEventListener('beforeunload', (e) => {
-                if (this.isDirty && !this.isSubmitting) {
-                    e.preventDefault();
-                    e.returnValue = '';
-                }
-            });
+        goToStep(step) {
+            this.currentStep = step;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        nextStep() {
+            if (this.currentStep < 6) {
+                this.currentStep++;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        },
+
+        prevStep() {
+            if (this.currentStep > 1) {
+                this.currentStep--;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        },
+
+        selectCategory(id, name, path, imageUrl) {
+            this.selectedCategoryId = id;
+            this.selectedCategoryName = name;
+            if (imageUrl) this.selectedCategoryImg = imageUrl;
+            this.markDirty();
         },
 
         markDirty() {
@@ -861,18 +1413,14 @@ function sellerProductForm(config) {
             return 0;
         },
 
-        get profitMargin() {
-            const cost = Number(this.simpleCost) || 0;
-            const price = Number(this.simplePrice) || 0;
-            if (price > 0 && cost > 0) {
-                const profit = price - cost;
-                const margin = Math.round((profit / price) * 100);
-                return { profit: profit.toFixed(2), margin: margin };
-            }
-            return null;
+        openPreview(url) {
+            this.previewModalUrl = url;
         },
 
-        // Media handlers
+        closePreview() {
+            this.previewModalUrl = null;
+        },
+
         handleFileSelect(event) {
             const files = Array.from(event.target.files || []);
             this.addFiles(files);
@@ -914,69 +1462,15 @@ function sellerProductForm(config) {
             try {
                 const dt = new DataTransfer();
                 this.mediaFiles.forEach(item => {
-                    if (item.file) {
-                        dt.items.add(item.file);
-                    }
+                    if (item.file) dt.items.add(item.file);
                 });
                 input.files = dt.files;
-            } catch (err) {
-                // If DataTransfer is not supported, native input retains selected files
-            }
-        },
-
-        submitForm(action) {
-            this.submitAction = action;
-            const form = document.getElementById('product-form');
-            if (form) {
-                if (typeof form.requestSubmit === 'function') {
-                    form.requestSubmit();
-                } else {
-                    form.submit();
-                }
-            }
-        },
-
-        handleFormSubmit(event) {
-            // Validation: Simple selling price cannot exceed MRP
-            if (this.productType === 'simple') {
-                const mrp = Number(this.simpleMrp) || 0;
-                const price = Number(this.simplePrice) || 0;
-                if (mrp > 0 && price > mrp) {
-                    event.preventDefault();
-                    alert(`Selling price (₹${price}) cannot exceed the MRP (₹${mrp}). Please correct the price.`);
-                    this.isSubmitting = false;
-                    return false;
-                }
-            }
-
-            // Validation: Variable product must have generated variants
-            if (this.productType === 'variable') {
-                if (this.variants.length === 0) {
-                    event.preventDefault();
-                    alert('Please define your variation options above and click "Generate Variants Matrix" to create at least 1 variant before saving.');
-                    this.isSubmitting = false;
-                    return false;
-                }
-
-                // Check for selling price > mrp in variants
-                for (let i = 0; i < this.variants.length; i++) {
-                    const v = this.variants[i];
-                    if (Number(v.selling_price) > Number(v.mrp)) {
-                        event.preventDefault();
-                        alert(`Variant "${v.name}" has selling price (₹${v.selling_price}) higher than its MRP (₹${v.mrp}).`);
-                        this.isSubmitting = false;
-                        return false;
-                    }
-                }
-            }
-
-            this.isSubmitting = true;
-            return true;
+            } catch (err) {}
         },
 
         suggestSkuAction() {
-            const base = (this.title || 'PROD').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 4) || 'ITEM';
-            const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+            const base = (this.title || 'OXM').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 4) || 'OXM';
+            const rand = Math.floor(100 + Math.random() * 900);
             this.simpleSku = `${base}-${rand}`;
             this.markDirty();
             this.checkSkuLive();
@@ -1003,9 +1497,7 @@ function sellerProductForm(config) {
                     this.skuAvailable = data.available;
                     this.skuMessage = data.message;
                 }
-            } catch (e) {
-                console.warn('SKU check error:', e);
-            }
+            } catch (e) {}
         },
 
         addOption() {
@@ -1021,60 +1513,53 @@ function sellerProductForm(config) {
         generateVariantsMatrix() {
             const validOptions = this.options.filter(o => o.name && o.name.trim() && o.values && o.values.trim());
             if (validOptions.length === 0) {
-                alert('Please provide at least one option name and its comma-separated values (e.g. Size: S, M, L).');
+                alert('Please enter variation options (e.g. Size: S, M, L).');
                 return;
             }
-
             const optionSets = validOptions.map(o => {
                 return o.values.split(',').map(v => ({ option: o.name.trim(), value: v.trim() })).filter(v => v.value);
             });
-
-            // Cartesian product
             const cartesian = (arr) => arr.reduce((a, b) => a.flatMap(d => b.map(e => [d, e].flat())));
-            const combinations = optionSets.length === 1 
-                ? optionSets[0].map(item => [item]) 
-                : cartesian(optionSets);
-
+            const combinations = optionSets.length === 1 ? optionSets[0].map(item => [item]) : cartesian(optionSets);
             const generated = [];
             const prefix = (this.title || 'PROD').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 4) || 'VAR';
 
             combinations.forEach((combo, index) => {
                 const attributesObj = {};
                 const nameParts = [];
-                const skuParts = [];
-
                 combo.forEach(c => {
                     attributesObj[c.option] = c.value;
                     nameParts.push(c.value);
-                    skuParts.push(c.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 3));
                 });
-
-                const variantName = `${this.title || 'Product'} - ${nameParts.join(' / ')}`;
-                const autoSku = `${prefix}-${skuParts.join('-')}-${index + 1}`;
-
                 generated.push({
-                    name: variantName,
+                    name: `${this.title || 'Product'} - ${nameParts.join(' / ')}`,
                     attributes: attributesObj,
-                    sku: autoSku,
-                    mrp: Number(this.bulkMrp) || (Number(this.simpleMrp) > 0 ? Number(this.simpleMrp) : 99.00),
-                    selling_price: Number(this.bulkPrice) || (Number(this.simplePrice) > 0 ? Number(this.simplePrice) : 89.00),
-                    stock: Number(this.bulkStock) || 50,
-                    weight_grams: 500,
+                    sku: `${prefix}-${index + 1}`,
+                    mrp: Number(this.simpleMrp) || 999,
+                    selling_price: Number(this.simplePrice) || 499,
+                    stock: 50,
                     is_active: true
                 });
             });
-
             this.variants = generated;
             this.markDirty();
         },
 
-        applyBulkValues() {
-            this.variants.forEach(v => {
-                if (Number(this.bulkMrp) > 0) v.mrp = Number(this.bulkMrp);
-                if (Number(this.bulkPrice) > 0) v.selling_price = Number(this.bulkPrice);
-                if (Number(this.bulkStock) >= 0) v.stock = Number(this.bulkStock);
-            });
-            this.markDirty();
+        submitForm(action) {
+            this.submitAction = action;
+            const form = document.getElementById('product-form');
+            if (form) {
+                if (typeof form.requestSubmit === 'function') {
+                    form.requestSubmit();
+                } else {
+                    form.submit();
+                }
+            }
+        },
+
+        handleFormSubmit(event) {
+            this.isSubmitting = true;
+            return true;
         }
     };
 }

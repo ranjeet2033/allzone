@@ -4,7 +4,7 @@
 <div class="max-w-4xl space-y-6">
     <x-page-header 
         title="Add Physical Store Outlet" 
-        subtitle="Establish a new retail outlet, warehouse shelf, or quick commerce dark store with separate inventory."
+        subtitle="Establish a new retail outlet or warehouse hub with separate inventory."
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Stores' => route('seller.stores.index'), 'Add Outlet' => '#']"
     />
 
@@ -166,7 +166,7 @@
 
                 <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                     <div class="flex items-center justify-between mb-3">
-                        <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Delivery Geo-Coordinates (Quick Commerce Radius Origin)</div>
+                        <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Delivery Geo-Coordinates (Store Origin)</div>
                         <button type="button" @click="detectLocation()" :disabled="isLocating" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold text-xs border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100 transition flex items-center space-x-1.5 shrink-0 shadow-2xs">
                             <svg x-show="!isLocating" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                             <svg x-show="isLocating" class="w-3.5 h-3.5 animate-spin text-emerald-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
@@ -207,7 +207,7 @@
             <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-6">
                 <label class="flex items-center space-x-2 text-xs font-bold cursor-pointer">
                     <input type="checkbox" name="accepts_quick_commerce" value="1" checked class="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
-                    <span>⚡ Enable 10-30 min Quick Commerce dispatch</span>
+                    <span>⚡ Enable express store dispatch</span>
                 </label>
                 <label class="flex items-center space-x-2 text-xs font-bold cursor-pointer">
                     <input type="checkbox" name="accepts_pickup" value="1" checked class="rounded border-slate-300 text-sky-500 focus:ring-sky-500" />

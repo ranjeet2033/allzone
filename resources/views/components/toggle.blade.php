@@ -39,8 +39,8 @@
         :aria-checked="enabled.toString()"
         aria-labelledby="{{ $id }}-label"
         @if(!$disabled) @click="enabled = !enabled" @endif
-        :class="enabled ? 'bg-indigo-600 dark:bg-indigo-500' : 'bg-slate-200 dark:bg-slate-700'"
-        class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 {{ $disabled ? 'opacity-50 cursor-not-allowed' : '' }}"
+        :class="enabled ? 'bg-[#0056D2] dark:bg-blue-500' : 'bg-slate-200 dark:bg-slate-700'"
+        class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 {{ $disabled ? 'opacity-50 cursor-not-allowed' : '' }}"
         {{ $attributes }}
     >
         <span 

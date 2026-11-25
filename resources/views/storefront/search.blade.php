@@ -1,7 +1,7 @@
 @extends('layouts.storefront')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+<div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-5 space-y-6">
 
     <!-- Top Search Header & Typo Tolerance -->
     <div class="space-y-3">
@@ -9,7 +9,7 @@
             <div>
                 <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                     @if($query)
-                        Search results for "<span class="text-indigo-600">{{ $query }}</span>"
+                        Search results for "<span class="text-blue-600">{{ $query }}</span>"
                     @else
                         Explore {{ setting('name', 'ALLZONE') }} Catalog
                     @endif
@@ -36,7 +36,7 @@
         @if(!empty($corrections['suggested_query']) && strtolower($corrections['suggested_query']) !== strtolower($query))
             <div class="p-3 bg-amber-50 rounded-2xl border border-amber-200 text-xs text-slate-800 flex items-center space-x-2">
                 <span class="text-amber-600 font-bold">Did you mean:</span>
-                <a href="{{ request()->fullUrlWithQuery(['q' => $corrections['suggested_query']]) }}" class="font-bold text-indigo-600 hover:underline">
+                <a href="{{ request()->fullUrlWithQuery(['q' => $corrections['suggested_query']]) }}" class="font-bold text-blue-600 hover:underline">
                     {{ $corrections['suggested_query'] }}
                 </a>
             </div>
@@ -54,7 +54,7 @@
                 <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                 <span>Filter & Refine</span>
                 @if(count($appliedChips) > 0)
-                    <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] flex items-center justify-center font-bold">
+                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center font-bold">
                         {{ count($appliedChips) }}
                     </span>
                 @endif
@@ -71,7 +71,7 @@
                         <input type="hidden" name="{{ $k }}" value="{{ $v }}">
                     @endif
                 @endforeach
-                <select name="sort" onchange="this.form.submit()" class="text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl py-2 pl-3 pr-8 focus:ring-indigo-500">
+                <select name="sort" onchange="this.form.submit()" class="text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl py-2 pl-3 pr-8 focus:ring-blue-600">
                     <option value="relevance" {{ $sort === 'relevance' ? 'selected' : '' }}>Relevance</option>
                     <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
                     <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
@@ -249,7 +249,7 @@
                                 <input type="hidden" name="{{ $k }}" value="{{ $v }}">
                             @endif
                         @endforeach
-                        <select name="sort" onchange="this.form.submit()" class="text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-xl py-1.5 pl-3 pr-8 focus:ring-indigo-500 cursor-pointer shadow-2xs">
+                        <select name="sort" onchange="this.form.submit()" class="text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-xl py-1.5 pl-3 pr-8 focus:ring-blue-600 cursor-pointer shadow-2xs">
                             <option value="relevance" {{ $sort === 'relevance' ? 'selected' : '' }}>Relevance & Nearby</option>
                             <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
                             <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
@@ -281,7 +281,7 @@
                         </div>
                         <h3 class="text-base font-bold text-slate-900">No products match your search</h3>
                         <p class="text-xs text-slate-500 max-w-sm mx-auto">Try checking your spelling, removing filters, or browsing our popular categories.</p>
-                        <a href="{{ route('home') }}" class="inline-block px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-md">
+                        <a href="{{ route('home') }}" class="inline-block px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md">
                             Browse All Categories
                         </a>
                     </div>
@@ -295,10 +295,11 @@
                         @foreach($results as $brand)
                             <a href="{{ route('brand.show', $brand->slug) }}" class="p-4 rounded-3xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition text-center flex flex-col items-center justify-between">
                                 <div class="w-16 h-16 rounded-2xl bg-slate-50 flex items-center justify-center p-2 mb-2 overflow-hidden">
-                                    @if($brand->logo)
-                                        <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" class="w-full h-full object-contain">
+                                    @if($brand->logo_url)
+                                        <img src="{{ $brand->logo_url }}" alt="{{ $brand->name }}" class="w-full h-full object-contain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+                                        <span style="display:none;" class="text-xl font-black text-blue-600">{{ substr($brand->name, 0, 2) }}</span>
                                     @else
-                                        <span class="text-xl font-black text-indigo-600">{{ substr($brand->name, 0, 2) }}</span>
+                                        <span class="text-xl font-black text-blue-600">{{ substr($brand->name, 0, 2) }}</span>
                                     @endif
                                 </div>
                                 <div class="flex items-center space-x-1">

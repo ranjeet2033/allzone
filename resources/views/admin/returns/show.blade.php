@@ -148,7 +148,7 @@
                             <div class="flex flex-wrap gap-2">
                                 @foreach($return->photos as $photo)
                                     @php
-                                        $photoUrl = str_starts_with($photo, 'http') ? $photo : Storage::url($photo);
+                                        $photoUrl = image_url($photo);
                                     @endphp
                                     <button 
                                         type="button" 

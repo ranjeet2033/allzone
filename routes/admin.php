@@ -286,7 +286,9 @@ Route::middleware(['auth', 'role:super_admin|admin|support_admin'])->group(funct
     // Notification Templates & Audit Logs (Blueprint Section 27)
     Route::prefix('notifications')->name('notifications.')->group(function () {
         Route::get('/templates', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'index'])->name('templates.index');
+        Route::post('/templates', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'store'])->name('templates.store');
         Route::put('/templates/{template}', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'update'])->name('templates.update');
+        Route::delete('/templates/{template}', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'destroy'])->name('templates.destroy');
         Route::post('/templates/{template}/toggle', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'toggle'])->name('templates.toggle');
         Route::post('/templates/{template}/preview', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'preview'])->name('templates.preview');
         Route::get('/logs/export', [\App\Http\Controllers\Admin\NotificationLogController::class, 'export'])->name('logs.export');
