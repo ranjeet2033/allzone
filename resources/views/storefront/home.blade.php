@@ -197,38 +197,136 @@
         </section>
     @endif
 
-    <!-- 4. Categories Showcase (The 8 Primary Electronics Categories) -->
-    <section id="categories" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
+    <!-- 4. Categories Showcase Slider (Slide with Arrow Navigation) -->
+    <section id="categories" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10"
+             x-data="{
+                 scrollContainer: null,
+                 canScrollLeft: false,
+                 canScrollRight: true,
+                 init() {
+                     this.scrollContainer = this.$refs.catSlider;
+                     this.$nextTick(() => { this.checkScroll(); });
+                     window.addEventListener('resize', () => { this.checkScroll(); });
+                 },
+                 checkScroll() {
+                     if (!this.scrollContainer) return;
+                     const el = this.scrollContainer;
+                     this.canScrollLeft = el.scrollLeft > 10;
+                     this.canScrollRight = el.scrollLeft < (el.scrollWidth - el.clientWidth - 10);
+                 },
+                 scrollLeft() {
+                     if (!this.scrollContainer) return;
+                     const step = Math.max(260, Math.floor(this.scrollContainer.clientWidth * 0.7));
+                     this.scrollContainer.scrollBy({ left: -step, behavior: 'smooth' });
+                     setTimeout(() => this.checkScroll(), 350);
+                 },
+                 scrollRight() {
+                     if (!this.scrollContainer) return;
+                     const step = Math.max(260, Math.floor(this.scrollContainer.clientWidth * 0.7));
+                     this.scrollContainer.scrollBy({ left: step, behavior: 'smooth' });
+                     setTimeout(() => this.checkScroll(), 350);
+                 }
+             }">
+        <!-- Header with Title, View Catalog & Arrow Controls -->
         <div class="flex items-center justify-between mb-4">
             <div>
                 <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">Curated Electronics Catalog</span>
                 <h2 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">Explore Categories</h2>
             </div>
-            <a href="{{ route('search') }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center">
-                <span>View Full Catalog</span>
-                <span class="ml-1">&rarr;</span>
-            </a>
+            <div class="flex items-center space-x-2">
+                <a href="{{ route('search') }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 mr-2 flex items-center">
+                    <span>View Full Catalog</span>
+                    <span class="ml-1">&rarr;</span>
+                </a>
+                <!-- Header Arrow Buttons -->
+                <button 
+                    type="button"
+                    @click="scrollLeft()" 
+                    :disabled="!canScrollLeft"
+                    :class="!canScrollLeft ? 'opacity-40 cursor-not-allowed text-slate-400 bg-slate-100 border-slate-200' : 'text-slate-700 hover:text-[#0056D2] hover:border-[#0056D2] hover:bg-blue-50/60 bg-white border-slate-300 shadow-2xs active:scale-95 cursor-pointer'"
+                    class="w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-200"
+                    aria-label="Previous Category"
+                    title="Previous"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button 
+                    type="button"
+                    @click="scrollRight()" 
+                    :disabled="!canScrollRight"
+                    :class="!canScrollRight ? 'opacity-40 cursor-not-allowed text-slate-400 bg-slate-100 border-slate-200' : 'text-slate-700 hover:text-[#0056D2] hover:border-[#0056D2] hover:bg-blue-50/60 bg-white border-slate-300 shadow-2xs active:scale-95 cursor-pointer'"
+                    class="w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-200"
+                    aria-label="Next Category"
+                    title="Next"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
-            @foreach($categories->take(8) as $category)
-                <a href="{{ route('category.show', $category->slug) }}"
-                   class="group flex flex-col items-center p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-blue-500 hover:shadow-lg transition-all duration-300 text-center">
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-50 flex items-center justify-center p-1.5 mb-2 group-hover:scale-105 transition-transform overflow-hidden flex-shrink-0 border border-slate-100">
-                        <img src="{{ $category->image_url }}"
-                             alt="{{ $category->name }}"
-                             loading="lazy"
-                             onerror="this.onerror=null; this.src='{{ asset('storage/categories/refrigerators-freezers.svg') }}';"
-                             class="w-full h-full object-contain rounded-xl">
-                    </div>
-                    <span class="text-xs font-bold text-slate-900 group-hover:text-blue-600 line-clamp-2 leading-tight h-8 flex items-center justify-center transition">
-                        {{ $category->name }}
-                    </span>
-                    <span class="text-[10px] font-medium text-slate-400 mt-1">
-                        {{ $category->products_count ?: $category->products()->count() }} Products
-                    </span>
-                </a>
-            @endforeach
+        <!-- Slider Carousel Container -->
+        <div class="relative group/catslider">
+            <!-- Left Floating Arrow Button (Desktop / Tablet) -->
+            <button 
+                type="button"
+                x-show="canScrollLeft"
+                x-cloak
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 -translate-x-2"
+                x-transition:enter-end="opacity-100 translate-x-0"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 translate-x-0"
+                x-transition:leave-end="opacity-0 -translate-x-2"
+                @click="scrollLeft()" 
+                class="hidden sm:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-xl border border-slate-200 text-slate-700 hover:text-[#0056D2] hover:border-[#0056D2] hover:scale-105 active:scale-95 items-center justify-center transition cursor-pointer"
+                aria-label="Previous Category Slide"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+
+            <!-- Scrollable Category Track -->
+            <div 
+                x-ref="catSlider"
+                @scroll.debounce.50ms="checkScroll()"
+                class="flex items-stretch space-x-3 sm:space-x-4 overflow-x-auto scroll-smooth no-scrollbar py-2 px-1 snap-x snap-mandatory"
+            >
+                @foreach($categories as $category)
+                    <a href="{{ route('category.show', $category->slug) }}"
+                       class="snap-start flex-shrink-0 w-[130px] sm:w-[150px] lg:w-[165px] group flex flex-col items-center p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-blue-500 hover:shadow-lg transition-all duration-300 text-center">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-50 flex items-center justify-center p-1.5 mb-2 group-hover:scale-105 transition-transform overflow-hidden flex-shrink-0 border border-slate-100">
+                            <img src="{{ $category->image_url }}"
+                                 alt="{{ $category->name }}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='{{ asset('storage/categories/refrigerators-freezers.svg') }}';"
+                                 class="w-full h-full object-contain rounded-xl">
+                        </div>
+                        <span class="text-xs font-bold text-slate-900 group-hover:text-blue-600 line-clamp-2 leading-tight h-8 flex items-center justify-center transition">
+                            {{ $category->name }}
+                        </span>
+                        <span class="text-[10px] font-medium text-slate-400 mt-1">
+                            {{ $category->products_count ?: $category->products()->count() }} Products
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+
+            <!-- Right Floating Arrow Button (Desktop / Tablet) -->
+            <button 
+                type="button"
+                x-show="canScrollRight"
+                x-cloak
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 translate-x-2"
+                x-transition:enter-end="opacity-100 translate-x-0"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 translate-x-0"
+                x-transition:leave-end="opacity-0 translate-x-2"
+                @click="scrollRight()" 
+                class="hidden sm:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-xl border border-slate-200 text-slate-700 hover:text-[#0056D2] hover:border-[#0056D2] hover:scale-105 active:scale-95 items-center justify-center transition cursor-pointer"
+                aria-label="Next Category Slide"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+            </button>
         </div>
     </section>
 
