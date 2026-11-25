@@ -56,5 +56,34 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (\Illuminate\Contracts\Encryption\DecryptException $e, \Illuminate\Http\Request $request) {
+            // When an invalid or stale encrypted cookie is encountered (e.g. from previous sessions or key changes),
+            // automatically clear stale cookies and redirect seamlessly without breaking the user experience.
+            try {
+                if ($request->hasSession()) {
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                }
+            } catch (\Throwable) {
+                // Ignore session invalidation errors on broken session state
+            }
+
+            $redirectUrl = $request->fullUrl();
+            $sessionCookie = config('session.cookie', 'allzone_session');
+            $response = redirect()->to($redirectUrl);
+
+            $response->withCookie(cookie()->forget($sessionCookie));
+            $response->withCookie(cookie()->forget('remember_web'));
+            $response->withCookie(cookie()->forget('remember_admin'));
+            $response->withCookie(cookie()->forget('remember_seller'));
+            $response->withCookie(cookie()->forget('XSRF-TOKEN'));
+
+            foreach ($request->cookies->keys() as $cKey) {
+                if (str_starts_with($cKey, 'remember_') || str_starts_with($cKey, 'allzone_') || str_starts_with($cKey, 'laravel_') || $cKey === 'XSRF-TOKEN') {
+                    $response->withCookie(cookie()->forget($cKey));
+                }
+            }
+
+            return $response;
+        });
     })->create();
