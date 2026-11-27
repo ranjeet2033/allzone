@@ -177,12 +177,24 @@
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                     Return Window (Days)
                 </label>
+                <div class="flex items-center gap-1.5 mb-2">
+                    @foreach([2, 7, 10, 14] as $day)
+                        <button 
+                            type="button" 
+                            onclick="document.getElementById('mod_return_window_days').value = '{{ $day }}'"
+                            class="px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-bold text-xs hover:bg-indigo-100 transition cursor-pointer"
+                        >
+                            {{ $day }} Days
+                        </button>
+                    @endforeach
+                </div>
                 <input 
                     type="number" 
+                    id="mod_return_window_days"
                     name="return_window_days" 
                     min="0" 
                     max="90" 
-                    value="{{ old('return_window_days', $product->return_window_days ?? 7) }}" 
+                    value="{{ old('return_window_days', $product->return_window_days ?? (int) setting('return_window_days', 2)) }}" 
                     class="w-full p-2.5 text-xs font-mono rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
                 />
             </div>

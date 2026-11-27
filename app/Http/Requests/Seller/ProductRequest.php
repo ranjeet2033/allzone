@@ -28,9 +28,23 @@ class ProductRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $rawBrand = $this->input('brand_id');
+        $cleanBrandId = ($rawBrand === 'generic' || $rawBrand === '' || $rawBrand === '0') ? null : $rawBrand;
+
+        $isReturnable = filter_var($this->input('is_returnable', false), FILTER_VALIDATE_BOOLEAN);
+        $adminDefaultDays = (int) setting('return_window_days', 2);
+        $returnWindow = (int) $this->input('return_window_days', $isReturnable ? $adminDefaultDays : 0);
+        if (!$isReturnable) {
+            $returnWindow = 0;
+        } elseif ($returnWindow <= 0) {
+            $returnWindow = $adminDefaultDays;
+        }
+
         $this->merge([
+            'brand_id' => $cleanBrandId,
             'submit_action' => $this->input('submit_action') ?: 'save_draft',
-            'is_returnable' => filter_var($this->input('is_returnable', false), FILTER_VALIDATE_BOOLEAN),
+            'is_returnable' => $isReturnable,
+            'return_window_days' => $returnWindow,
             'is_cod_allowed' => filter_var($this->input('is_cod_allowed', false), FILTER_VALIDATE_BOOLEAN),
             'is_quick_capable' => filter_var($this->input('is_quick_capable', false), FILTER_VALIDATE_BOOLEAN),
         ]);
@@ -46,7 +60,7 @@ class ProductRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'exists:categories,id'],
-            'brand_id' => ['nullable', 'exists:brands,id'],
+            'brand_id' => ['required', 'exists:brands,id'],
             'product_type' => ['required', 'in:simple,variable'],
             'short_desc' => ['nullable', 'string', 'max:1000'],
             'description' => ['nullable', 'string'],
@@ -139,6 +153,20 @@ class ProductRequest extends FormRequest
                 }
             }
 
+            // Brand Authorization Check (Flipkart / Amazon Brand Registry model)
+            $brandId = $this->input('brand_id');
+            if (!blank($brandId) && (int) $brandId > 0) {
+                $seller = $this->user()?->seller;
+                if ($seller && !$seller->isBrandApproved((int) $brandId)) {
+                    $brand = \App\Models\Brand::find($brandId);
+                    $brandName = $brand ? $brand->name : 'this brand';
+                    $validator->errors()->add(
+                        'brand_id',
+                        "You do not have approval to sell under '{$brandName}'. Please apply for Brand Approval in the Brand Registry before listing products under this brand."
+                    );
+                }
+            }
+
             if ($isSimple) {
                 // Ensure simple SKU is unique
                 $sku = strtoupper(trim((string) $this->input('simple_sku', '')));
@@ -192,6 +220,8 @@ class ProductRequest extends FormRequest
             'title.required' => 'Product title is required.',
             'category_id.required' => 'Please select a catalog category.',
             'category_id.exists' => 'The selected category does not exist.',
+            'brand_id.required' => 'Brand selection is mandatory. Every product must be listed under an approved brand.',
+            'brand_id.exists' => 'The selected brand does not exist or is invalid.',
             'simple_selling_price.lte' => 'Selling price cannot exceed the Maximum Retail Price (MRP).',
             'tax_percent.required' => 'GST / Tax rate is required.',
             'return_window_days.required' => 'Return window days is required.',

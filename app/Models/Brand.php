@@ -45,6 +45,11 @@ class Brand extends Model
         return $this->hasMany(Product::class);
     }
 
+    public function authorizations(): HasMany
+    {
+        return $this->hasMany(BrandAuthorization::class);
+    }
+
     public function scopeVerified(Builder $query): Builder
     {
         return $query->where('is_verified', true);

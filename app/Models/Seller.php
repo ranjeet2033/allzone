@@ -261,6 +261,57 @@ class Seller extends Model
     }
 
     /**
+     * Brand authorization requests submitted by this seller.
+     */
+    public function brandAuthorizations(): HasMany
+    {
+        return $this->hasMany(BrandAuthorization::class);
+    }
+
+    /**
+     * Check if a brand is approved for this seller to sell under.
+     * Brand is mandatory; unbranded products without brand approval are prohibited.
+     */
+    public function isBrandApproved(int|string|null $brandId): bool
+    {
+        if (blank($brandId) || (int) $brandId === 0) {
+            return false; // Mandatory approved brand required
+        }
+
+        $brandId = (int) $brandId;
+
+        // Seller owns the brand
+        if ($this->brands()->where('id', $brandId)->exists()) {
+            return true;
+        }
+
+        // Seller has approved authorization for this brand
+        return $this->brandAuthorizations()
+            ->where('brand_id', $brandId)
+            ->where('status', BrandAuthorization::STATUS_APPROVED)
+            ->exists();
+    }
+
+    /**
+     * Get all brands available to this seller (owned + authorized).
+     */
+    public function getApprovedBrands()
+    {
+        $ownedBrandIds = $this->brands()->pluck('id');
+        $authorizedBrandIds = $this->brandAuthorizations()
+            ->where('status', BrandAuthorization::STATUS_APPROVED)
+            ->whereNotNull('brand_id')
+            ->pluck('brand_id');
+
+        $allBrandIds = $ownedBrandIds->merge($authorizedBrandIds)->unique()->values();
+
+        return Brand::query()
+            ->whereIn('id', $allBrandIds)
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
      * Inventory fulfillment locations owned by the seller.
      */
     public function inventoryLocations(): HasMany

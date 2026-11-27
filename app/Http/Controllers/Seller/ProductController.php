@@ -39,9 +39,7 @@ class ProductController extends Controller
 
         // Load categories and brands for filter dropdowns (cached)
         $categories = Cache::remember('seller_products_filter_categories', 600, fn () => Category::orderBy('name')->get(['id', 'name']));
-        $brands = Cache::remember("seller_products_filter_brands_{$seller->id}", 600, fn () => Brand::where(function ($q) use ($seller) {
-            $q->whereNull('seller_id')->orWhere('seller_id', $seller->id);
-        })->orderBy('name')->get(['id', 'name']));
+        $brands = Cache::remember("seller_filter_brands_{$seller->id}", 300, fn () => $seller->getApprovedBrands());
 
         // Efficient single-query status counts
         $statusCounts = Product::where('seller_id', $seller->id)
@@ -75,15 +73,14 @@ class ProductController extends Controller
         abort_if(!$seller, 403);
 
         $categories = $this->getNestedCategories();
-        $brands = Cache::remember("seller_brands_{$seller->id}", 600, function () use ($seller) {
-            return Brand::where(function ($q) use ($seller) {
-                $q->whereNull('seller_id')->orWhere('seller_id', $seller->id);
-            })->orderBy('name')->get(['id', 'name', 'is_verified']);
+        $brands = Cache::remember("seller_approved_brands_{$seller->id}", 300, function () use ($seller) {
+            return $seller->getApprovedBrands();
         });
 
         return view('seller.products.create', [
             'seller' => $seller,
             'categories' => $categories,
+            'categoryTree' => $this->getCategoryTree(),
             'brands' => $brands,
         ]);
     }
@@ -123,16 +120,20 @@ class ProductController extends Controller
 
         $seller = Auth::user()->seller;
         $categories = $this->getNestedCategories();
-        $brands = Cache::remember("seller_brands_{$seller->id}", 600, function () use ($seller) {
-            return Brand::where(function ($q) use ($seller) {
-                $q->whereNull('seller_id')->orWhere('seller_id', $seller->id);
-            })->orderBy('name')->get(['id', 'name', 'is_verified']);
+        $brands = Cache::remember("seller_approved_brands_{$seller->id}", 300, function () use ($seller) {
+            return $seller->getApprovedBrands();
         });
+
+        // Ensure current product's brand is available in dropdown even if pending/legacy
+        if ($product->brand && !$brands->contains('id', $product->brand_id)) {
+            $brands->push($product->brand);
+        }
 
         return view('seller.products.edit', [
             'product' => $product,
             'seller' => $seller,
             'categories' => $categories,
+            'categoryTree' => $this->getCategoryTree(),
             'brands' => $brands,
         ]);
     }
@@ -261,7 +262,7 @@ class ProductController extends Controller
      */
     protected function getNestedCategories(): array
     {
-        return Cache::remember('seller_nested_categories_flattened', 3600, function () {
+        return Cache::remember('seller_nested_categories_flattened_v3', 3600, function () {
             $rootCategories = Category::with('children.children')
                 ->whereNull('parent_id')
                 ->orderBy('sort_order')
@@ -270,7 +271,7 @@ class ProductController extends Controller
             $flattened = [];
 
             foreach ($rootCategories as $root) {
-                $rootImg = $root->image ? asset('storage/' . $root->image) : asset('storage/categories/refrigerators-freezers.svg');
+                $rootImg = $root->image_url;
                 $flattened[] = [
                     'id' => $root->id,
                     'name' => $root->name,
@@ -280,7 +281,7 @@ class ProductController extends Controller
                 ];
 
                 foreach ($root->children as $child) {
-                    $childImg = $child->image ? asset('storage/' . $child->image) : $rootImg;
+                    $childImg = $child->image_url;
                     $flattened[] = [
                         'id' => $child->id,
                         'name' => $child->name,
@@ -290,7 +291,7 @@ class ProductController extends Controller
                     ];
 
                     foreach ($child->children as $subChild) {
-                        $subChildImg = $subChild->image ? asset('storage/' . $subChild->image) : $childImg;
+                        $subChildImg = $subChild->image_url;
                         $flattened[] = [
                             'id' => $subChild->id,
                             'name' => $subChild->name,
@@ -303,6 +304,56 @@ class ProductController extends Controller
             }
 
             return $flattened;
+        });
+    }
+
+    /**
+     * Get multi-tier category tree for Flipkart-style cascading column selector.
+     *
+     * @return array<int, array{id: int, name: string, image_url: string, children: array}>
+     */
+    protected function getCategoryTree(): array
+    {
+        return Cache::remember('seller_category_tree_hierarchy_v3', 3600, function () {
+            $rootCategories = Category::whereNull('parent_id')
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->with(['children' => function ($q) {
+                    $q->where('is_active', true)->orderBy('sort_order')->with(['children' => function ($sq) {
+                        $sq->where('is_active', true)->orderBy('sort_order');
+                    }]);
+                }])
+                ->get();
+
+            return $rootCategories->map(function ($root) {
+                return [
+                    'id' => $root->id,
+                    'name' => $root->name,
+                    'image_url' => $root->image_url,
+                    'commission_rate' => $root->commission_rate ?? 10.00,
+                    'children' => $root->children->map(function ($child) use ($root) {
+                        return [
+                            'id' => $child->id,
+                            'parent_id' => $root->id,
+                            'name' => $child->name,
+                            'image_url' => $child->image_url,
+                            'commission_rate' => $child->commission_rate ?? $root->commission_rate ?? 10.00,
+                            'path' => "{$root->name} > {$child->name}",
+                            'children' => $child->children->map(function ($sub) use ($root, $child) {
+                                return [
+                                    'id' => $sub->id,
+                                    'parent_id' => $child->id,
+                                    'name' => $sub->name,
+                                    'image_url' => $sub->image_url,
+                                    'commission_rate' => $sub->commission_rate ?? $child->commission_rate ?? $root->commission_rate ?? 10.00,
+                                    'path' => "{$root->name} > {$child->name} > {$sub->name}",
+                                    'children' => [],
+                                ];
+                            })->values()->all(),
+                        ];
+                    })->values()->all(),
+                ];
+            })->values()->all();
         });
     }
 }

@@ -130,6 +130,13 @@ Route::middleware(['auth', 'seller.status'])->group(function () {
     Route::get('/products-export', [ProductController::class, 'export'])->name('products.export');
     Route::match(['get', 'post'], '/products/check-sku', [ProductController::class, 'checkSku'])->name('products.check_sku');
 
+    // Brand Registry & Authorizations (Flipkart / Amazon Brand Approval System)
+    Route::prefix('brand-registry')->name('brands.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Seller\BrandController::class, 'index'])->name('index');
+        Route::get('/apply', [\App\Http\Controllers\Seller\BrandController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\Seller\BrandController::class, 'store'])->name('store');
+    });
+
     // Inventory & Stock Balances (Blueprint Section 9)
     Route::get('/inventory', [\App\Http\Controllers\Seller\InventoryController::class, 'index'])->name('inventory.index');
     Route::get('/inventory-export', [\App\Http\Controllers\Seller\InventoryController::class, 'export'])->name('inventory.export');

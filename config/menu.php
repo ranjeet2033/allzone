@@ -52,8 +52,15 @@ return [
                 [
                     'title' => 'Brands Registry',
                     'route' => 'admin.catalogue.brands.index',
-                    'active' => 'admin.catalogue.brands*',
+                    'active' => 'admin.catalogue.brands.*',
                     'icon' => 'tag',
+                    'badge' => null,
+                ],
+                [
+                    'title' => 'Brand Requests',
+                    'route' => 'admin.catalogue.brand_requests.index',
+                    'active' => 'admin.catalogue.brand_requests*',
+                    'icon' => 'shield-check',
                     'badge' => null,
                 ],
                 [
@@ -327,6 +334,13 @@ return [
                     'route' => 'seller.inventory.index',
                     'active' => 'seller.inventory*',
                     'icon' => 'cube',
+                    'badge' => null,
+                ],
+                [
+                    'title' => 'Brand Registry',
+                    'route' => 'seller.brands.index',
+                    'active' => 'seller.brands*',
+                    'icon' => 'tag',
                     'badge' => null,
                 ],
             ],

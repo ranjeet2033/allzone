@@ -319,6 +319,7 @@ class SellerProductTest extends TestCase
         $product = Product::factory()->create([
             'seller_id' => $this->seller->id,
             'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
             'title' => 'Approved Wireless Earphones',
             'status' => ProductStatus::ACTIVE,
             'product_type' => ProductType::SIMPLE,
@@ -519,5 +520,41 @@ class SellerProductTest extends TestCase
 
             $response->assertSessionHasErrors('title');
         }
+    }
+
+    public function test_seller_can_view_edit_product_page_with_matching_wizard_design(): void
+    {
+        $product = Product::factory()->create([
+            'seller_id' => $this->seller->id,
+            'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
+            'title' => 'Sample Electronics Item',
+            'product_type' => ProductType::SIMPLE,
+            'status' => ProductStatus::DRAFT,
+            'return_window_days' => 7,
+            'is_returnable' => true,
+        ]);
+
+        ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'sku' => 'SAMPLE-001',
+            'mrp' => 999.00,
+            'selling_price' => 499.00,
+            'is_default' => true,
+        ]);
+
+        $response = $this->actingAs($this->sellerUser)
+            ->get(route('seller.products.edit', $product));
+
+        $response->assertOk();
+        $response->assertSee('Select Category');
+        $response->assertSee('Image Addition');
+        $response->assertSee('Price, Stock & Shipping Info');
+        $response->assertSee('Product Description');
+        $response->assertSee('Additional Description');
+        $response->assertSee('Variant Addition');
+        $response->assertSee('Return &amp; Replacement Policy', false);
+        $response->assertSee('Admin Governed');
+        $response->assertSee('Sample Electronics Item');
     }
 }

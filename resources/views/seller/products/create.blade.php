@@ -6,6 +6,11 @@
     $oldSpecs = old('specifications', [
         ['group' => 'General', 'key' => 'Brand Origin', 'value' => 'India']
     ]);
+    $adminAllowedWindows = array_filter(array_map('intval', explode(',', (string) setting('allowed_return_windows', '2,7,10,14'))));
+    if (empty($adminAllowedWindows)) {
+        $adminAllowedWindows = [2, 7, 10, 14];
+    }
+    $adminDefaultWindow = (int) setting('return_window_days', 2);
 @endphp
 
 <div class="space-y-6" x-data="sellerProductWizard({
@@ -22,8 +27,10 @@
     initialSku: @js(old('simple_sku', '')),
     initialMrp: {{ old('simple_mrp') !== null ? (float) old('simple_mrp') : 999 }},
     initialPrice: {{ old('simple_selling_price') !== null ? (float) old('simple_selling_price') : 499 }},
-    initialCost: {{ old('simple_cost_price') !== null ? (float) old('simple_cost_price') : 250 }},
     initialStock: {{ old('simple_stock') !== null ? (int) old('simple_stock') : 100 }},
+    policyType: @js(old('return_policy_type', old('is_returnable') === '0' ? 'no_returns' : 'return_refund')),
+    policyWindow: {{ old('return_window_days') !== null ? (int) old('return_window_days') : ((int) setting('return_window_days', 2)) }},
+    shippingPaidBy: @js(old('return_shipping_paid_by', (string) setting('default_return_shipping_paid_by', 'seller'))),
     initialVariants: @js($oldVariants),
     initialSpecs: @js($oldSpecs),
     checkSkuUrl: '{{ route("seller.products.check_sku") }}'
@@ -66,6 +73,15 @@
 
     <!-- 6-Step Horizontal Progress Stepper (Pixel-Perfect Reference Match) -->
     <div class="bg-white rounded-2xl border border-slate-200/90 px-4 py-4 shadow-2xs overflow-x-auto">
+        <!-- Mobile Step Indicator Header (< sm) -->
+        <div class="sm:hidden mb-2.5 flex items-center justify-between pb-2 border-b border-slate-100">
+            <div class="flex items-center space-x-2">
+                <span class="w-6 h-6 rounded-full bg-[#0056D2] text-white flex items-center justify-center text-xs font-black" x-text="currentStep"></span>
+                <span class="text-xs font-extrabold text-slate-800" x-text="['', 'Select Category', 'Image Addition', 'Price, Stock & Shipping', 'Product Description', 'Additional Description', 'Variant Addition'][currentStep]"></span>
+            </div>
+            <span class="text-[10px] font-bold text-slate-400">Step <span x-text="currentStep"></span>/6</span>
+        </div>
+
         <div class="flex items-center justify-between min-w-[760px] gap-2 text-xs">
             @foreach([
                 ['num' => 1, 'label' => 'Select Category'],
@@ -142,70 +158,25 @@
         <!-- STEP 1: SELECT CATEGORY & BASIC PRODUCT DETAILS (Images 1 & 5) -->
         <!-- ============================================================== -->
         <div x-show="currentStep === 1" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Left: Category Browser & Icon Grid (Image 5 & 1) -->
-                <div class="lg:col-span-4 space-y-4">
-                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
-                        <div class="flex items-center space-x-2 text-[#0056D2] font-bold text-sm mb-3">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-                            <span>Select Category</span>
-                        </div>
-
-                        <!-- Category Search Input -->
-                        <div class="relative mb-4">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                            </span>
-                            <input 
-                                type="text" 
-                                x-model="categorySearch" 
-                                placeholder="Search Category..." 
-                                class="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#F4F7FB] border border-slate-200 focus:bg-white focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
-                            />
-                        </div>
-
-                        <!-- Category Vertical List with Icons -->
-                        <div class="space-y-1.5 max-h-[480px] overflow-y-auto pr-1">
-                            @foreach($categories as $cat)
-                                @php
-                                    $catName = is_array($cat) ? ($cat['name'] ?? $cat['title'] ?? 'Category') : $cat->name;
-                                    $catId = is_array($cat) ? $cat['id'] : $cat->id;
-                                    $catPath = is_array($cat) ? ($cat['path'] ?? $catName) : ($cat->path ?? $catName);
-                                    $catImg = is_array($cat) ? ($cat['image_url'] ?? (!empty($cat['image']) ? asset('storage/' . $cat['image']) : asset('storage/categories/refrigerators-freezers.svg'))) : ($cat->image_url ?? asset('storage/' . ($cat->image ?? 'categories/refrigerators-freezers.svg')));
-                                @endphp
-                                <button 
-                                    type="button" 
-                                    @click="selectCategory('{{ $catId }}', '{{ addslashes($catName) }}', '{{ addslashes($catPath) }}', '{{ $catImg }}')"
-                                    class="w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs font-semibold transition cursor-pointer"
-                                    :class="selectedCategoryId == '{{ $catId }}' ? 'bg-[#EBF3FF] text-[#0056D2] font-bold border border-blue-200 shadow-2xs' : 'text-slate-700 hover:bg-slate-50 border border-transparent'"
-                                >
-                                    <div class="flex items-center space-x-2.5 truncate">
-                                        <img 
-                                            src="{{ $catImg }}" 
-                                            alt="{{ $catName }}" 
-                                            class="w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-slate-200/80 shrink-0 shadow-2xs"
-                                            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
-                                        />
-                                        <span class="w-8 h-8 rounded-lg bg-blue-50 text-[#0056D2] hidden items-center justify-center shrink-0 text-sm font-bold shadow-2xs">
-                                            📦
-                                        </span>
-                                        <span class="truncate font-semibold">{!! $catPath !!}</span>
-                                    </div>
-                                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" @category-selected="selectCategory($event.detail.id, $event.detail.name, $event.detail.path, $event.detail.image_url)">
+                <!-- Left: Dual Column Inline Category & Subcategory Selector (Width Reduced: col-span-4) -->
+                <div class="lg:col-span-4 xl:col-span-4 space-y-4">
+                    <x-category-cascade-selector 
+                        :categories="$categories" 
+                        :category-tree="$categoryTree" 
+                        :selected-id="old('category_id', '')" 
+                        input-name="category_id"
+                    />
                 </div>
 
-                <!-- Right: Product Details & Basic Image Card (Images 1 & 5) -->
-                <div class="lg:col-span-8 space-y-5">
+                <!-- Right: Product Details & Basic Image Card (Width Expanded: col-span-8) -->
+                <div class="lg:col-span-8 xl:col-span-8 space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
                         <!-- Card Header -->
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 gap-2 mb-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 gap-2 mb-4">
                             <div class="flex items-center space-x-2.5 text-slate-900 font-extrabold text-sm">
                                 <template x-if="selectedCategoryImg">
-                                    <img :src="selectedCategoryImg" class="w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-slate-200 shrink-0 shadow-2xs" alt="Category Icon">
+                                    <img :src="selectedCategoryImg" x-on:error="$event.target.style.display='none'; selectedCategoryImg=null" class="w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-slate-200 shrink-0 shadow-2xs" alt="Category Icon">
                                 </template>
                                 <template x-if="!selectedCategoryImg">
                                     <span class="w-8 h-8 rounded-lg bg-blue-50 text-[#0056D2] flex items-center justify-center text-sm font-bold shadow-2xs">📦</span>
@@ -216,51 +187,86 @@
                                 </div>
                             </div>
                             <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-[11px] font-bold">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
-                                <span>Select category to see relevant fields for your product</span>
+                                <span>Step 1 of 6</span>
+                            </div>
+                        </div>
+
+                        <!-- Step 1 Live Validation Alert -->
+                        <div x-show="Object.keys(stepErrors).length > 0 && currentStep === 1" x-cloak class="p-3.5 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs shadow-2xs flex items-start gap-2.5">
+                            <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <div>
+                                <div class="font-bold">Please complete the required details before moving to next step:</div>
+                                <ul class="list-disc pl-5 mt-1 space-y-0.5 text-[11px]">
+                                    <template x-for="(err, key) in stepErrors" :key="key">
+                                        <li x-text="err"></li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Active Assigned Category Banner -->
+                        <div class="p-3 mb-4 rounded-xl border transition" :class="selectedCategoryId ? 'bg-[#EBF3FF] border-blue-200 text-[#0056D2]' : 'bg-amber-50 border-amber-200 text-amber-800'">
+                            <div class="flex items-center space-x-3">
+                                <template x-if="selectedCategoryImg">
+                                    <img :src="selectedCategoryImg" x-on:error="$event.target.style.display='none'; selectedCategoryImg=null" class="w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-blue-200 shrink-0 shadow-2xs" alt="Category Icon">
+                                </template>
+                                <template x-if="!selectedCategoryImg">
+                                    <span class="w-8 h-8 rounded-lg bg-blue-100 text-[#0056D2] flex items-center justify-center text-xs font-bold shrink-0">📁</span>
+                                </template>
+                                <div class="min-w-0 flex-1">
+                                    <span class="block text-[10px] font-black uppercase tracking-wider text-slate-500">Selected Product Category</span>
+                                    <div class="text-xs font-extrabold truncate text-slate-900" x-text="selectedCategoryPath || selectedCategoryName || 'Please select category & subcategory on the left'"></div>
+                                    <template x-if="selectedCategoryId">
+                                        <span class="text-[10px] font-mono font-bold text-[#0056D2]" x-text="'Category ID: #' + selectedCategoryId + ' • Assigned'"></span>
+                                    </template>
+                                </div>
+                                <template x-if="selectedCategoryId">
+                                    <span class="w-6 h-6 rounded-full bg-[#0056D2] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs">✓</span>
+                                </template>
                             </div>
                         </div>
 
                         <div class="space-y-4">
-                            <!-- Category and Subcategory Dropdowns -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 gap-4">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">
-                                        Main Category <span class="text-rose-500">*</span>
-                                    </label>
-                                    <select 
-                                        name="category_id" 
-                                        x-model="selectedCategoryId"
-                                        required 
-                                        @change="markDirty()"
-                                        class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 text-slate-900 font-medium focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
-                                    >
-                                        <option value="">Select Category...</option>
-                                        @foreach($categories as $cat)
-                                            <option value="{{ $cat['id'] }}" {{ old('category_id') == $cat['id'] ? 'selected' : '' }}>
-                                                {!! $cat['path'] !!}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">
-                                        Brand <span class="text-rose-500">*</span>
-                                    </label>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="block text-xs font-bold text-slate-700">
+                                            Brand <span class="text-rose-500">*</span>
+                                        </label>
+                                        <a href="{{ route('seller.brands.create') }}" target="_blank" class="text-[11px] font-bold text-[#0056D2] hover:underline flex items-center gap-1">
+                                            + Apply for Brand Approval ↗
+                                        </a>
+                                    </div>
                                     <select 
                                         name="brand_id" 
                                         x-model="brandId"
-                                        @change="markDirty()"
-                                        class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 text-slate-900 font-medium focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
+                                        @change="markDirty(); delete stepErrors.brand"
+                                        required
+                                        class="w-full p-2.5 text-xs rounded-xl bg-white border text-slate-900 font-medium focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
+                                        :class="stepErrors.brand ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/40' : 'border-slate-200'"
                                     >
-                                        <option value="">Select Brand (or Generic)</option>
+                                        <option value="" disabled selected>-- Select Approved Brand (Required) --</option>
                                         @foreach($brands as $brand)
                                             <option value="{{ $brand->id }}" {{ old('brand_id') == $brand->id ? 'selected' : '' }}>
-                                                {{ $brand->name }} {{ $brand->is_verified ? '✓ Verified' : '' }}
+                                                {{ $brand->name }} (Approved)
                                             </option>
                                         @endforeach
                                     </select>
+                                    @if($brands->isEmpty())
+                                        <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] flex items-center justify-between">
+                                            <span>You do not have any approved brands yet.</span>
+                                            <a href="{{ route('seller.brands.create') }}" target="_blank" class="font-bold text-[#0056D2] hover:underline">Apply for Brand Approval →</a>
+                                        </div>
+                                    @endif
+                                    <template x-if="stepErrors.brand">
+                                        <p class="text-xs font-bold text-rose-600 mt-1 flex items-center gap-1">
+                                            <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                                            <span x-text="stepErrors.brand"></span>
+                                        </p>
+                                    </template>
+                                    <p class="text-[11px] text-slate-400 mt-1">
+                                        Every product must be listed under an authorized, approved brand.
+                                    </p>
                                 </div>
                             </div>
 
@@ -276,12 +282,19 @@
                                     type="text" 
                                     name="title" 
                                     x-model="title"
-                                    @input="markDirty()"
+                                    @input="markDirty(); delete stepErrors.title"
                                     maxlength="200"
                                     placeholder="Enter Product Title... e.g. Musical Tumbling Monkey Toy with Voice Response"
                                     required
-                                    class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 text-slate-900 font-medium focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
+                                    class="w-full p-2.5 text-xs rounded-xl bg-white border text-slate-900 font-medium focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
+                                    :class="stepErrors.title ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/40' : 'border-slate-200'"
                                 />
+                                <template x-if="stepErrors.title">
+                                    <p class="text-xs font-bold text-rose-600 mt-1 flex items-center gap-1">
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                                        <span x-text="stepErrors.title"></span>
+                                    </p>
+                                </template>
                             </div>
 
                             <!-- Seller SKU ID with Auto Generate -->
@@ -290,7 +303,7 @@
                                     <label class="block text-xs font-bold text-slate-700">
                                         Seller SKU ID <span class="text-rose-500">*</span>
                                     </label>
-                                    <button type="button" @click="suggestSkuAction()" class="text-[11px] text-[#0056D2] font-bold hover:underline cursor-pointer">
+                                    <button type="button" @click="suggestSkuAction(); delete stepErrors.sku" class="text-[11px] text-[#0056D2] font-bold hover:underline cursor-pointer">
                                         Auto Generate
                                     </button>
                                 </div>
@@ -299,12 +312,19 @@
                                         type="text" 
                                         name="simple_sku" 
                                         x-model="simpleSku"
-                                        @input="markDirty(); checkSkuLive()"
+                                        @input="markDirty(); delete stepErrors.sku; checkSkuLive()"
                                         placeholder="Enter SKU ID... e.g. OXM-001" 
                                         required
-                                        class="w-full p-2.5 text-xs rounded-xl uppercase font-mono bg-white border border-slate-200 text-slate-900 font-bold focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
+                                        class="w-full p-2.5 text-xs rounded-xl uppercase font-mono bg-white border text-slate-900 font-bold focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
+                                        :class="stepErrors.sku ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/40' : 'border-slate-200'"
                                     />
                                 </div>
+                                <template x-if="stepErrors.sku">
+                                    <p class="text-xs font-bold text-rose-600 mt-1 flex items-center gap-1">
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                                        <span x-text="stepErrors.sku"></span>
+                                    </p>
+                                </template>
                                 <p class="text-[10px] mt-1 font-semibold" :class="skuAvailable ? 'text-emerald-600' : 'text-rose-500'" x-text="skuMessage"></p>
                             </div>
 
@@ -325,7 +345,7 @@
                                         @dragover.prevent="isDragging = true"
                                         @dragleave.prevent="isDragging = false"
                                         @drop.prevent="isDragging = false; handleDrop($event)"
-                                        class="w-56 h-32 rounded-xl border-2 border-dashed flex flex-col items-center justify-center p-3 text-center cursor-pointer transition"
+                                        class="w-full sm:w-56 h-28 sm:h-32 rounded-xl border-2 border-dashed flex flex-col items-center justify-center p-3 text-center cursor-pointer transition"
                                         :class="isDragging ? 'border-[#0056D2] bg-blue-50/50' : 'border-slate-300 hover:border-[#0056D2] bg-[#F8FAFC]'"
                                     >
                                         <svg class="w-7 h-7 text-[#0056D2] mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
@@ -562,25 +582,6 @@
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <!-- Purchase Price / Cost Price -->
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">
-                                    Purchase Price / Cost Price
-                                </label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-bold text-xs">₹</span>
-                                    <input 
-                                        type="number" 
-                                        step="0.01" 
-                                        name="simple_cost_price" 
-                                        x-model="simpleCost"
-                                        @input="markDirty()"
-                                        placeholder="250" 
-                                        class="w-full pl-7 pr-3 py-2.5 text-xs rounded-xl bg-white border border-slate-200 font-bold"
-                                    />
-                                </div>
-                            </div>
-
                             <!-- Stock Quantity -->
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">
@@ -598,9 +599,7 @@
                                     class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 font-bold"
                                 />
                             </div>
-                        </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <!-- Minimum Order Quantity -->
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">
@@ -614,6 +613,7 @@
                                     class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 font-medium"
                                 />
                             </div>
+                        </div>
 
                             <!-- SKU Display -->
                             <div>
@@ -737,23 +737,161 @@
                             </div>
                         </div>
 
-                        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs space-y-3">
-                            <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs pb-1 border-b border-slate-100">
-                                <span>🔄</span>
-                                <span>Return / Replacement Policy</span>
+                        <!-- Modern Facebook / Marketplace Style Return & Replacement Policy -->
+                        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                                <div class="flex items-center space-x-2 text-slate-900 font-extrabold text-xs">
+                                    <span class="w-6 h-6 rounded-lg bg-blue-50 text-[#0056D2] flex items-center justify-center text-xs font-bold shadow-2xs">🔄</span>
+                                    <span>Return &amp; Replacement Policy</span>
+                                </div>
+                                <span class="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">Buyer Guarantee</span>
                             </div>
+
+                            <!-- Hidden inputs to submit standard form values -->
+                            <input type="hidden" name="is_returnable" :value="policyType === 'no_returns' ? '0' : '1'">
+                            <input type="hidden" name="return_window_days" :value="policyType === 'no_returns' ? 0 : policyWindow">
+                            <input type="hidden" name="return_policy_type" :value="policyType">
+
+                            <!-- 1. Policy Type Selection (Facebook Marketplace / Commerce Style Radio Cards) -->
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Policy Window</label>
-                                <select name="return_window_days" class="w-full p-2 text-xs rounded-xl border border-slate-200 bg-white">
-                                    <option value="7" selected>7 Days Return</option>
-                                    <option value="10">10 Days Replacement</option>
-                                    <option value="30">30 Days Return</option>
-                                    <option value="0">No Returns Allowed</option>
-                                </select>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-2">Select Policy Type</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <!-- Option A: Return & Refund -->
+                                    <div 
+                                        @click="policyType = 'return_refund'; if(policyWindow === 0) policyWindow = 7; markDirty()" 
+                                        class="p-3 rounded-xl border-2 transition cursor-pointer flex items-start space-x-2.5"
+                                        :class="policyType === 'return_refund' ? 'border-[#0056D2] bg-blue-50/40 text-slate-900 shadow-2xs' : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'"
+                                    >
+                                        <div class="mt-0.5">
+                                            <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"
+                                                :class="policyType === 'return_refund' ? 'border-[#0056D2]' : 'border-slate-300'">
+                                                <span x-show="policyType === 'return_refund'" class="w-2 h-2 rounded-full bg-[#0056D2]"></span>
+                                            </span>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-extrabold flex items-center gap-1">
+                                                <span>💵 Return &amp; Refund</span>
+                                                <span class="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded">Recommended</span>
+                                            </div>
+                                            <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">Buyer can return for 100% money refund if unsatisfied.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Option B: Replacement Only -->
+                                    <div 
+                                        @click="policyType = 'replacement_only'; if(policyWindow === 0) policyWindow = 7; markDirty()" 
+                                        class="p-3 rounded-xl border-2 transition cursor-pointer flex items-start space-x-2.5"
+                                        :class="policyType === 'replacement_only' ? 'border-[#0056D2] bg-blue-50/40 text-slate-900 shadow-2xs' : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'"
+                                    >
+                                        <div class="mt-0.5">
+                                            <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"
+                                                :class="policyType === 'replacement_only' ? 'border-[#0056D2]' : 'border-slate-300'">
+                                                <span x-show="policyType === 'replacement_only'" class="w-2 h-2 rounded-full bg-[#0056D2]"></span>
+                                            </span>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-extrabold">🔄 Replacement Only</div>
+                                            <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">Free replacement if defective or damaged (no cash refund).</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Option C: Exchange Only -->
+                                    <div 
+                                        @click="policyType = 'exchange_only'; if(policyWindow === 0) policyWindow = 7; markDirty()" 
+                                        class="p-3 rounded-xl border-2 transition cursor-pointer flex items-start space-x-2.5"
+                                        :class="policyType === 'exchange_only' ? 'border-[#0056D2] bg-blue-50/40 text-slate-900 shadow-2xs' : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'"
+                                    >
+                                        <div class="mt-0.5">
+                                            <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"
+                                                :class="policyType === 'exchange_only' ? 'border-[#0056D2]' : 'border-slate-300'">
+                                                <span x-show="policyType === 'exchange_only'" class="w-2 h-2 rounded-full bg-[#0056D2]"></span>
+                                            </span>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-extrabold">🔁 Exchange Only</div>
+                                            <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">Size, color or fit variant replacement for fashion.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Option D: Non-Returnable -->
+                                    <div 
+                                        @click="policyType = 'no_returns'; policyWindow = 0; markDirty()" 
+                                        class="p-3 rounded-xl border-2 transition cursor-pointer flex items-start space-x-2.5"
+                                        :class="policyType === 'no_returns' ? 'border-rose-400 bg-rose-50/40 text-slate-900 shadow-2xs' : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'"
+                                    >
+                                        <div class="mt-0.5">
+                                            <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"
+                                                :class="policyType === 'no_returns' ? 'border-rose-500' : 'border-slate-300'">
+                                                <span x-show="policyType === 'no_returns'" class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                            </span>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-extrabold text-rose-700">🚫 Non-Returnable</div>
+                                            <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">No returns or refunds (for hygiene, consumables, final sale).</p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="p-2 rounded-xl bg-blue-50 border border-blue-200 text-[#0056D2] text-[10px] font-semibold flex items-center space-x-1.5">
-                                <span>ℹ️</span>
-                                <span>Customer can return the product within selected window.</span>
+
+                            <!-- 2. Return Window Duration (Managed Strictly by Admin - No Seller Selector) -->
+                            <div x-show="policyType !== 'no_returns'" x-cloak class="p-3.5 rounded-xl bg-blue-50/60 border border-blue-200/80 flex items-center justify-between text-xs">
+                                <div class="flex items-center space-x-2.5">
+                                    <span class="text-base">⏱️</span>
+                                    <div>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="font-bold text-slate-800">Return Window Duration:</span>
+                                            <span class="text-[#0056D2] font-black">{{ (int) setting('return_window_days', 2) }} Days</span>
+                                        </div>
+                                        <p class="text-[10px] text-slate-500 mt-0.5">Return time is standardized and managed strictly by platform Admin.</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-bold text-[#0056D2] bg-white px-2.5 py-1 rounded-full border border-blue-200 shadow-2xs">Admin Governed</span>
+                            </div>
+
+                            <!-- 3. Return Shipping Coverage (Facebook Marketplace Style) -->
+                            <div x-show="policyType !== 'no_returns'" x-cloak class="space-y-1.5 pt-2 border-t border-slate-100">
+                                <label class="block text-[11px] font-bold text-slate-700">Return Pickup &amp; Shipping Charges</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <label 
+                                        @click="shippingPaidBy = 'seller'; markDirty()"
+                                        class="p-2.5 rounded-xl border transition cursor-pointer flex items-center space-x-2"
+                                        :class="shippingPaidBy === 'seller' ? 'border-[#0056D2] bg-blue-50/30 font-bold text-[#0056D2]' : 'border-slate-200 bg-white text-slate-700'"
+                                    >
+                                        <input type="radio" name="return_shipping_paid_by" value="seller" :checked="shippingPaidBy === 'seller'" class="text-[#0056D2] focus:ring-[#0056D2]">
+                                        <span class="text-xs">🚚 Free Doorstep Pickup (Platform / Seller)</span>
+                                    </label>
+                                    <label 
+                                        @click="shippingPaidBy = 'buyer'; markDirty()"
+                                        class="p-2.5 rounded-xl border transition cursor-pointer flex items-center space-x-2"
+                                        :class="shippingPaidBy === 'buyer' ? 'border-[#0056D2] bg-blue-50/30 font-bold text-[#0056D2]' : 'border-slate-200 bg-white text-slate-700'"
+                                    >
+                                        <input type="radio" name="return_shipping_paid_by" value="buyer" :checked="shippingPaidBy === 'buyer'" class="text-[#0056D2] focus:ring-[#0056D2]">
+                                        <span class="text-xs">📦 Customer Ships Back to Hub</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- 4. Live Customer Trust Badge Preview -->
+                            <div class="p-3 rounded-xl border transition" :class="policyType === 'no_returns' ? 'bg-slate-50 border-slate-200 text-slate-600' : 'bg-emerald-50 border-emerald-200 text-emerald-800'">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm" x-text="policyType === 'no_returns' ? '🚫' : '🛡️'"></span>
+                                    <div class="min-w-0">
+                                        <span class="text-[10px] font-black uppercase tracking-wider block" :class="policyType === 'no_returns' ? 'text-slate-500' : 'text-emerald-700'">Buyer Trust Badge Preview</span>
+                                        <div class="text-xs font-extrabold" x-show="policyType === 'return_refund'">
+                                            <span x-text="policyWindow + ' Days Return &amp; Full Refund'"></span> &bull; 
+                                            <span x-text="shippingPaidBy === 'seller' ? 'Free Reverse Cargo Pickup' : 'Customer Return'"></span>
+                                        </div>
+                                        <div class="text-xs font-extrabold" x-show="policyType === 'replacement_only'">
+                                            <span x-text="policyWindow + ' Days Replacement Only'"></span> &bull; Free unit swap if defective
+                                        </div>
+                                        <div class="text-xs font-extrabold" x-show="policyType === 'exchange_only'">
+                                            <span x-text="policyWindow + ' Days Size &amp; Variant Exchange'"></span> &bull; Quick swap
+                                        </div>
+                                        <div class="text-xs font-extrabold text-slate-700" x-show="policyType === 'no_returns'">
+                                            Non-Returnable Item &bull; All sales final once delivered
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1230,7 +1368,6 @@
         <input type="hidden" name="meta_title" x-model="metaTitle" />
         <input type="hidden" name="meta_description" x-model="metaDesc" />
         <input type="hidden" name="is_quick_capable" value="1" />
-        <input type="hidden" name="is_returnable" value="1" />
         <input type="hidden" name="is_cod_allowed" value="1" />
         <input type="file" id="product-media-input" x-ref="fileInput" name="media[]" multiple accept="image/jpeg,image/png,image/webp,video/mp4" @change="handleFileSelect($event)" class="hidden" />
 
@@ -1340,7 +1477,8 @@ function sellerProductWizard(config) {
         description: config.description || '',
         selectedCategoryId: config.categoryId || '',
         selectedCategoryName: '',
-        selectedCategoryImg: @js(!empty($categories[0]['image_url']) ? $categories[0]['image_url'] : asset('storage/categories/refrigerators-freezers.svg')),
+        selectedCategoryPath: '',
+        selectedCategoryImg: '',
         categorySearch: '',
         brandId: config.brandId || '',
         metaTitle: config.metaTitle || '',
@@ -1349,10 +1487,50 @@ function sellerProductWizard(config) {
         simpleSku: config.initialSku || 'OXM-001',
         simpleMrp: config.initialMrp || 999,
         simplePrice: config.initialPrice || 499,
-        simpleCost: config.initialCost || 250,
         simpleStock: config.initialStock || 100,
+        policyType: config.policyType || 'return_refund',
+        policyWindow: config.policyWindow || 7,
+        shippingPaidBy: config.shippingPaidBy || 'seller',
         skuAvailable: true,
         skuMessage: '',
+        stepErrors: {},
+
+        validateStep(step) {
+            this.stepErrors = {};
+
+            if (step === 1) {
+                if (!this.selectedCategoryId) {
+                    this.stepErrors.category = 'Please select a Category and Subcategory on the left.';
+                }
+                if (!this.brandId || this.brandId === '' || this.brandId === 'generic') {
+                    this.stepErrors.brand = 'Brand selection is required. Please select an approved Brand.';
+                }
+                if (!this.title || !this.title.trim()) {
+                    this.stepErrors.title = 'Product Name / Title is required.';
+                }
+                if (!this.simpleSku || !this.simpleSku.trim()) {
+                    this.stepErrors.sku = 'Seller SKU ID is required.';
+                }
+                return Object.keys(this.stepErrors).length === 0;
+            }
+
+            if (step === 3) {
+                if (this.productType === 'simple') {
+                    if (!this.simpleMrp || Number(this.simpleMrp) <= 0) {
+                        this.stepErrors.mrp = 'Please enter a valid MRP.';
+                    }
+                    if (!this.simplePrice || Number(this.simplePrice) <= 0) {
+                        this.stepErrors.price = 'Please enter a valid Selling Price.';
+                    }
+                    if (Number(this.simplePrice) > Number(this.simpleMrp)) {
+                        this.stepErrors.price = 'Selling Price cannot be greater than MRP.';
+                    }
+                }
+                return Object.keys(this.stepErrors).length === 0;
+            }
+
+            return true;
+        },
 
         // Media files
         mediaFiles: [],
@@ -1369,17 +1547,48 @@ function sellerProductWizard(config) {
         bulkStock: 50,
 
         init() {
+            if (this.selectedCategoryId) {
+                const flatList = @js($categories);
+                const found = flatList.find(c => String(c.id) === String(this.selectedCategoryId));
+                if (found) {
+                    this.selectedCategoryName = found.name;
+                    this.selectedCategoryPath = (found.path || found.name).replace(/&rarr;/g, '>').replace(/<[^>]*>/g, '');
+                    if (found.image_url) this.selectedCategoryImg = found.image_url;
+                }
+            }
             if (this.simpleSku) {
                 this.checkSkuLive();
             }
         },
 
         goToStep(step) {
+            if (step > this.currentStep) {
+                for (let s = this.currentStep; s < step; s++) {
+                    if (!this.validateStep(s)) {
+                        this.$nextTick(() => {
+                            const firstErr = document.querySelector('.border-rose-500, .bg-rose-50');
+                            if (firstErr) {
+                                firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }
+                        });
+                        return;
+                    }
+                }
+            }
             this.currentStep = step;
             window.scrollTo({ top: 0, behavior: 'smooth' });
         },
 
         nextStep() {
+            if (!this.validateStep(this.currentStep)) {
+                this.$nextTick(() => {
+                    const firstErr = document.querySelector('.border-rose-500, .bg-rose-50');
+                    if (firstErr) {
+                        firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+                return;
+            }
             if (this.currentStep < 6) {
                 this.currentStep++;
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1396,7 +1605,9 @@ function sellerProductWizard(config) {
         selectCategory(id, name, path, imageUrl) {
             this.selectedCategoryId = id;
             this.selectedCategoryName = name;
+            this.selectedCategoryPath = path;
             if (imageUrl) this.selectedCategoryImg = imageUrl;
+            delete this.stepErrors.category;
             this.markDirty();
         },
 

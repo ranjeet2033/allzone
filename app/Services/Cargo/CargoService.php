@@ -50,26 +50,32 @@ class CargoService
      */
     public function scheduleReversePickup(OrderReturn $orderReturn): array
     {
+        $waybill = null;
+        $trackingNumber = null;
+        $courier = 'ALLZONE Cargo Logistics';
+        $status = 'reverse_pickup_scheduled';
+
         if ($this->provider) {
             $result = $this->provider->createReversePickup($orderReturn);
-            return [
-                'tracking_number' => $result['tracking_number'] ?? $orderReturn->pickup_waybill,
-                'waybill' => $result['waybill'] ?? $orderReturn->pickup_waybill,
-                'courier' => $result['courier'] ?? 'ALLZONE Cargo Logistics',
-                'status' => $result['status'] ?? 'reverse_pickup_scheduled',
-                'estimated_pickup_at' => now()->addHours(24)->toIso8601String(),
-            ];
+            $waybill = $result['waybill'] ?? $result['tracking_number'] ?? null;
+            $trackingNumber = $result['tracking_number'] ?? $result['waybill'] ?? null;
+            $courier = $result['courier'] ?? $courier;
+            $status = $result['status'] ?? $status;
         }
 
-        $waybill = 'REV-' . $this->generateWaybill();
+        if (empty($waybill)) {
+            $waybill = $orderReturn->pickup_waybill ?: ('REV-' . $this->generateWaybill());
+            $trackingNumber = $trackingNumber ?: $waybill;
+        }
+
         $orderReturn->pickup_waybill = $waybill;
         $orderReturn->save();
 
         return [
-            'tracking_number' => $waybill,
+            'tracking_number' => $trackingNumber,
             'waybill' => $waybill,
-            'courier' => 'ALLZONE Cargo Logistics',
-            'status' => 'reverse_pickup_scheduled',
+            'courier' => $courier,
+            'status' => $status,
             'estimated_pickup_at' => now()->addHours(24)->toIso8601String(),
         ];
     }

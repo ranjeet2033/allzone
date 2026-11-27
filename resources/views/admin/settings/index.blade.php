@@ -73,9 +73,23 @@
                                         class="text-xs rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 w-full focus:ring-1 focus:ring-indigo-500 font-mono leading-relaxed"
                                     >{{ is_array($setting->value) ? json_encode($setting->value, JSON_PRETTY_PRINT) : $setting->value }}</textarea>
                                 @elseif(in_array($setting->type, ['integer', 'numeric', 'float', 'number'], true))
+                                    @if($setting->key === 'return_window_days')
+                                        <div class="flex items-center gap-2 mb-2">
+                                            @foreach([2, 7, 10, 14] as $day)
+                                                <button 
+                                                    type="button" 
+                                                    onclick="document.getElementById('setting_{{ $setting->key }}').value = '{{ $day }}'"
+                                                    class="px-3 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-bold text-xs hover:bg-indigo-100 transition cursor-pointer"
+                                                >
+                                                    {{ $day }} Days
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                     <input 
                                         type="number" 
                                         step="any" 
+                                        id="setting_{{ $setting->key }}"
                                         name="settings[{{ $setting->key }}]" 
                                         value="{{ $setting->value }}" 
                                         class="text-xs rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 max-w-xs w-full focus:ring-1 focus:ring-indigo-500 font-semibold"

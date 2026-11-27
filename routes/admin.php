@@ -81,6 +81,13 @@ Route::middleware(['auth', 'role:super_admin|admin|support_admin'])->group(funct
             Route::post('/{brand}/toggle-verify', [BrandController::class, 'toggleVerify'])->name('toggle_verify');
         });
 
+        // Brand Requests & Authorizations Queue (Flipkart / Amazon Brand Gating)
+        Route::prefix('brand-requests')->name('brand_requests.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\BrandRequestController::class, 'index'])->name('index');
+            Route::post('/{authorization}/approve', [\App\Http\Controllers\Admin\BrandRequestController::class, 'approve'])->name('approve');
+            Route::post('/{authorization}/reject', [\App\Http\Controllers\Admin\BrandRequestController::class, 'reject'])->name('reject');
+        });
+
         // Attributes & Values
         Route::prefix('attributes')->name('attributes.')->group(function () {
             Route::get('/', [ProductAttributeController::class, 'index'])->name('index');

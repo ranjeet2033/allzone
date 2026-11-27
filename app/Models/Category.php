@@ -38,8 +38,17 @@ class Category extends Model
 
     public function getImageUrlAttribute(): ?string
     {
-        $url = image_url($this->image);
-        return $url ?: asset('storage/categories/refrigerators-freezers.svg');
+        if (!empty($this->image)) {
+            $clean = ltrim($this->image, '/');
+            if (file_exists(public_path('storage/' . $clean))) {
+                return asset('storage/' . $clean);
+            }
+            $resolved = image_url($this->image);
+            if ($resolved) {
+                return $resolved;
+            }
+        }
+        return asset('storage/categories/refrigerators-freezers.svg');
     }
 
     public function parent(): BelongsTo

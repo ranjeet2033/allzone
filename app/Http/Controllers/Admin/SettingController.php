@@ -21,6 +21,7 @@ class SettingController extends Controller
 
         $groups = [
             'general' => 'General & Platform Info',
+            'returns' => 'Returns & Refunds Policy',
             'seo' => 'SEO & Meta Tags',
             'payment' => 'Payment Gateways & COD',
             'notification' => 'Notifications & Alerts',
@@ -110,6 +111,12 @@ class SettingController extends Controller
             // Notification
             ['key' => 'order_sms_notifications', 'value' => '1', 'group' => 'notification', 'label' => 'Enable SMS Alerts', 'type' => 'boolean'],
             ['key' => 'low_stock_threshold_default', 'value' => '5', 'group' => 'notification', 'label' => 'Default Low Stock Alert Threshold', 'type' => 'number'],
+
+            // Returns & Refunds Policy (Managed Strictly by Admin)
+            ['key' => 'return_window_days', 'value' => '2', 'group' => 'returns', 'label' => 'Standard Customer Return Window (Days)', 'type' => 'number'],
+            ['key' => 'allowed_return_windows', 'value' => '2,7,10,14', 'group' => 'returns', 'label' => 'Quick Return Window Duration Options (Days, CSV)', 'type' => 'string'],
+            ['key' => 'default_return_shipping_paid_by', 'value' => 'seller', 'group' => 'returns', 'label' => 'Default Reverse Cargo Shipping Borne By (seller/buyer)', 'type' => 'string'],
+            ['key' => 'return_auto_approve_sla_hours', 'value' => '48', 'group' => 'returns', 'label' => 'Auto-Approve Return Request SLA (Hours)', 'type' => 'number'],
 
             // Fulfilment
             ['key' => 'fulfilment_priority_order', 'value' => 'nearby_store,nearby_seller,onestall_store,regional_warehouse,national_seller', 'group' => 'fulfilment', 'label' => 'Fulfilment Source Priority (CSV)', 'type' => 'string'],
