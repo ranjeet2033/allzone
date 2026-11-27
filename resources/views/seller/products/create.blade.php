@@ -158,9 +158,9 @@
         <!-- STEP 1: SELECT CATEGORY & BASIC PRODUCT DETAILS (Images 1 & 5) -->
         <!-- ============================================================== -->
         <div x-show="currentStep === 1" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" @category-selected="selectCategory($event.detail.id, $event.detail.name, $event.detail.path, $event.detail.image_url)">
-                <!-- Left: Dual Column Inline Category & Subcategory Selector (Width Reduced: col-span-4) -->
-                <div class="lg:col-span-4 xl:col-span-4 space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" @category-selected="selectCategory($event.detail.id, $event.detail.name, $event.detail.path, $event.detail.image_url)">
+                <!-- Left: Dual Column Inline Category & Subcategory Selector (Width Balanced: col-span-5) -->
+                <div class="lg:col-span-5 xl:col-span-5 space-y-4">
                     <x-category-cascade-selector 
                         :categories="$categories" 
                         :category-tree="$categoryTree" 
@@ -169,8 +169,8 @@
                     />
                 </div>
 
-                <!-- Right: Product Details & Basic Image Card (Width Expanded: col-span-8) -->
-                <div class="lg:col-span-8 xl:col-span-8 space-y-5">
+                <!-- Right: Product Details & Basic Image Card (Width Balanced: col-span-7) -->
+                <div class="lg:col-span-7 xl:col-span-7 space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
                         <!-- Card Header -->
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 gap-2 mb-4">
@@ -958,7 +958,7 @@
                             </div>
 
                             <!-- Visual Editor Toolbar (Matching Image 4) -->
-                            <div class="flex items-center space-x-1 p-2 bg-[#F8FAFC] border border-b-0 border-slate-200 rounded-t-xl text-xs text-slate-600">
+                            <div class="flex items-center space-x-1 p-2 bg-[#F8FAFC] border border-b-0 border-slate-200 rounded-t-xl text-xs text-slate-600 overflow-x-auto no-scrollbar">
                                 <button type="button" class="p-1 hover:bg-white rounded font-black w-6 h-6">B</button>
                                 <button type="button" class="p-1 hover:bg-white rounded italic w-6 h-6">I</button>
                                 <button type="button" class="p-1 hover:bg-white rounded underline w-6 h-6">U</button>
@@ -1374,38 +1374,39 @@
         <!-- ============================================================== -->
         <!-- BOTTOM STICKY ACTION BAR (Pixel-Perfect Reference Match)       -->
         <!-- ============================================================== -->
-        <div class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3.5 px-4 sm:px-8 shadow-lg">
-            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-3 sm:px-8 shadow-lg">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
                 <!-- Left: Previous / Save & Go Back Button -->
                 <div>
                     <button 
                         type="button" 
                         x-show="currentStep > 1"
                         @click="prevStep()"
-                        class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer"
+                        class="px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center space-x-1 cursor-pointer"
                     >
-                        <span>&larr; Save &amp; Go Back</span>
+                        <span>&larr; <span class="hidden sm:inline">Save &amp; </span>Go Back</span>
                     </button>
                     <a 
                         href="{{ route('seller.products.index') }}" 
                         x-show="currentStep === 1"
-                        class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center space-x-1.5"
+                        class="px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center space-x-1"
                     >
-                        <span>&larr; Go to Dashboard</span>
+                        <span>&larr; <span class="hidden sm:inline">Go to </span>Dashboard</span>
                     </a>
                 </div>
 
                 <!-- Right: Save as Draft, Preview Listing, Save & Go Next / Submit for Approval -->
-                <div class="flex items-center space-x-3 shrink-0">
+                <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
                     <!-- Save as Draft (White button with blue border/text) -->
                     <button 
                         type="button" 
                         @click="submitForm('save_draft')"
                         :disabled="isSubmitting"
-                        class="px-4 py-2.5 rounded-xl border border-[#0056D2] bg-white hover:bg-blue-50 text-[#0056D2] text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer shadow-2xs"
+                        class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-[#0056D2] bg-white hover:bg-blue-50 text-[#0056D2] text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer shadow-2xs"
                     >
-                        <svg class="w-4 h-4 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-                        <span>Save as Draft</span>
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                        <span class="hidden sm:inline">Save as Draft</span>
+                        <span class="sm:hidden">Draft</span>
                     </button>
 
                     <!-- Preview Listing -->
@@ -1423,7 +1424,7 @@
                         type="button" 
                         x-show="currentStep < 6"
                         @click="nextStep()"
-                        class="px-6 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-2"
+                        class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
                     >
                         <span>Save &amp; Go Next &rarr;</span>
                     </button>
@@ -1434,9 +1435,9 @@
                         x-show="currentStep === 6"
                         @click="submitForm('submit_review')"
                         :disabled="isSubmitting"
-                        class="px-6 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-2"
+                        class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
                     >
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                         <span>Submit for Approval</span>
                     </button>
                 </div>

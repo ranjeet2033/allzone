@@ -87,7 +87,7 @@
     </div>
 
     <!-- 2. Live Search Results Dropdown -->
-    <div x-show="searchQuery.trim().length >= 2" class="p-3 max-h-72 overflow-y-auto divide-y divide-slate-100 bg-white border-b border-slate-200">
+    <div x-show="searchQuery.trim().length >= 2" class="p-3 overflow-y-auto divide-y divide-slate-100 bg-white border-b border-slate-200" style="max-height: 400px; overflow-y: auto;">
         <div class="mb-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
             Matching Categories (<span x-text="searchResults.length"></span> matches)
         </div>
@@ -126,17 +126,17 @@
         <span class="text-[11px] font-bold text-slate-700 truncate max-w-[150px]" x-text="activeRoot ? activeRoot.name : ''"></span>
     </div>
 
-    <div class="grid grid-cols-1 divide-y divide-slate-200 bg-white" :class="activeRoot ? 'sm:grid-cols-12 sm:divide-y-0 sm:divide-x' : ''">
+    <div class="grid grid-cols-1 divide-y divide-slate-200 bg-white" style="height: 480px; max-height: 480px; overflow: hidden;" :class="activeRoot ? 'sm:grid-cols-12 sm:divide-y-0 sm:divide-x' : ''">
         
         <!-- COLUMN 1: Category List (Hidden on mobile when subcategories are showing, visible on desktop) -->
-        <div class="flex-col h-72 sm:h-[400px] bg-white" :class="activeRoot ? 'hidden sm:flex sm:col-span-5' : 'flex sm:col-span-12'">
-            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700 flex items-center justify-between">
+        <div class="flex-col bg-white" style="height: 480px; max-height: 480px; overflow: hidden;" :class="activeRoot ? 'hidden sm:flex sm:col-span-5' : 'flex sm:col-span-12'">
+            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700 flex items-center justify-between shrink-0" style="height: 40px;">
                 <span>Category</span>
                 <span class="text-[10px] font-semibold text-slate-400" x-text="filteredRoots.length + ' Categories'"></span>
             </div>
 
             <!-- Categories Scrollable List (Roots only) -->
-            <div class="flex-1 overflow-y-auto divide-y divide-slate-100">
+            <div class="overflow-y-auto divide-y divide-slate-100" style="height: 440px; max-height: 440px; overflow-y: auto;">
                 <template x-for="root in filteredRoots" :key="'root-' + root.id">
                     <button 
                         type="button" 
@@ -157,9 +157,9 @@
         </div>
 
         <!-- COLUMN 2: Subcategory List (Appears only when category is selected! NO search, NO verbose text) -->
-        <div x-show="activeRoot" class="sm:col-span-7 flex flex-col h-72 sm:h-[400px] bg-white">
+        <div x-show="activeRoot" class="sm:col-span-7 flex flex-col bg-white" style="height: 480px; max-height: 480px; overflow: hidden;">
             <!-- Clean Header: Just Category name and Subcategory count -->
-            <div class="px-2.5 py-2 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700 flex items-center justify-between">
+            <div class="px-2.5 py-2 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700 flex items-center justify-between shrink-0" style="height: 40px;">
                 <div class="flex items-center space-x-1.5 truncate">
                     <span>Subcategory</span>
                     <span class="text-slate-300">&bull;</span>
@@ -169,7 +169,7 @@
             </div>
 
             <!-- Subcategories Scrollable List ("slide kare to sari subcategory show ho", NO search bar) -->
-            <div class="flex-1 overflow-y-auto divide-y divide-slate-100 p-1.5 space-y-1">
+            <div class="overflow-y-auto divide-y divide-slate-100 p-1.5 space-y-1" style="height: 440px; max-height: 440px; overflow-y: auto;">
                 <template x-for="sub in activeSubcategories" :key="'sub-' + sub.id">
                     <button 
                         type="button"
@@ -212,7 +212,7 @@
     </div>
 
     <!-- 4. Bottom Active Selection Confirmation Footer -->
-    <div class="p-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div class="p-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
         <div class="flex items-center space-x-2.5 min-w-0">
             <template x-if="selectedId">
                 <div class="flex items-center space-x-2 min-w-0">
