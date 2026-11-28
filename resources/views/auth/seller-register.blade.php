@@ -87,6 +87,40 @@
             </div>
         </div>
 
+        <div>
+            <label for="category_focus" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Primary Product Category <span class="text-rose-500">*</span>
+            </label>
+            <select 
+                id="category_focus"
+                name="category_focus" 
+                required 
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 text-xs sm:text-sm font-medium focus:bg-white focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition outline-none"
+            >
+                <option value="">Select Primary Category</option>
+                @if(isset($categories))
+                    @foreach ($categories as $cat)
+                        @if ($cat->children && $cat->children->isNotEmpty())
+                            <optgroup label="{{ $cat->name }}">
+                                <option value="{{ $cat->name }}" {{ old('category_focus') === $cat->name ? 'selected' : '' }}>
+                                    All {{ $cat->name }}
+                                </option>
+                                @foreach ($cat->children as $sub)
+                                    <option value="{{ $sub->name }}" {{ old('category_focus') === $sub->name ? 'selected' : '' }}>
+                                        {{ $sub->name }}
+                                    </option>
+                                @endforeach
+                            </optgroup>
+                        @else
+                            <option value="{{ $cat->name }}" {{ old('category_focus') === $cat->name ? 'selected' : '' }}>
+                                {{ $cat->name }}
+                            </option>
+                        @endif
+                    @endforeach
+                @endif
+            </select>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">

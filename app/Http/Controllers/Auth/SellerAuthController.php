@@ -10,6 +10,7 @@ use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\CustomerLoginRequest;
 use App\Http\Requests\Auth\SellerRegisterRequest;
+use App\Models\Category;
 use App\Models\Seller;
 use App\Models\Store;
 use App\Models\User;
@@ -32,7 +33,14 @@ class SellerAuthController extends Controller
 
     public function showRegister(): View
     {
-        return view('auth.seller-register');
+        $categories = Category::query()
+            ->with(['children' => fn ($q) => $q->active()->orderBy('sort_order')])
+            ->active()
+            ->root()
+            ->orderBy('sort_order')
+            ->get();
+
+        return view('auth.seller-register', compact('categories'));
     }
 
     public function register(SellerRegisterRequest $request): RedirectResponse
@@ -55,6 +63,7 @@ class SellerAuthController extends Controller
                 'business_name' => $request->input('business_name'),
                 'legal_name' => $request->input('business_name'),
                 'seller_type' => $request->input('seller_type'),
+                'category_focus' => $request->input('category_focus'),
                 'status' => SellerStatus::PENDING,
                 'onboarding_step' => 2,
             ]);

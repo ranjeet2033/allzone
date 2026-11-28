@@ -56,10 +56,11 @@ class SellerOnboardingService
         }
 
         $categories = Category::query()
-            ->where('is_active', true)
-            ->whereNull('parent_id')
+            ->with(['children' => fn ($q) => $q->active()->orderBy('sort_order')])
+            ->active()
+            ->root()
             ->orderBy('sort_order')
-            ->get(['id', 'name', 'slug']);
+            ->get();
 
         // Check completion criteria per step (OTP verification removed - auto completed)
         $step1Done = true;

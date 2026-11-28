@@ -41,9 +41,9 @@
         <div class="flex items-center space-x-3 text-right">
             <div>
                 <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Readiness</div>
-                <div class="text-lg font-black text-indigo-600 dark:text-indigo-400">{{ $progressPercentage }}% Completed</div>
+                <div class="text-lg font-black text-[#0056D2] dark:text-blue-400">{{ $progressPercentage }}% Completed</div>
             </div>
-            <div class="w-12 h-12 rounded-full border-4 border-indigo-100 dark:border-slate-800 flex items-center justify-center font-bold text-xs text-indigo-600 dark:text-indigo-400">
+            <div class="w-12 h-12 rounded-full border-4 border-blue-100 dark:border-slate-800 flex items-center justify-center font-bold text-xs text-[#0056D2] dark:text-blue-400">
                 {{ $activeStep }}/7
             </div>
         </div>
@@ -95,39 +95,39 @@
             <!-- Launch Checklist -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
                 <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-                    <div class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
+                    <div class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#0056D2] dark:text-blue-400 flex items-center justify-center font-bold text-xs">
                         1
                     </div>
                     <h3 class="text-sm font-bold text-slate-900 dark:text-white">Store Logo & Banner</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400">Upload your visual brand identity to showcase on your digital storefront.</p>
-                    <span class="inline-block text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Configure via Store Settings &rarr;</span>
+                    <span class="inline-block text-[11px] font-bold text-[#0056D2] dark:text-blue-400">Configure via Store Settings &rarr;</span>
                 </div>
 
                 <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-                    <div class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
+                    <div class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#0056D2] dark:text-blue-400 flex items-center justify-center font-bold text-xs">
                         2
                     </div>
                     <h3 class="text-sm font-bold text-slate-900 dark:text-white">Add First Product</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400">Create products with pricing, MRP, barcodes, and multiple media angles.</p>
-                    <span class="inline-block text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Catalog Manager &rarr;</span>
+                    <span class="inline-block text-[11px] font-bold text-[#0056D2] dark:text-blue-400">Catalog Manager &rarr;</span>
                 </div>
 
                 <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-                    <div class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
+                    <div class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#0056D2] dark:text-blue-400 flex items-center justify-center font-bold text-xs">
                         3
                     </div>
                     <h3 class="text-sm font-bold text-slate-900 dark:text-white">Set Inventory Quantities</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400">Allocate available stock counts to your fulfillment location for quick ordering.</p>
-                    <span class="inline-block text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Inventory Hub &rarr;</span>
+                    <span class="inline-block text-[11px] font-bold text-[#0056D2] dark:text-blue-400">Inventory Hub &rarr;</span>
                 </div>
 
                 <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-                    <div class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
+                    <div class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#0056D2] dark:text-blue-400 flex items-center justify-center font-bold text-xs">
                         4
                     </div>
                     <h3 class="text-sm font-bold text-slate-900 dark:text-white">Operating Timings</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400">Set daily opening and closing operating hours for your store.</p>
-                    <span class="inline-block text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Store Hours &rarr;</span>
+                    <span class="inline-block text-[11px] font-bold text-[#0056D2] dark:text-blue-400">Store Hours &rarr;</span>
                 </div>
 
                 <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
@@ -228,7 +228,7 @@
             <!-- View Submitted Application Summary -->
             <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                 <span class="text-slate-500">Need urgent review or assistance?</span>
-                <a href="mailto:{{ setting('support_email', 'kyc@allzone.in') }}" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                <a href="mailto:{{ setting('support_email', 'kyc@allzone.in') }}" class="font-bold text-[#0056D2] dark:text-blue-400 hover:underline">
                     Contact Onboarding Desk ({{ setting('support_email', 'kyc@allzone.in') }}) &rarr;
                 </a>
             </div>
@@ -267,7 +267,7 @@
                         <div class="flex flex-col items-center w-full text-center opacity-50 cursor-not-allowed">
                     @endif
 
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all shadow-xs {{ $isActive ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 dark:ring-indigo-950' : ($isDone ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500') }}">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all shadow-xs {{ $isActive ? 'bg-[#0056D2] text-white ring-4 ring-blue-100 dark:ring-blue-950' : ($isDone ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500') }}">
                             @if ($isDone && !$isActive)
                                 ✓
                             @else
@@ -275,7 +275,7 @@
                             @endif
                         </div>
 
-                        <span class="text-[11px] font-bold mt-1.5 whitespace-nowrap {{ $isActive ? 'text-indigo-600 dark:text-indigo-400' : ($isDone ? 'text-slate-800 dark:text-slate-200' : 'text-slate-400') }}">
+                        <span class="text-[11px] font-bold mt-1.5 whitespace-nowrap {{ $isActive ? 'text-[#0056D2] dark:text-blue-400' : ($isDone ? 'text-slate-800 dark:text-slate-200' : 'text-slate-400') }}">
                             {{ $label }}
                         </span>
 
@@ -342,13 +342,6 @@
                     class="px-6 py-3 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white text-xs font-bold shadow-md shadow-blue-700/20 transition flex items-center space-x-2"
                 >
                     <span>Continue to Step 2: Business Info</span>
-                    <span>&rarr;</span>
-                </a>
-            </div>
-        </div> 
-                    class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/30 transition flex items-center space-x-1.5"
-                >
-                    <span>Continue to Business Info</span>
                     <span>&rarr;</span>
                 </a>
             </div>
@@ -432,12 +425,23 @@
                         >
                             <option value="">Select Primary Focus Category</option>
                             @foreach ($categories as $cat)
-                                <option value="{{ $cat->name }}" {{ old('category_focus', $seller->category_focus) === $cat->name ? 'selected' : '' }}>
-                                    {{ $cat->name }}
-                                </option>
+                                @if ($cat->children && $cat->children->isNotEmpty())
+                                    <optgroup label="{{ $cat->name }}">
+                                        <option value="{{ $cat->name }}" {{ old('category_focus', $seller->category_focus) === $cat->name ? 'selected' : '' }}>
+                                            All {{ $cat->name }}
+                                        </option>
+                                        @foreach ($cat->children as $sub)
+                                            <option value="{{ $sub->name }}" {{ old('category_focus', $seller->category_focus) === $sub->name ? 'selected' : '' }}>
+                                                {{ $sub->name }}
+                                            </option>
+                                        @endforeach
+                                    </optgroup>
+                                @else
+                                    <option value="{{ $cat->name }}" {{ old('category_focus', $seller->category_focus) === $cat->name ? 'selected' : '' }}>
+                                        {{ $cat->name }}
+                                    </option>
+                                @endif
                             @endforeach
-                            <option value="Multi-Category Retail" {{ old('category_focus', $seller->category_focus) === 'Multi-Category Retail' ? 'selected' : '' }}>Multi-Category Department Store</option>
-                            <option value="Other Specialist" {{ old('category_focus', $seller->category_focus) === 'Other Specialist' ? 'selected' : '' }}>Other Specialty Retail</option>
                         </select>
                     </div>
                 </div>
@@ -453,7 +457,7 @@
                             <button type="submit" name="save_draft" value="1" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 transition">
                                 Save Draft
                             </button>
-                            <button type="submit" name="save_and_continue" value="1" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/30 transition">
+                            <button type="submit" name="save_and_continue" value="1" class="px-6 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white font-bold text-xs shadow-md shadow-blue-600/25 transition">
                                 Save & Continue to PAN/GST &rarr;
                             </button>
                         </div>
@@ -515,7 +519,7 @@
                                 value="1" 
                                 x-model="isExempt" 
                                 :disabled="isLocked"
-                                class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                class="rounded border-slate-300 text-[#0056D2] focus:ring-[#0056D2]"
                             />
                             <span class="text-xs text-slate-600 dark:text-slate-400">
                                 My business is exempt / below GST threshold turnover (Local Store)
@@ -525,8 +529,8 @@
                 </div>
 
                 <!-- Info Box -->
-                <div class="p-4 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/60 text-xs text-indigo-900 dark:text-indigo-300 flex items-start space-x-2">
-                    <svg class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="p-4 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-100 dark:border-indigo-900/60 text-xs text-indigo-900 dark:text-indigo-300 flex items-start space-x-2">
+                    <svg class="w-4 h-4 text-[#0056D2] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span>PAN and GSTIN are automatically validated against NSDL and GSTN check-digit rules. Once verified, TCS and TDS deductions will be calculated per statutory norms.</span>
                 </div>
 
@@ -541,7 +545,7 @@
                             <button type="submit" name="save_draft" value="1" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 transition">
                                 Save Draft
                             </button>
-                            <button type="submit" name="save_and_continue" value="1" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/30 transition">
+                            <button type="submit" name="save_and_continue" value="1" class="px-6 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white font-bold text-xs shadow-md shadow-blue-600/25 transition">
                                 Save & Continue to Bank &rarr;
                             </button>
                         </div>
@@ -699,7 +703,7 @@
                             <button type="submit" name="save_draft" value="1" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 transition">
                                 Save Draft
                             </button>
-                            <button type="submit" name="save_and_continue" value="1" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/30 transition">
+                            <button type="submit" name="save_and_continue" value="1" class="px-6 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white font-bold text-xs shadow-md shadow-blue-600/25 transition">
                                 Save & Continue to Location &rarr;
                             </button>
                         </div>
@@ -796,7 +800,7 @@
                         <button 
                             type="button" 
                             @click="detectCurrentLocation()" 
-                            class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-bold text-xs border border-indigo-200 hover:bg-indigo-100 transition"
+                            class="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#0056D2] dark:text-blue-400 font-bold text-xs border border-blue-200 hover:bg-blue-100 transition"
                         >
                             📍 Use My GPS Position
                         </button>
@@ -844,7 +848,7 @@
                             <button type="submit" name="save_draft" value="1" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 transition">
                                 Save Draft
                             </button>
-                            <button type="submit" name="save_and_continue" value="1" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/30 transition">
+                            <button type="submit" name="save_and_continue" value="1" class="px-6 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white font-bold text-xs shadow-md shadow-blue-600/25 transition">
                                 Save & Continue to Documents &rarr;
                             </button>
                         </div>
@@ -882,11 +886,11 @@
                             name="pan_card" 
                             accept=".pdf,.jpg,.jpeg,.png" 
                             :disabled="isLocked"
-                            class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                            class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0044A8] hover:file:bg-blue-100"
                         />
                         @if (isset($documentUrls[\App\Enums\SellerDocumentType::PAN_CARD->value]))
                             <div class="pt-1">
-                                <a href="{{ $documentUrls[\App\Enums\SellerDocumentType::PAN_CARD->value] }}" target="_blank" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                <a href="{{ $documentUrls[\App\Enums\SellerDocumentType::PAN_CARD->value] }}" target="_blank" class="text-[11px] font-bold text-[#0056D2] dark:text-blue-400 hover:underline">
                                     &bull; View Uploaded File (Signed Link) &rarr;
                                 </a>
                             </div>
@@ -909,11 +913,11 @@
                             name="gst_certificate" 
                             accept=".pdf,.jpg,.jpeg,.png" 
                             :disabled="isLocked"
-                            class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                            class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0044A8] hover:file:bg-blue-100"
                         />
                         @if (isset($documentUrls[\App\Enums\SellerDocumentType::GST_CERTIFICATE->value]))
                             <div class="pt-1">
-                                <a href="{{ $documentUrls[\App\Enums\SellerDocumentType::GST_CERTIFICATE->value] }}" target="_blank" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                <a href="{{ $documentUrls[\App\Enums\SellerDocumentType::GST_CERTIFICATE->value] }}" target="_blank" class="text-[11px] font-bold text-[#0056D2] dark:text-blue-400 hover:underline">
                                     &bull; View Uploaded File (Signed Link) &rarr;
                                 </a>
                             </div>
@@ -936,11 +940,11 @@
                             name="bank_proof" 
                             accept=".pdf,.jpg,.jpeg,.png" 
                             :disabled="isLocked"
-                            class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                            class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0044A8] hover:file:bg-blue-100"
                         />
                         @if (isset($documentUrls[\App\Enums\SellerDocumentType::BANK_PROOF->value]))
                             <div class="pt-1">
-                                <a href="{{ $documentUrls[\App\Enums\SellerDocumentType::BANK_PROOF->value] }}" target="_blank" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                <a href="{{ $documentUrls[\App\Enums\SellerDocumentType::BANK_PROOF->value] }}" target="_blank" class="text-[11px] font-bold text-[#0056D2] dark:text-blue-400 hover:underline">
                                     &bull; View Uploaded File (Signed Link) &rarr;
                                 </a>
                             </div>
@@ -963,11 +967,11 @@
                             name="address_proof" 
                             accept=".pdf,.jpg,.jpeg,.png" 
                             :disabled="isLocked"
-                            class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                            class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0044A8] hover:file:bg-blue-100"
                         />
                         @if (isset($documentUrls[\App\Enums\SellerDocumentType::ADDRESS_PROOF->value]))
                             <div class="pt-1">
-                                <a href="{{ $documentUrls[\App\Enums\SellerDocumentType::ADDRESS_PROOF->value] }}" target="_blank" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                <a href="{{ $documentUrls[\App\Enums\SellerDocumentType::ADDRESS_PROOF->value] }}" target="_blank" class="text-[11px] font-bold text-[#0056D2] dark:text-blue-400 hover:underline">
                                     &bull; View Uploaded File (Signed Link) &rarr;
                                 </a>
                             </div>
@@ -986,7 +990,7 @@
                             <button type="submit" name="save_draft" value="1" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 transition">
                                 Save Uploads
                             </button>
-                            <button type="submit" name="save_and_continue" value="1" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/30 transition">
+                            <button type="submit" name="save_and_continue" value="1" class="px-6 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white font-bold text-xs shadow-md shadow-blue-600/25 transition">
                                 Save & Review Final KYC &rarr;
                             </button>
                         </div>
@@ -1019,7 +1023,7 @@
                     </div>
                     <div class="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800">
                         <span class="text-slate-500">Model:</span>
-                        <span class="font-bold text-indigo-600 dark:text-indigo-400">{{ $seller->seller_type->label() }}</span>
+                        <span class="font-bold text-[#0056D2] dark:text-blue-400">{{ $seller->seller_type->label() }}</span>
                     </div>
                     <div class="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800">
                         <span class="text-slate-500">Category:</span>
@@ -1087,7 +1091,7 @@
                                 name="terms_accepted" 
                                 value="1" 
                                 required 
-                                class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                class="mt-0.5 rounded border-slate-300 text-[#0056D2] focus:ring-[#0056D2]"
                             />
                             <span class="text-xs text-slate-700 dark:text-slate-300">
                                 I agree to the <strong>{{ setting('name', 'ALLZONE') }} Merchant Marketplace Agreement</strong>, Marketplace SLA guidelines, and Commission schedule.
@@ -1100,7 +1104,7 @@
                                 name="declaration_accepted" 
                                 value="1" 
                                 required 
-                                class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                class="mt-0.5 rounded border-slate-300 text-[#0056D2] focus:ring-[#0056D2]"
                             />
                             <span class="text-xs text-slate-700 dark:text-slate-300">
                                 I certify that all documents, PAN, GST, and bank account credentials provided belong to the legal applicant entity and are accurate.
@@ -1116,7 +1120,7 @@
 
                         <button 
                             type="submit" 
-                            class="px-8 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center space-x-2"
+                            class="px-8 py-3 rounded-xl bg-gradient-to-r from-[#0056D2] to-[#0044A8] hover:from-[#0044A8] hover:to-[#003887] text-white font-extrabold text-sm shadow-lg shadow-blue-600/25 transition flex items-center space-x-2"
                         >
                             <span>🚀 Submit KYC Application</span>
                         </button>
