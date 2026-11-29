@@ -246,12 +246,39 @@ class StorefrontService
      */
     public function getRecommendedProducts(int $limit = 12): Collection
     {
-        return Cache::remember("storefront.recommended_{$limit}", 300, function () use ($limit) {
-            return Product::active()
+        return Cache::remember("storefront.recommended_{$limit}", 180, function () use ($limit) {
+            $today = now()->toDateString();
+            
+            // 1. Fetch active sponsored products from live seller campaigns (Meesho/Amazon style)
+            $sponsored = Product::active()
                 ->with(['media', 'defaultVariant', 'variants', 'brand', 'seller', 'category'])
-                ->inRandomOrder(12345) // Seeded random for cache stability
-                ->take($limit)
+                ->whereHas('sellerCampaigns', function ($q) use ($today) {
+                    $q->where('seller_campaigns.status', 'active')
+                      ->where('seller_campaigns.start_date', '<=', $today)
+                      ->where(function ($sub) use ($today) {
+                          $sub->whereNull('seller_campaigns.end_date')
+                              ->orWhere('seller_campaigns.end_date', '>=', $today);
+                      });
+                })
+                ->take(4)
+                ->get()
+                ->map(function ($product) {
+                    $product->is_sponsored = true;
+                    return $product;
+                });
+
+            // 2. Fetch organic recommended products
+            $organicLimit = max(1, $limit - $sponsored->count());
+            $sponsoredIds = $sponsored->pluck('id')->toArray();
+
+            $organic = Product::active()
+                ->with(['media', 'defaultVariant', 'variants', 'brand', 'seller', 'category'])
+                ->when(!empty($sponsoredIds), fn($q) => $q->whereNotIn('id', $sponsoredIds))
+                ->latest('id')
+                ->take($organicLimit)
                 ->get();
+
+            return $sponsored->concat($organic);
         });
     }
 

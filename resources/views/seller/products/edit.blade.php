@@ -1450,42 +1450,39 @@
                     </button>
 
                     <!-- Next Step Button (when step < 6) -->
-                    <template x-if="currentStep < 6">
-                        <button 
-                            type="button" 
-                            @click="nextStep()"
-                            class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
-                        >
-                            <span>Save &amp; Next &rarr;</span>
-                        </button>
-                    </template>
+                    <button 
+                        type="button" 
+                        x-show="currentStep < 6"
+                        @click="nextStep()"
+                        class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
+                    >
+                        <span>Save &amp; Next &rarr;</span>
+                    </button>
 
                     <!-- Save Changes / Submit Button (when step === 6) -->
-                    <template x-if="currentStep >= 6">
-                        <div>
-                            @if(in_array($product->status->value, ['draft', 'rejected'], true))
-                                <button 
-                                    type="button" 
-                                    @click="submitForm('submit_review')"
-                                    :disabled="isSubmitting"
-                                    class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold shadow-md transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
-                                >
-                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                                    <span>Submit for QC Review</span>
-                                </button>
-                            @else
-                                <button 
-                                    type="button" 
-                                    @click="submitForm('save_changes')"
-                                    :disabled="isSubmitting"
-                                    class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
-                                >
-                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                    <span>Save Changes</span>
-                                </button>
-                            @endif
-                        </div>
-                    </template>
+                    <div x-show="currentStep >= 6">
+                        @if(in_array($product->status->value, ['draft', 'rejected'], true))
+                            <button 
+                                type="button" 
+                                @click="submitForm('submit_review')"
+                                :disabled="isSubmitting"
+                                class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold shadow-md transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
+                            >
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                                <span>Submit for QC Review</span>
+                            </button>
+                        @else
+                            <button 
+                                type="button" 
+                                @click="submitForm('save_changes')"
+                                :disabled="isSubmitting"
+                                class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
+                            >
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Save Changes</span>
+                            </button>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>

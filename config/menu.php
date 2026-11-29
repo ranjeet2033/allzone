@@ -91,6 +91,13 @@ return [
                     'icon' => 'sparkles',
                     'badge' => null,
                 ],
+                [
+                    'title' => 'Merchant Ads (Seller)',
+                    'route' => 'admin.seller_campaigns.index',
+                    'active' => 'admin.seller_campaigns*',
+                    'icon' => 'chart-bar',
+                    'badge' => null,
+                ],
             ],
         ],
         [

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CampaignController;
+use App\Http\Controllers\Admin\SellerCampaignController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CmsPageController;
 use App\Http\Controllers\Admin\CommissionRuleController;
@@ -215,6 +216,12 @@ Route::middleware(['auth', 'role:super_admin|admin|support_admin'])->group(funct
         Route::put('/{campaign}', [CampaignController::class, 'update'])->name('update');
         Route::delete('/{campaign}', [CampaignController::class, 'destroy'])->name('destroy');
         Route::post('/{campaign}/toggle', [CampaignController::class, 'toggle'])->name('toggle');
+    });
+
+    // Merchant Ad Campaigns (Seller Ads)
+    Route::prefix('merchant-ads')->name('seller_campaigns.')->group(function () {
+        Route::get('/', [SellerCampaignController::class, 'index'])->name('index');
+        Route::post('/{campaign}/toggle', [SellerCampaignController::class, 'toggle'])->name('toggle');
     });
 
     // Visual Merchandising & Banners

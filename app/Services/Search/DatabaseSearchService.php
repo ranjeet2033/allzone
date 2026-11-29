@@ -215,6 +215,8 @@ class DatabaseSearchService implements SearchServiceInterface
             INNER JOIN seller_campaigns ON seller_campaigns.id = seller_campaign_products.seller_campaign_id
             WHERE seller_campaigns.status = 'active'
             AND seller_campaign_products.product_id = products.id
+            AND seller_campaigns.start_date <= CURDATE()
+            AND (seller_campaigns.end_date IS NULL OR seller_campaigns.end_date >= CURDATE())
         ) THEN 1 ELSE 0 END as is_sponsored");
 
         // 13. Sorting (Sponsored products boosted first on relevance, then nearby)

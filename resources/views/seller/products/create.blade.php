@@ -1429,28 +1429,26 @@
                     </button>
 
                     <!-- Next Step Button (when step < 6) -->
-                    <template x-if="currentStep < 6">
-                        <button 
-                            type="button" 
-                            @click="nextStep()"
-                            class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
-                        >
-                            <span>Save &amp; Next &rarr;</span>
-                        </button>
-                    </template>
+                    <button 
+                        type="button" 
+                        x-show="currentStep < 6"
+                        @click="nextStep()"
+                        class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
+                    >
+                        <span>Save &amp; Next &rarr;</span>
+                    </button>
 
                     <!-- Submit for Approval (when step === 6 or ready) -->
-                    <template x-if="currentStep >= 6">
-                        <button 
-                            type="button" 
-                            @click="submitForm('submit_review')"
-                            :disabled="isSubmitting"
-                            class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
-                        >
-                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                            <span>Submit for Approval</span>
-                        </button>
-                    </template>
+                    <button 
+                        type="button" 
+                        x-show="currentStep >= 6"
+                        @click="submitForm('submit_review')"
+                        :disabled="isSubmitting"
+                        class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
+                    >
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        <span>Submit for Approval</span>
+                    </button>
                 </div>
             </div>
         </div>

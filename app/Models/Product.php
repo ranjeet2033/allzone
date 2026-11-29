@@ -58,6 +58,11 @@ class Product extends Model
         return $this->belongsTo(Seller::class);
     }
 
+    public function sellerCampaigns(): BelongsToMany
+    {
+        return $this->belongsToMany(SellerCampaign::class, 'seller_campaign_products');
+    }
+
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);
