@@ -192,6 +192,9 @@ class SellerProductTest extends TestCase
             'specifications' => [
                 ['group' => 'General', 'key' => 'Power Output', 'value' => '15W'],
             ],
+            'media' => [
+                \Illuminate\Http\UploadedFile::fake()->image('test_product.jpg'),
+            ],
         ];
 
         $response = $this->actingAs($this->sellerUser)
@@ -205,6 +208,14 @@ class SellerProductTest extends TestCase
         $this->assertEquals(ProductStatus::DRAFT, $draftProduct->status);
         $this->assertEquals($this->seller->id, $draftProduct->seller_id);
         $this->assertTrue($draftProduct->is_quick_capable);
+        $this->assertCount(1, $draftProduct->media);
+        $this->assertDatabaseHas('product_media', ['product_id' => $draftProduct->id]);
+
+        // Verify edit page displays the uploaded image
+        $editResponse = $this->actingAs($this->sellerUser)
+            ->get(route('seller.products.edit', $draftProduct));
+        $editResponse->assertStatus(200);
+        $editResponse->assertSee(basename($draftProduct->media->first()->url));
 
         $variant = $draftProduct->variants()->first();
         $this->assertNotNull($variant);

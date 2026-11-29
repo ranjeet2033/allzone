@@ -519,6 +519,7 @@ class SellerProductService
             match ($action) {
                 'activate' => $product->update(['status' => ProductStatus::ACTIVE]),
                 'deactivate' => $product->update(['status' => ProductStatus::INACTIVE]),
+                'submit_review' => in_array($product->status, [ProductStatus::DRAFT, ProductStatus::REJECTED], true) ? $product->update(['status' => ProductStatus::PENDING_REVIEW]) : null,
                 'delete' => $product->delete(),
                 default => null,
             };

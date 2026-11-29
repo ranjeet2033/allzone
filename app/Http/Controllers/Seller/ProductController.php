@@ -209,6 +209,21 @@ class ProductController extends Controller
     }
 
     /**
+     * Submit a draft or rejected product directly for admin QC review.
+     */
+    public function submitForReview(Product $product): RedirectResponse
+    {
+        $this->authorize('update', $product);
+
+        if (in_array($product->status, [ProductStatus::DRAFT, ProductStatus::REJECTED], true)) {
+            $product->update(['status' => ProductStatus::PENDING_REVIEW]);
+            return back()->with('success', "Product '{$product->title}' has been submitted for Admin QC Review!");
+        }
+
+        return back()->with('info', "Product is already in {$product->status->label()} status.");
+    }
+
+    /**
      * Bulk actions handler (activate, deactivate, delete).
      */
     public function bulkAction(Request $request): RedirectResponse
@@ -217,7 +232,7 @@ class ProductController extends Controller
         abort_if(!$seller, 403);
 
         $request->validate([
-            'action' => ['required', 'in:activate,deactivate,delete'],
+            'action' => ['required', 'in:activate,deactivate,delete,submit_review'],
             'product_ids' => ['required', 'array', 'min:1'],
             'product_ids.*' => ['integer', 'exists:products,id'],
         ]);

@@ -101,7 +101,7 @@ class SellerStoreTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Apex Mega Mart');
         $response->assertSee('apex-mega-mart');
-        $response->assertSee('Storefront &amp; Omnichannel Profile', false);
+        $response->assertSee('Storefront &amp; Business Profile', false);
         $response->assertSee('Brand &amp; Visual Identity', false);
         $response->assertSee('Operating Schedule &amp; Timings', false);
         $response->assertSee('Delivery Radius, Zones &amp; Fulfillment Toggles', false);

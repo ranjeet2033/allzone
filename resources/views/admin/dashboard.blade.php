@@ -15,7 +15,7 @@
                 </span>
             </div>
             <p class="text-xs sm:text-sm text-blue-100">
-                Omnichannel sales velocity, merchant order dispatch, platform revenue, and logistics health.
+                Multi-vendor marketplace sales velocity, merchant order dispatch, platform revenue, and logistics health.
             </p>
         </div>
 

@@ -128,6 +128,7 @@ Route::middleware(['auth', 'seller.status'])->group(function () {
     Route::patch('/products/variants/{variant}/quick-update', [ProductController::class, 'quickUpdateVariant'])->name('products.quick_update_variant');
     Route::post('/products/bulk-action', [ProductController::class, 'bulkAction'])->name('products.bulk_action');
     Route::get('/products-export', [ProductController::class, 'export'])->name('products.export');
+    Route::post('/products/{product}/submit-review', [ProductController::class, 'submitForReview'])->name('products.submit_review');
     Route::match(['get', 'post'], '/products/check-sku', [ProductController::class, 'checkSku'])->name('products.check_sku');
 
     // Brand Registry & Authorizations (Flipkart / Amazon Brand Approval System)

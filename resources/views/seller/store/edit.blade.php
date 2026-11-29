@@ -33,7 +33,7 @@
 })">
     <!-- Page Header -->
     <x-page-header 
-        title="Storefront & Omnichannel Profile" 
+        title="Storefront & Business Profile" 
         subtitle="Manage your public merchant storefront, Blinkit-style delivery radius, operating schedule, and SEO visibility."
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'My Storefront' => '#']"
     >

@@ -326,13 +326,25 @@ class AdminDashboardService
                 ->limit(10)
                 ->get();
 
-            return $sellers->map(function ($s) {
-                // Generate 7-day sparkline points
-                $sparkline = [
-                    rand(10, 50), rand(20, 70), rand(30, 90),
-                    rand(40, 110), rand(50, 130), rand(60, 150),
-                    (int) ($s->order_count > 0 ? $s->order_count : rand(20, 80))
-                ];
+            // Pull actual past 7 days daily order counts for each top seller
+            $sevenDaysAgo = Carbon::now()->subDays(6)->startOfDay();
+            $recentDailyOrders = FulfilmentOrder::whereIn('seller_id', $sellers->pluck('id'))
+                ->where('created_at', '>=', $sevenDaysAgo)
+                ->selectRaw('seller_id, DATE(created_at) as order_date, COUNT(*) as count')
+                ->groupBy('seller_id', 'order_date')
+                ->get()
+                ->groupBy('seller_id');
+
+            $dateKeys = [];
+            for ($i = 6; $i >= 0; $i--) {
+                $dateKeys[] = Carbon::now()->subDays($i)->format('Y-m-d');
+            }
+
+            return $sellers->map(function ($s) use ($recentDailyOrders, $dateKeys) {
+                $sellerOrdersByDate = ($recentDailyOrders->get($s->id) ?? collect())->keyBy('order_date');
+                $sparkline = array_map(function ($date) use ($sellerOrdersByDate) {
+                    return (int) ($sellerOrdersByDate->get($date)->count ?? 0);
+                }, $dateKeys);
 
                 return [
                     'id' => $s->id,

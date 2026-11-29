@@ -5,7 +5,7 @@
     <!-- Header -->
     <x-page-header 
         title="Connect My Shop" 
-        subtitle="Omnichannel integration hub: connect physical stores, WooCommerce, Shopify, Custom REST APIs, or bulk CSV catalogs."
+        subtitle="Integration hub: connect external platforms, WooCommerce, Shopify, Custom REST APIs, or bulk CSV catalogs."
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Connect My Shop' => route('seller.connections.index')]"
     >
         <x-slot name="badge">

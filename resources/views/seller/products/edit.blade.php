@@ -48,9 +48,9 @@
     metaTitle: @js(old('meta_title', $product->meta_title ?? '')),
     metaDesc: @js(old('meta_description', $product->meta_description ?? '')),
     initialSku: @js(old('simple_sku', $defaultVariant?->sku ?? '')),
-    initialMrp: {{ old('simple_mrp') !== null ? (float) old('simple_mrp') : (float) ($defaultVariant?->mrp ?? 999) }},
-    initialPrice: {{ old('simple_selling_price') !== null ? (float) old('simple_selling_price') : (float) ($defaultVariant?->selling_price ?? 499) }},
-    initialStock: {{ old('simple_stock') !== null ? (int) old('simple_stock') : (int) ($defaultVariant?->inventories->sum('quantity_on_hand') ?? 100) }},
+    initialMrp: @js(old('simple_mrp', $defaultVariant?->mrp ? (float) $defaultVariant->mrp : '')),
+    initialPrice: @js(old('simple_selling_price', $defaultVariant?->selling_price ? (float) $defaultVariant->selling_price : '')),
+    initialStock: @js(old('simple_stock', $defaultVariant ? (int) $defaultVariant->inventories->sum('quantity_on_hand') : '')),
     policyType: @js($currentPolicyType),
     policyWindow: {{ $currentPolicyWindow }},
     shippingPaidBy: @js($currentShippingPaidBy),
@@ -215,7 +215,7 @@
     >
         @csrf
         @method('PUT')
-        <input type="hidden" name="submit_action" x-model="submitAction" value="save_changes" />
+        <input type="hidden" name="submit_action" id="submit-action-input-edit" :value="submitAction" />
 
         <!-- ============================================================== -->
         <!-- STEP 1: SELECT CATEGORY & BASIC PRODUCT DETAILS                -->
@@ -315,6 +315,12 @@
                                             </option>
                                         @endforeach
                                     </select>
+                                    @if($brands->isEmpty())
+                                        <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] flex items-center justify-between">
+                                            <span>You do not have any approved brands yet.</span>
+                                            <a href="{{ route('seller.brands.create') }}" target="_blank" class="font-bold text-[#0056D2] hover:underline">Apply for Brand Approval →</a>
+                                        </div>
+                                    @endif
                                     <template x-if="stepErrors.brand">
                                         <p class="text-xs font-bold text-rose-600 mt-1 flex items-center gap-1">
                                             <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
@@ -398,7 +404,7 @@
                                 <div class="flex flex-wrap items-center gap-3">
                                     <!-- Drag & Drop / Upload Trigger Box -->
                                     <div 
-                                        @click="$refs.fileInput.click()"
+                                        @click="triggerImageUpload()"
                                         @dragover.prevent="isDragging = true"
                                         @dragleave.prevent="isDragging = false"
                                         @drop.prevent="isDragging = false; handleDrop($event)"
@@ -432,7 +438,7 @@
                                     <!-- Add More Button -->
                                     <button 
                                         type="button"
-                                        @click="$refs.fileInput.click()"
+                                        @click="triggerImageUpload()"
                                         class="w-24 h-32 rounded-xl border border-dashed border-slate-300 hover:border-[#0056D2] hover:bg-blue-50/30 flex flex-col items-center justify-center text-slate-500 hover:text-[#0056D2] transition cursor-pointer"
                                     >
                                         <span class="text-xl font-bold">+</span>
@@ -468,7 +474,7 @@
                     @dragover.prevent="isDragging = true"
                     @dragleave.prevent="isDragging = false"
                     @drop.prevent="isDragging = false; handleDrop($event)"
-                    @click="$refs.fileInput.click()"
+                    @click="triggerImageUpload()"
                 >
                     <div class="w-12 h-12 mx-auto rounded-full bg-blue-100 text-[#0056D2] flex items-center justify-center mb-3">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
@@ -520,7 +526,7 @@
         <!-- STEP 3: PRICE, STOCK & SHIPPING INFORMATION (Image 2)          -->
         <!-- ============================================================== -->
         <div x-show="currentStep === 3" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <!-- Left: Product Image Preview (Matching Image 2) -->
                 <div class="lg:col-span-4 space-y-4">
                     <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
@@ -534,45 +540,69 @@
                         <!-- Main Preview Card -->
                         <div class="relative rounded-2xl border border-slate-100 bg-[#F8FAFC] aspect-square flex items-center justify-center p-4 overflow-hidden mb-3">
                             <template x-if="activeMediaList.length > 0">
-                                <img :src="activeMediaList[0].url" class="w-full h-full object-contain" />
+                                <img :src="(activeMediaList[selectedPreviewIdx] || activeMediaList[0]).url" class="w-full h-full object-contain cursor-pointer" @click="openPreview((activeMediaList[selectedPreviewIdx] || activeMediaList[0]).url)" />
                             </template>
                             <template x-if="activeMediaList.length === 0">
-                                <div class="text-center text-slate-400">
-                                    <svg class="w-12 h-12 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                    <span class="text-xs font-semibold">No images added yet</span>
+                                <div class="text-center text-slate-400 cursor-pointer p-4 group" @click="triggerImageUpload()">
+                                    <svg class="w-12 h-12 mx-auto text-slate-300 group-hover:text-[#0056D2] mb-2 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    <span class="text-xs font-semibold block">No images added yet</span>
+                                    <span class="mt-1.5 inline-flex items-center text-[11px] font-bold text-[#0056D2] bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-lg transition">+ Upload Photos</span>
                                 </div>
                             </template>
                         </div>
 
                         <!-- Thumbnails Row -->
                         <div class="flex items-center space-x-2 overflow-x-auto pb-2">
-                            <template x-for="(m, mIdx) in activeMediaList.slice(0, 4)" :key="mIdx">
-                                <div class="w-12 h-12 rounded-lg border border-slate-200 overflow-hidden bg-white shrink-0 p-0.5">
+                            <template x-for="(m, mIdx) in activeMediaList" :key="mIdx">
+                                <div 
+                                    @click="selectedPreviewIdx = mIdx"
+                                    class="w-12 h-12 rounded-lg border overflow-hidden bg-white shrink-0 p-0.5 cursor-pointer transition"
+                                    :class="selectedPreviewIdx === mIdx ? 'border-[#0056D2] ring-2 ring-blue-200 shadow-2xs' : 'border-slate-200 hover:border-slate-300'"
+                                >
                                     <img :src="m.url" class="w-full h-full object-contain" />
                                 </div>
                             </template>
                             <button 
                                 type="button" 
-                                @click="currentStep = 2" 
-                                class="w-12 h-12 rounded-lg border border-dashed border-slate-300 hover:border-[#0056D2] flex items-center justify-center text-slate-400 hover:text-[#0056D2] shrink-0 text-lg font-bold cursor-pointer"
+                                @click="triggerImageUpload()" 
+                                class="w-12 h-12 rounded-lg border border-dashed border-slate-300 hover:border-[#0056D2] hover:bg-blue-50/30 flex items-center justify-center text-slate-400 hover:text-[#0056D2] shrink-0 text-lg font-bold cursor-pointer transition"
+                                title="Add another photo"
                             >
                                 +
                             </button>
                         </div>
 
-                        <button 
-                            type="button" 
-                            @click="currentStep = 2"
-                            class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-[#0056D2] flex items-center justify-center space-x-1.5 transition cursor-pointer mt-2"
-                        >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                            <span>Change Images</span>
-                        </button>
-
-                        <div class="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center space-x-2">
-                            <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
-                            <span>Images Uploaded Successfully (<span x-text="activeMediaList.length"></span> Images)</span>
+                        <div class="flex items-center space-x-2 mt-2">
+                            <button 
+                                type="button" 
+                                @click="triggerImageUpload()"
+                                class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-[#0056D2] flex items-center justify-center space-x-1.5 transition cursor-pointer"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                <span>Change / Add Images</span>
+                            </button>
+                            <button 
+                                type="button" 
+                                @click="currentStep = 2"
+                                class="px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-600 transition cursor-pointer"
+                                title="Open Full Gallery Manager"
+                            >
+                                Gallery &rarr;
+                            </button>
                         </div>
+
+                        <template x-if="activeMediaList.length > 0">
+                            <div class="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center space-x-2">
+                                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                                <span>Images Uploaded Successfully (<span x-text="activeMediaList.length"></span> Images)</span>
+                            </div>
+                        </template>
+                        <template x-if="activeMediaList.length === 0">
+                            <div class="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold flex items-center space-x-2">
+                                <span class="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px]">!</span>
+                                <span>Min. 1 image recommended before submitting.</span>
+                            </div>
+                        </template>
                     </div>
                 </div>
 
@@ -701,7 +731,8 @@
                                 <input 
                                     type="text" 
                                     name="simple_barcode" 
-                                    value="{{ old('simple_barcode', $defaultVariant?->barcode ?? '8901234567890') }}"
+                                    value="{{ old('simple_barcode', $defaultVariant?->barcode ?? '') }}"
+                                    placeholder="8901234567890"
                                     class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 font-mono"
                                 />
                             </div>
@@ -1298,6 +1329,12 @@
                 @else
                     <!-- Variable Product Matrix -->
                     <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Configured Variations</span>
+                            <button type="button" @click="variants.push({ name: `${title || 'Product'} - Variant ${variants.length + 1}`, attributes: {}, sku: `${(simpleSku || 'VAR')}-${variants.length + 1}`, mrp: simpleMrp || 999, selling_price: simplePrice || 499, stock: 50, weight_grams: 500, is_active: true }); markDirty()" class="px-3 py-1 rounded-lg bg-blue-50 text-[#0056D2] text-xs font-bold hover:bg-blue-100 transition cursor-pointer">
+                                + Add Variant Row
+                            </button>
+                        </div>
                         <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-2xs">
                             <table class="w-full text-left text-xs">
                                 <thead class="bg-[#F8FAFC] text-[10px] uppercase font-bold text-slate-500">
@@ -1309,6 +1346,7 @@
                                         <th class="p-3">Stock Units</th>
                                         <th class="p-3">Weight (g)</th>
                                         <th class="p-3 text-center">Active</th>
+                                        <th class="p-3 text-right">Delete</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
@@ -1338,6 +1376,9 @@
                                             <td class="p-3 text-center">
                                                 <input type="checkbox" :name="`variants[${vIdx}][is_active]`" value="1" x-model="v.is_active" @change="markDirty()" class="rounded text-[#0056D2] focus:ring-[#0056D2]" />
                                             </td>
+                                            <td class="p-3 text-right">
+                                                <button type="button" @click="variants.splice(vIdx, 1); markDirty()" class="text-rose-500 hover:text-rose-700 font-bold px-2 cursor-pointer">&times;</button>
+                                            </td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -1353,7 +1394,10 @@
         <input type="hidden" name="meta_description" x-model="metaDesc" />
         <input type="hidden" name="is_quick_capable" value="1" />
         <input type="hidden" name="is_cod_allowed" value="1" />
-        <input type="file" id="product-media-input" x-ref="fileInput" name="media[]" multiple accept="image/jpeg,image/png,image/webp,video/mp4" @change="handleFileSelect($event)" class="hidden" />
+        <!-- Dedicated Picker Input for file browsing (cleared after each pick without clearing form data) -->
+        <input type="file" id="picker-media-input" multiple accept="image/jpeg,image/png,image/webp,video/mp4" @change="handleFileSelect($event)" class="hidden" />
+        <!-- Form Payload Holder (synced from Alpine mediaFiles on change & before submit) -->
+        <input type="file" id="product-media-input" name="media[]" multiple accept="image/jpeg,image/png,image/webp,video/mp4" class="hidden" />
 
         <!-- ============================================================== -->
         <!-- BOTTOM STICKY ACTION BAR (Pixel-Perfect Reference Match)       -->
@@ -1379,7 +1423,7 @@
                     </a>
                 </div>
 
-                <!-- Right: Save as Draft, Preview Listing, Save & Go Next / Submit for Approval -->
+                <!-- Right: Save as Draft, Preview Listing, Save & Next / Submit for Approval -->
                 <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
                     <!-- Save as Draft (White button with blue border/text) -->
                     @if(in_array($product->status->value, ['draft', 'rejected'], true))
@@ -1406,17 +1450,18 @@
                     </button>
 
                     <!-- Next Step Button (when step < 6) -->
-                    <button 
-                        type="button" 
-                        x-show="currentStep < 6"
-                        @click="nextStep()"
-                        class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
-                    >
-                        <span>Save &amp; Go Next &rarr;</span>
-                    </button>
+                    <template x-if="currentStep < 6">
+                        <button 
+                            type="button" 
+                            @click="nextStep()"
+                            class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
+                        >
+                            <span>Save &amp; Next &rarr;</span>
+                        </button>
+                    </template>
 
                     <!-- Save Changes / Submit Button (when step === 6) -->
-                    <template x-if="currentStep === 6">
+                    <template x-if="currentStep >= 6">
                         <div>
                             @if(in_array($product->status->value, ['draft', 'rejected'], true))
                                 <button 
@@ -1488,9 +1533,9 @@ function sellerProductWizard(config) {
         metaDesc: config.metaDesc || '',
         submitAction: 'save_changes',
         simpleSku: config.initialSku || '',
-        simpleMrp: config.initialMrp || 999,
-        simplePrice: config.initialPrice || 499,
-        simpleStock: config.initialStock || 100,
+        simpleMrp: (config.initialMrp !== undefined && config.initialMrp !== null && config.initialMrp !== '') ? config.initialMrp : '',
+        simplePrice: (config.initialPrice !== undefined && config.initialPrice !== null && config.initialPrice !== '') ? config.initialPrice : '',
+        simpleStock: (config.initialStock !== undefined && config.initialStock !== null && config.initialStock !== '') ? config.initialStock : '',
         policyType: config.policyType || 'return_refund',
         policyWindow: config.policyWindow !== undefined ? config.policyWindow : 7,
         shippingPaidBy: config.shippingPaidBy || 'seller',
@@ -1502,7 +1547,18 @@ function sellerProductWizard(config) {
         existingMedia: config.initialExistingMedia || [],
         deletedMediaIds: [],
         mediaFiles: [], // new uploads
+        selectedPreviewIdx: 0,
         previewModalUrl: null,
+
+        triggerImageUpload() {
+            const picker = document.getElementById('picker-media-input');
+            if (picker) {
+                picker.click();
+            } else {
+                const input = document.getElementById('product-media-input');
+                if (input) input.click();
+            }
+        },
 
         get activeMediaList() {
             const existingFiltered = this.existingMedia.filter(m => !this.deletedMediaIds.includes(m.id));
@@ -1641,19 +1697,25 @@ function sellerProductWizard(config) {
 
         handleFileSelect(event) {
             const files = Array.from(event.target.files || []);
-            this.addFiles(files);
+            if (files.length > 0) {
+                this.addFiles(files);
+            }
+            try { event.target.value = ''; } catch(e) {}
         },
 
         handleDrop(event) {
-            const files = Array.from(event.dataTransfer.files || []);
-            this.addFiles(files);
+            const files = Array.from(event.dataTransfer?.files || []);
+            if (files.length > 0) {
+                this.addFiles(files);
+            }
         },
 
         addFiles(newFiles) {
+            const updated = [...this.mediaFiles];
             newFiles.forEach(file => {
                 const isVideo = file.type.startsWith('video/');
                 const url = URL.createObjectURL(file);
-                this.mediaFiles.push({
+                updated.push({
                     file: file,
                     url: url,
                     name: file.name,
@@ -1662,22 +1724,27 @@ function sellerProductWizard(config) {
                     isExisting: false
                 });
             });
+            this.mediaFiles = updated;
+            this.selectedPreviewIdx = 0;
             this.syncFileInput();
             this.markDirty();
         },
 
         removeOrDeleteMedia(mediaItem, index) {
             if (mediaItem.isExisting) {
-                this.deletedMediaIds.push(mediaItem.id);
+                this.deletedMediaIds = [...this.deletedMediaIds, mediaItem.id];
             } else {
                 const newIdx = this.mediaFiles.findIndex(m => m === mediaItem);
                 if (newIdx > -1) {
                     if (this.mediaFiles[newIdx].url) {
                         URL.revokeObjectURL(this.mediaFiles[newIdx].url);
                     }
-                    this.mediaFiles.splice(newIdx, 1);
+                    this.mediaFiles = this.mediaFiles.filter((_, i) => i !== newIdx);
                     this.syncFileInput();
                 }
+            }
+            if (this.selectedPreviewIdx >= this.activeMediaList.length) {
+                this.selectedPreviewIdx = Math.max(0, this.activeMediaList.length - 1);
             }
             this.markDirty();
         },
@@ -1728,6 +1795,11 @@ function sellerProductWizard(config) {
 
         submitForm(action) {
             this.submitAction = action;
+            const actionInput = document.getElementById('submit-action-input-edit');
+            if (actionInput) {
+                actionInput.value = action;
+            }
+            this.syncFileInput();
             const form = document.getElementById('product-form');
             if (form) {
                 if (typeof form.requestSubmit === 'function') {
@@ -1739,6 +1811,11 @@ function sellerProductWizard(config) {
         },
 
         handleFormSubmit(event) {
+            const actionInput = document.getElementById('submit-action-input-edit');
+            if (actionInput && this.submitAction) {
+                actionInput.value = this.submitAction;
+            }
+            this.syncFileInput();
             this.isSubmitting = true;
             return true;
         }

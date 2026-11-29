@@ -22,7 +22,7 @@
 
     <!-- Controls Filter Strip -->
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
-        <!-- Tab Selector (Omnichannel Reporting Pillars) -->
+        <!-- Tab Selector (Marketplace Reporting Pillars) -->
         <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-4">
             @foreach([
                 'sales' => ['label' => 'Sales Performance', 'icon' => '📈'],

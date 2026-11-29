@@ -1328,7 +1328,7 @@
                     <ul class="space-y-2 text-xs">
                         <li><a href="{{ route('seller.dashboard') }}" class="hover:text-white transition">Seller Hub & Portal</a></li>
                         <li><a href="{{ route('seller.store.edit') }}" class="hover:text-white transition">Launch Digital Storefront</a></li>
-                        <li><a href="{{ route('seller.inventory.index') }}" class="hover:text-white transition">Omnichannel Inventory</a></li>
+                        <li><a href="{{ route('seller.inventory.index') }}" class="hover:text-white transition">Store Inventory</a></li>
                     </ul>
                 </div>
 

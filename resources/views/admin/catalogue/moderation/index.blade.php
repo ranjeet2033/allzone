@@ -56,7 +56,7 @@
             <x-stat-card 
                 label="Total Active SKUs" 
                 :value="number_format($stats['total_active'])" 
-                change="Live Omnichannel" 
+                change="Live Marketplace" 
                 changeType="up" 
                 color="primary"
             />

@@ -20,14 +20,14 @@
     title: @js(old('title', '')),
     shortDesc: @js(old('short_desc', '')),
     description: @js(old('description', '')),
-    categoryId: @js(old('category_id', $categories[0]['id'] ?? '')),
+    categoryId: @js(old('category_id', '')),
     brandId: @js(old('brand_id', '')),
     metaTitle: @js(old('meta_title', '')),
     metaDesc: @js(old('meta_description', '')),
     initialSku: @js(old('simple_sku', '')),
-    initialMrp: {{ old('simple_mrp') !== null ? (float) old('simple_mrp') : 999 }},
-    initialPrice: {{ old('simple_selling_price') !== null ? (float) old('simple_selling_price') : 499 }},
-    initialStock: {{ old('simple_stock') !== null ? (int) old('simple_stock') : 100 }},
+    initialMrp: @js(old('simple_mrp', '')),
+    initialPrice: @js(old('simple_selling_price', '')),
+    initialStock: @js(old('simple_stock', '')),
     policyType: @js(old('return_policy_type', old('is_returnable') === '0' ? 'no_returns' : 'return_refund')),
     policyWindow: {{ old('return_window_days') !== null ? (int) old('return_window_days') : ((int) setting('return_window_days', 2)) }},
     shippingPaidBy: @js(old('return_shipping_paid_by', (string) setting('default_return_shipping_paid_by', 'seller'))),
@@ -71,17 +71,24 @@
         <div class="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-blue-400/20 blur-2xl pointer-events-none"></div>
     </div>
 
+    <!-- Mobile Step Indicator Header (Visible only on mobile) -->
+    <div class="sm:hidden bg-white rounded-xl border border-slate-200 p-3 shadow-2xs flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+            <span class="w-6 h-6 rounded-full bg-[#0056D2] text-white flex items-center justify-center font-bold text-xs" x-text="currentStep"></span>
+            <div>
+                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Step <span x-text="currentStep"></span> of 6</div>
+                <div class="text-xs font-black text-slate-800" x-text="['Select Category', 'Image Addition', 'Price, Stock & Shipping', 'Product Description', 'Additional Description', 'Variant Addition'][currentStep - 1]"></div>
+            </div>
+        </div>
+        <div class="flex items-center space-x-1">
+            <template x-for="i in 6" :key="i">
+                <div class="w-2 h-2 rounded-full transition-all" :class="i === currentStep ? 'bg-[#0056D2] w-5' : (i < currentStep ? 'bg-emerald-500' : 'bg-slate-200')"></div>
+            </template>
+        </div>
+    </div>
+
     <!-- 6-Step Horizontal Progress Stepper (Pixel-Perfect Reference Match) -->
     <div class="bg-white rounded-2xl border border-slate-200/90 px-4 py-4 shadow-2xs overflow-x-auto">
-        <!-- Mobile Step Indicator Header (< sm) -->
-        <div class="sm:hidden mb-2.5 flex items-center justify-between pb-2 border-b border-slate-100">
-            <div class="flex items-center space-x-2">
-                <span class="w-6 h-6 rounded-full bg-[#0056D2] text-white flex items-center justify-center text-xs font-black" x-text="currentStep"></span>
-                <span class="text-xs font-extrabold text-slate-800" x-text="['', 'Select Category', 'Image Addition', 'Price, Stock & Shipping', 'Product Description', 'Additional Description', 'Variant Addition'][currentStep]"></span>
-            </div>
-            <span class="text-[10px] font-bold text-slate-400">Step <span x-text="currentStep"></span>/6</span>
-        </div>
-
         <div class="flex items-center justify-between min-w-[760px] gap-2 text-xs">
             @foreach([
                 ['num' => 1, 'label' => 'Select Category'],
@@ -152,7 +159,7 @@
         class="space-y-6 pb-24"
     >
         @csrf
-        <input type="hidden" name="submit_action" x-model="submitAction" value="save_draft" />
+        <input type="hidden" name="submit_action" id="submit-action-input" :value="submitAction" />
 
         <!-- ============================================================== -->
         <!-- STEP 1: SELECT CATEGORY & BASIC PRODUCT DETAILS (Images 1 & 5) -->
@@ -282,7 +289,7 @@
                                     type="text" 
                                     name="title" 
                                     x-model="title"
-                                    @input="markDirty(); delete stepErrors.title"
+                                    @input="markDirty(); delete stepErrors.title; if (!skuManuallyEdited) generateAutoSku();"
                                     maxlength="200"
                                     placeholder="Enter Product Title... e.g. Musical Tumbling Monkey Toy with Voice Response"
                                     required
@@ -303,7 +310,7 @@
                                     <label class="block text-xs font-bold text-slate-700">
                                         Seller SKU ID <span class="text-rose-500">*</span>
                                     </label>
-                                    <button type="button" @click="suggestSkuAction(); delete stepErrors.sku" class="text-[11px] text-[#0056D2] font-bold hover:underline cursor-pointer">
+                                    <button type="button" @click="skuManuallyEdited = false; generateAutoSku(); delete stepErrors.sku" class="text-[11px] text-[#0056D2] font-bold hover:underline cursor-pointer">
                                         Auto Generate
                                     </button>
                                 </div>
@@ -312,8 +319,8 @@
                                         type="text" 
                                         name="simple_sku" 
                                         x-model="simpleSku"
-                                        @input="markDirty(); delete stepErrors.sku; checkSkuLive()"
-                                        placeholder="Enter SKU ID... e.g. OXM-001" 
+                                        @input="markDirty(); skuManuallyEdited = true; delete stepErrors.sku; checkSkuLive()"
+                                        placeholder="e.g. OXM-001" 
                                         required
                                         class="w-full p-2.5 text-xs rounded-xl uppercase font-mono bg-white border text-slate-900 font-bold focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
                                         :class="stepErrors.sku ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/40' : 'border-slate-200'"
@@ -341,7 +348,7 @@
                                 <div class="flex flex-wrap items-center gap-3">
                                     <!-- Drag & Drop / Upload Trigger Box -->
                                     <div 
-                                        @click="$refs.fileInput.click()"
+                                        @click="triggerImageUpload()"
                                         @dragover.prevent="isDragging = true"
                                         @dragleave.prevent="isDragging = false"
                                         @drop.prevent="isDragging = false; handleDrop($event)"
@@ -359,7 +366,7 @@
                                     <!-- Uploaded Thumbnails Preview Row -->
                                     <template x-for="(m, mIdx) in mediaFiles" :key="mIdx">
                                         <div class="relative w-28 h-32 rounded-xl border border-slate-200 overflow-hidden bg-white shadow-2xs group flex flex-col items-center justify-center p-1.5">
-                                            <img :src="m.url" class="w-full h-24 object-contain" />
+                                            <img :src="m.url" class="w-full h-24 object-contain cursor-pointer" @click="openPreview(m.url)" />
                                             <button 
                                                 type="button" 
                                                 @click="removeMedia(mIdx)"
@@ -374,7 +381,7 @@
                                     <!-- Add More Button -->
                                     <button 
                                         type="button"
-                                        @click="$refs.fileInput.click()"
+                                        @click="triggerImageUpload()"
                                         class="w-24 h-32 rounded-xl border border-dashed border-slate-300 hover:border-[#0056D2] hover:bg-blue-50/30 flex flex-col items-center justify-center text-slate-500 hover:text-[#0056D2] transition cursor-pointer"
                                     >
                                         <span class="text-xl font-bold">+</span>
@@ -410,7 +417,7 @@
                     @dragover.prevent="isDragging = true"
                     @dragleave.prevent="isDragging = false"
                     @drop.prevent="isDragging = false; handleDrop($event)"
-                    @click="$refs.fileInput.click()"
+                    @click="triggerImageUpload()"
                 >
                     <div class="w-12 h-12 mx-auto rounded-full bg-blue-100 text-[#0056D2] flex items-center justify-center mb-3">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
@@ -456,7 +463,7 @@
         <!-- STEP 3: PRICE, STOCK & SHIPPING INFORMATION (Image 2)          -->
         <!-- ============================================================== -->
         <div x-show="currentStep === 3" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <!-- Left: Product Image Preview (Matching Image 2) -->
                 <div class="lg:col-span-4 space-y-4">
                     <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
@@ -470,45 +477,69 @@
                         <!-- Main Preview Card -->
                         <div class="relative rounded-2xl border border-slate-100 bg-[#F8FAFC] aspect-square flex items-center justify-center p-4 overflow-hidden mb-3">
                             <template x-if="mediaFiles.length > 0">
-                                <img :src="mediaFiles[0].url" class="w-full h-full object-contain" />
+                                <img :src="(mediaFiles[selectedPreviewIdx] || mediaFiles[0]).url" class="w-full h-full object-contain cursor-pointer" @click="openPreview((mediaFiles[selectedPreviewIdx] || mediaFiles[0]).url)" />
                             </template>
                             <template x-if="mediaFiles.length === 0">
-                                <div class="text-center text-slate-400">
-                                    <svg class="w-12 h-12 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                    <span class="text-xs font-semibold">No images added yet</span>
+                                <div class="text-center text-slate-400 cursor-pointer p-4 group" @click="triggerImageUpload()">
+                                    <svg class="w-12 h-12 mx-auto text-slate-300 group-hover:text-[#0056D2] mb-2 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    <span class="text-xs font-semibold block">No images added yet</span>
+                                    <span class="mt-1.5 inline-flex items-center text-[11px] font-bold text-[#0056D2] bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-lg transition">+ Upload Photos</span>
                                 </div>
                             </template>
                         </div>
 
                         <!-- Thumbnails Row -->
                         <div class="flex items-center space-x-2 overflow-x-auto pb-2">
-                            <template x-for="(m, mIdx) in mediaFiles.slice(0, 4)" :key="mIdx">
-                                <div class="w-12 h-12 rounded-lg border border-slate-200 overflow-hidden bg-white shrink-0 p-0.5">
+                            <template x-for="(m, mIdx) in mediaFiles" :key="mIdx">
+                                <div 
+                                    @click="selectedPreviewIdx = mIdx"
+                                    class="w-12 h-12 rounded-lg border overflow-hidden bg-white shrink-0 p-0.5 cursor-pointer transition"
+                                    :class="selectedPreviewIdx === mIdx ? 'border-[#0056D2] ring-2 ring-blue-200 shadow-2xs' : 'border-slate-200 hover:border-slate-300'"
+                                >
                                     <img :src="m.url" class="w-full h-full object-contain" />
                                 </div>
                             </template>
                             <button 
                                 type="button" 
-                                @click="currentStep = 2" 
-                                class="w-12 h-12 rounded-lg border border-dashed border-slate-300 hover:border-[#0056D2] flex items-center justify-center text-slate-400 hover:text-[#0056D2] shrink-0 text-lg font-bold"
+                                @click="triggerImageUpload()" 
+                                class="w-12 h-12 rounded-lg border border-dashed border-slate-300 hover:border-[#0056D2] hover:bg-blue-50/30 flex items-center justify-center text-slate-400 hover:text-[#0056D2] shrink-0 text-lg font-bold transition cursor-pointer"
+                                title="Add another photo"
                             >
                                 +
                             </button>
                         </div>
 
-                        <button 
-                            type="button" 
-                            @click="currentStep = 2"
-                            class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-[#0056D2] flex items-center justify-center space-x-1.5 transition cursor-pointer mt-2"
-                        >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                            <span>Change Images</span>
-                        </button>
-
-                        <div class="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center space-x-2">
-                            <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
-                            <span>Images Uploaded Successfully (<span x-text="mediaFiles.length"></span> Images)</span>
+                        <div class="flex items-center space-x-2 mt-2">
+                            <button 
+                                type="button" 
+                                @click="triggerImageUpload()"
+                                class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-[#0056D2] flex items-center justify-center space-x-1.5 transition cursor-pointer"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                <span>Change / Add Images</span>
+                            </button>
+                            <button 
+                                type="button" 
+                                @click="currentStep = 2"
+                                class="px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-600 transition cursor-pointer"
+                                title="Open Full Gallery Manager"
+                            >
+                                Gallery &rarr;
+                            </button>
                         </div>
+
+                        <template x-if="mediaFiles.length > 0">
+                            <div class="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center space-x-2">
+                                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                                <span>Images Uploaded Successfully (<span x-text="mediaFiles.length"></span> Images)</span>
+                            </div>
+                        </template>
+                        <template x-if="mediaFiles.length === 0">
+                            <div class="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold flex items-center space-x-2">
+                                <span class="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px]">!</span>
+                                <span>Min. 1 image recommended before submitting.</span>
+                            </div>
+                        </template>
                     </div>
                 </div>
 
@@ -574,6 +605,7 @@
                                         type="text" 
                                         readonly 
                                         :value="discountPercent"
+                                        placeholder="0"
                                         class="w-full pr-8 pl-3 py-2.5 text-xs rounded-xl font-bold bg-[#F8FAFC] border border-slate-200 text-emerald-600"
                                     />
                                     <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 font-bold text-xs">%</span>
@@ -615,6 +647,7 @@
                             </div>
                         </div>
 
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <!-- SKU Display -->
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">
@@ -625,6 +658,20 @@
                                     readonly 
                                     :value="simpleSku" 
                                     class="w-full p-2.5 text-xs rounded-xl font-mono bg-[#F8FAFC] border border-slate-200 text-slate-800 font-bold"
+                                />
+                            </div>
+
+                            <!-- Barcode -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    Barcode / EAN
+                                </label>
+                                <input 
+                                    type="text" 
+                                    name="simple_barcode" 
+                                    value="{{ old('simple_barcode', '') }}"
+                                    placeholder="8901234567890"
+                                    class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 font-mono"
                                 />
                             </div>
                         </div>
@@ -638,7 +685,7 @@
                                 <input 
                                     type="text" 
                                     name="hsn_code" 
-                                    value="{{ old('hsn_code', '950300') }}"
+                                    value="{{ old('hsn_code', '') }}"
                                     placeholder="e.g. 950300" 
                                     class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 font-mono"
                                 />
@@ -674,28 +721,28 @@
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Package Length</label>
                                 <div class="relative">
-                                    <input type="number" step="0.1" name="simple_length" value="{{ old('simple_length', 15) }}" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
+                                    <input type="number" step="0.1" name="simple_length" value="{{ old('simple_length', '') }}" placeholder="15" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
                                     <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 text-xs">cm</span>
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Package Width</label>
                                 <div class="relative">
-                                    <input type="number" step="0.1" name="simple_width" value="{{ old('simple_width', 10) }}" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
+                                    <input type="number" step="0.1" name="simple_width" value="{{ old('simple_width', '') }}" placeholder="10" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
                                     <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 text-xs">cm</span>
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Package Height</label>
                                 <div class="relative">
-                                    <input type="number" step="0.1" name="simple_height" value="{{ old('simple_height', 5) }}" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
+                                    <input type="number" step="0.1" name="simple_height" value="{{ old('simple_height', '') }}" placeholder="5" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
                                     <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 text-xs">cm</span>
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Package Weight</label>
                                 <div class="relative">
-                                    <input type="number" step="0.01" name="simple_weight_grams" value="{{ old('simple_weight_grams', 500) }}" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
+                                    <input type="number" step="0.01" name="simple_weight_grams" value="{{ old('simple_weight_grams', '') }}" placeholder="500" class="w-full pr-8 p-2 text-xs rounded-xl border border-slate-200 font-bold" />
                                     <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 text-xs">g</span>
                                 </div>
                             </div>
@@ -943,7 +990,7 @@
                                 x-model="shortDesc" 
                                 @input="markDirty()" 
                                 maxlength="200" 
-                                placeholder="A fun musical toy for kids with clapping and high-five features."
+                                placeholder="e.g. Premium wireless noise-canceling headphones with 30-hour battery life and fast charging."
                                 class="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-white font-medium focus:border-[#0056D2]"
                             />
                         </div>
@@ -989,22 +1036,9 @@
                                     Key Features <span class="text-[10px] text-slate-400 font-normal">(Separate with comma)</span>
                                 </label>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Music</span>
-                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Clapping</span>
-                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Tumbling</span>
-                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Talking</span>
-                                    <button type="button" class="px-2.5 py-1 rounded-full border border-dashed border-slate-300 text-slate-500 hover:text-[#0056D2] text-xs font-bold">+</button>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                                    Product Specifications <span class="text-[10px] text-slate-400 font-normal">(Separate with comma)</span>
-                                </label>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Plastic</span>
-                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Battery Operated</span>
-                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Safe for Kids</span>
+                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Premium Quality</span>
+                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Durable Build</span>
+                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Authentic Brand</span>
                                     <button type="button" class="px-2.5 py-1 rounded-full border border-dashed border-slate-300 text-slate-500 hover:text-[#0056D2] text-xs font-bold">+</button>
                                 </div>
                             </div>
@@ -1055,30 +1089,30 @@
                             <!-- Stars & Reviews -->
                             <div class="flex items-center space-x-1.5 mt-2 text-left">
                                 <span class="text-amber-400 text-xs">★★★★★</span>
-                                <span class="text-xs font-bold text-slate-800">4.3</span>
-                                <span class="text-[11px] text-slate-400">(1,245 reviews)</span>
+                                <span class="text-xs font-bold text-slate-800">4.5</span>
+                                <span class="text-[11px] text-slate-400">(Customer Verified)</span>
                             </div>
 
                             <!-- Selling Price & Discount -->
                             <div class="flex items-baseline space-x-2 mt-2 text-left">
-                                <span class="text-base font-black text-[#0056D2]">₹<span x-text="simplePrice || 499"></span></span>
-                                <span class="text-xs text-slate-400 line-through">₹<span x-text="simpleMrp || 999"></span></span>
-                                <span class="text-[10px] font-bold text-emerald-600" x-text="`${discountPercent}% OFF`"></span>
+                                <span class="text-base font-black text-[#0056D2]">₹<span x-text="simplePrice || ''"></span></span>
+                                <span class="text-xs text-slate-400 line-through" x-show="simpleMrp">₹<span x-text="simpleMrp"></span></span>
+                                <span class="text-[10px] font-bold text-emerald-600" x-show="discountPercent" x-text="`${discountPercent}% OFF`"></span>
                             </div>
 
                             <!-- Green Check Benefits -->
                             <div class="mt-3 space-y-1.5 text-left text-xs font-semibold text-slate-700">
                                 <div class="flex items-center space-x-1.5">
                                     <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
-                                    <span>Fun Musical Toy for Kids</span>
+                                    <span>Genuine Brand Authenticity</span>
                                 </div>
                                 <div class="flex items-center space-x-1.5">
                                     <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
-                                    <span>Clapping &amp; High-Five Features</span>
+                                    <span>Safe Packaging &amp; Fast Dispatch</span>
                                 </div>
                                 <div class="flex items-center space-x-1.5">
                                     <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
-                                    <span>Safe &amp; Durable Material</span>
+                                    <span x-text="policyType === 'no_returns' ? 'Non-Returnable Final Sale' : (policyWindow + '-Day Easy Return/Exchange')"></span>
                                 </div>
                             </div>
                         </div>
@@ -1099,12 +1133,8 @@
 
                         <div class="space-y-2 text-xs">
                             <div>
-                                <span class="text-slate-400 block text-[10px] font-bold">Main Category</span>
-                                <span class="font-bold text-slate-800" x-text="selectedCategoryName || 'Toys & Baby'"></span>
-                            </div>
-                            <div>
-                                <span class="text-slate-400 block text-[10px] font-bold">Subcategory</span>
-                                <span class="font-bold text-slate-800">Musical Toys</span>
+                                <span class="text-slate-400 block text-[10px] font-bold">Category</span>
+                                <span class="font-bold text-slate-800" x-text="selectedCategoryName || 'Assigned Category'"></span>
                             </div>
                             <div>
                                 <span class="text-slate-400 block text-[10px] font-bold">Product Name / Title</span>
@@ -1119,8 +1149,8 @@
                         <div class="pt-3 border-t border-slate-100">
                             <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center justify-between">
                                 <div>
-                                    <span class="block">✓ Selected Category</span>
-                                    <span class="text-[10px] text-emerald-600 font-normal" x-text="selectedCategoryName || 'Toys & Baby'"></span>
+                                    <span class="block">✓ Assigned Category</span>
+                                    <span class="text-[10px] text-emerald-600 font-normal" x-text="selectedCategoryName || 'Assigned'"></span>
                                 </div>
                                 <button type="button" @click="currentStep = 1" class="text-[10px] text-[#0056D2] underline font-bold cursor-pointer">
                                     Change
@@ -1138,34 +1168,37 @@
                             <span>Additional Description &amp; Technical Attributes</span>
                         </div>
 
-                        <!-- 1. Product Details Subsection -->
+                        <!-- Dynamic Technical Specifications -->
                         <div class="space-y-3">
                             <h4 class="text-xs font-black text-[#0056D2] uppercase tracking-wider flex items-center space-x-1.5">
                                 <span class="w-5 h-5 rounded-md bg-[#0056D2] text-white flex items-center justify-center text-[10px]">1</span>
-                                <span>Product Details</span>
+                                <span>Technical Specifications Matrix</span>
                             </h4>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Maximum Age</label>
-                                    <input type="text" placeholder="36 Month" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
+                            
+                            <template x-for="(spec, sIdx) in specifications" :key="sIdx">
+                                <div class="flex items-center space-x-2">
+                                    <input type="text" :name="`specifications[${sIdx}][group]`" x-model="spec.group" placeholder="Group (e.g. General)" @input="markDirty()" class="w-1/4 p-2 text-xs rounded-xl border border-slate-200 bg-white" />
+                                    <input type="text" :name="`specifications[${sIdx}][key]`" x-model="spec.key" placeholder="Key (e.g. Warranty)" @input="markDirty()" class="w-1/3 p-2 text-xs rounded-xl border border-slate-200 bg-white" />
+                                    <input type="text" :name="`specifications[${sIdx}][value]`" x-model="spec.value" placeholder="Value (e.g. 1 Year Warranty)" @input="markDirty()" class="w-1/2 p-2 text-xs rounded-xl border border-slate-200 bg-white" />
+                                    <button type="button" @click="specifications.splice(sIdx, 1); markDirty()" class="text-rose-500 hover:text-rose-700 font-bold px-2 cursor-pointer">&times;</button>
                                 </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">EAN / UPC / Barcode</label>
-                                    <input type="text" name="simple_barcode" value="{{ old('simple_barcode', '8901234567890') }}" placeholder="8901234567890" class="w-full p-2 text-xs rounded-xl border border-slate-200 font-mono" />
-                                </div>
-                            </div>
+                            </template>
+
+                            <button type="button" @click="specifications.push({ group: 'General', key: '', value: '' }); markDirty()" class="px-3 py-1.5 rounded-xl border border-dashed border-slate-300 text-xs font-bold text-[#0056D2] hover:bg-blue-50 transition cursor-pointer">
+                                + Add Specification Row
+                            </button>
                         </div>
 
-                        <!-- 2. Power Requirements Subsection (Image 3) -->
+                        <!-- 2. Power & Details Subsection (Image 3) -->
                         <div class="space-y-3 pt-3 border-t border-slate-100">
                             <h4 class="text-xs font-black text-[#0056D2] uppercase tracking-wider flex items-center space-x-1.5">
                                 <span class="w-5 h-5 rounded-md bg-[#0056D2] text-white flex items-center justify-center text-[10px]">2</span>
-                                <span>Power Requirements</span>
+                                <span>General &amp; Power Requirements</span>
                             </h4>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Powered By</label>
-                                    <input type="text" placeholder="AAA Battery" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
+                                    <input type="text" placeholder="Battery / AC Power" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Rechargeable</label>
@@ -1177,46 +1210,11 @@
                             </div>
                         </div>
 
-                        <!-- 3. Dimensions Subsection (Image 3) -->
+                        <!-- 3. Warranty Subsection (Image 3) -->
                         <div class="space-y-3 pt-3 border-t border-slate-100">
                             <h4 class="text-xs font-black text-[#0056D2] uppercase tracking-wider flex items-center space-x-1.5">
                                 <span class="w-5 h-5 rounded-md bg-[#0056D2] text-white flex items-center justify-center text-[10px]">3</span>
-                                <span>Dimensions</span>
-                            </h4>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Depth (inch)</label>
-                                    <input type="number" step="0.1" value="4" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Box Width (cm)</label>
-                                    <input type="number" step="0.1" value="15" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Box Depth (cm)</label>
-                                    <input type="number" step="0.1" value="10" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Box Weight (g)</label>
-                                    <input type="number" step="1" value="500" class="w-full p-2 text-xs rounded-xl border border-slate-200" />
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 4. Additional Features Subsection (Image 3) -->
-                        <div class="space-y-2 pt-3 border-t border-slate-100">
-                            <h4 class="text-xs font-black text-[#0056D2] uppercase tracking-wider flex items-center space-x-1.5">
-                                <span class="w-5 h-5 rounded-md bg-[#0056D2] text-white flex items-center justify-center text-[10px]">4</span>
-                                <span>Additional Features</span>
-                            </h4>
-                            <textarea rows="3" placeholder="Enter other special features..." class="w-full p-2.5 text-xs rounded-xl border border-slate-200"></textarea>
-                        </div>
-
-                        <!-- 5. Warranty Subsection (Image 3) -->
-                        <div class="space-y-3 pt-3 border-t border-slate-100">
-                            <h4 class="text-xs font-black text-[#0056D2] uppercase tracking-wider flex items-center space-x-1.5">
-                                <span class="w-5 h-5 rounded-md bg-[#0056D2] text-white flex items-center justify-center text-[10px]">5</span>
-                                <span>Warranty</span>
+                                <span>Warranty &amp; Service</span>
                             </h4>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
@@ -1322,36 +1320,44 @@
                                 <table class="w-full text-left text-xs">
                                     <thead class="bg-[#F8FAFC] text-[10px] uppercase font-bold text-slate-500">
                                         <tr>
-                                            <th class="p-2.5">Variant Combination</th>
-                                            <th class="p-2.5">SKU *</th>
-                                            <th class="p-2.5">MRP (₹) *</th>
-                                            <th class="p-2.5">Selling Price (₹) *</th>
-                                            <th class="p-2.5">Stock</th>
-                                            <th class="p-2.5 text-right">&times;</th>
+                                            <th class="p-3">Variant Combination</th>
+                                            <th class="p-3">SKU *</th>
+                                            <th class="p-3">MRP (₹) *</th>
+                                            <th class="p-3">Selling Price (₹) *</th>
+                                            <th class="p-3">Stock Units</th>
+                                            <th class="p-3">Weight (g)</th>
+                                            <th class="p-3 text-center">Active</th>
+                                            <th class="p-3 text-right">Delete</th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-100">
                                         <template x-for="(v, vIdx) in variants" :key="vIdx">
                                             <tr class="hover:bg-slate-50 transition">
-                                                <td class="p-2.5 font-bold text-slate-900 whitespace-nowrap">
+                                                <td class="p-3 font-bold text-slate-900 whitespace-nowrap">
                                                     <span x-text="v.name"></span>
                                                     <input type="hidden" :name="`variants[${vIdx}][name]`" :value="v.name" />
                                                     <input type="hidden" :name="`variants[${vIdx}][attributes]`" :value="JSON.stringify(v.attributes)" />
                                                 </td>
-                                                <td class="p-2.5">
-                                                    <input type="text" :name="`variants[${vIdx}][sku]`" x-model="v.sku" required class="w-28 p-1 text-xs font-mono uppercase rounded border border-slate-200 bg-white" />
+                                                <td class="p-3">
+                                                    <input type="text" :name="`variants[${vIdx}][sku]`" x-model="v.sku" required class="w-28 p-1.5 text-xs font-mono uppercase rounded-lg border border-slate-200 bg-white" />
                                                 </td>
-                                                <td class="p-2.5">
-                                                    <input type="number" step="0.01" :name="`variants[${vIdx}][mrp]`" x-model="v.mrp" required class="w-20 p-1 text-xs font-mono rounded border border-slate-200 bg-white" />
+                                                <td class="p-3">
+                                                    <input type="number" step="0.01" :name="`variants[${vIdx}][mrp]`" x-model="v.mrp" required class="w-20 p-1.5 text-xs font-mono rounded-lg border border-slate-200 bg-white" />
                                                 </td>
-                                                <td class="p-2.5">
-                                                    <input type="number" step="0.01" :name="`variants[${vIdx}][selling_price]`" x-model="v.selling_price" required class="w-20 p-1 text-xs font-mono rounded border bg-white" />
+                                                <td class="p-3">
+                                                    <input type="number" step="0.01" :name="`variants[${vIdx}][selling_price]`" x-model="v.selling_price" required class="w-20 p-1.5 text-xs font-mono rounded-lg border border-slate-200 bg-white text-[#0056D2] font-bold" />
                                                 </td>
-                                                <td class="p-2.5">
-                                                    <input type="number" step="1" :name="`variants[${vIdx}][stock]`" x-model="v.stock" class="w-16 p-1 text-xs font-mono rounded border border-slate-200 bg-white" />
+                                                <td class="p-3">
+                                                    <input type="number" step="1" :name="`variants[${vIdx}][stock]`" x-model="v.stock" class="w-16 p-1.5 text-xs font-mono rounded-lg border border-slate-200 bg-white" />
                                                 </td>
-                                                <td class="p-2.5 text-right">
-                                                    <button type="button" @click="variants.splice(vIdx, 1); markDirty()" class="text-rose-500 hover:text-rose-700 font-bold">&times;</button>
+                                                <td class="p-3">
+                                                    <input type="number" step="1" :name="`variants[${vIdx}][weight_grams]`" x-model="v.weight_grams" class="w-16 p-1.5 text-xs font-mono rounded-lg border border-slate-200 bg-white" />
+                                                </td>
+                                                <td class="p-3 text-center">
+                                                    <input type="checkbox" :name="`variants[${vIdx}][is_active]`" value="1" x-model="v.is_active" @change="markDirty()" class="rounded text-[#0056D2] focus:ring-[#0056D2]" />
+                                                </td>
+                                                <td class="p-3 text-right">
+                                                    <button type="button" @click="variants.splice(vIdx, 1); markDirty()" class="text-rose-500 hover:text-rose-700 font-bold px-2 cursor-pointer">&times;</button>
                                                 </td>
                                             </tr>
                                         </template>
@@ -1369,7 +1375,10 @@
         <input type="hidden" name="meta_description" x-model="metaDesc" />
         <input type="hidden" name="is_quick_capable" value="1" />
         <input type="hidden" name="is_cod_allowed" value="1" />
-        <input type="file" id="product-media-input" x-ref="fileInput" name="media[]" multiple accept="image/jpeg,image/png,image/webp,video/mp4" @change="handleFileSelect($event)" class="hidden" />
+        <!-- Dedicated Picker Input for file browsing (cleared after each pick without clearing form data) -->
+        <input type="file" id="picker-media-input" multiple accept="image/jpeg,image/png,image/webp,video/mp4" @change="handleFileSelect($event)" class="hidden" />
+        <!-- Form Payload Holder (synced from Alpine mediaFiles on change & before submit) -->
+        <input type="file" id="product-media-input" name="media[]" multiple accept="image/jpeg,image/png,image/webp,video/mp4" class="hidden" />
 
         <!-- ============================================================== -->
         <!-- BOTTOM STICKY ACTION BAR (Pixel-Perfect Reference Match)       -->
@@ -1395,7 +1404,7 @@
                     </a>
                 </div>
 
-                <!-- Right: Save as Draft, Preview Listing, Save & Go Next / Submit for Approval -->
+                <!-- Right: Save as Draft, Preview Listing, Save & Next / Submit for Approval -->
                 <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
                     <!-- Save as Draft (White button with blue border/text) -->
                     <button 
@@ -1420,26 +1429,28 @@
                     </button>
 
                     <!-- Next Step Button (when step < 6) -->
-                    <button 
-                        type="button" 
-                        x-show="currentStep < 6"
-                        @click="nextStep()"
-                        class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
-                    >
-                        <span>Save &amp; Go Next &rarr;</span>
-                    </button>
+                    <template x-if="currentStep < 6">
+                        <button 
+                            type="button" 
+                            @click="nextStep()"
+                            class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
+                        >
+                            <span>Save &amp; Next &rarr;</span>
+                        </button>
+                    </template>
 
                     <!-- Submit for Approval (when step === 6 or ready) -->
-                    <button 
-                        type="button" 
-                        x-show="currentStep === 6"
-                        @click="submitForm('submit_review')"
-                        :disabled="isSubmitting"
-                        class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
-                    >
-                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                        <span>Submit for Approval</span>
-                    </button>
+                    <template x-if="currentStep >= 6">
+                        <button 
+                            type="button" 
+                            @click="submitForm('submit_review')"
+                            :disabled="isSubmitting"
+                            class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer flex items-center space-x-1.5 sm:space-x-2"
+                        >
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                            <span>Submit for Approval</span>
+                        </button>
+                    </template>
                 </div>
             </div>
         </div>
@@ -1485,15 +1496,16 @@ function sellerProductWizard(config) {
         metaTitle: config.metaTitle || '',
         metaDesc: config.metaDesc || '',
         submitAction: 'save_draft',
-        simpleSku: config.initialSku || 'OXM-001',
-        simpleMrp: config.initialMrp || 999,
-        simplePrice: config.initialPrice || 499,
-        simpleStock: config.initialStock || 100,
+        simpleSku: config.initialSku || '',
+        simpleMrp: (config.initialMrp !== undefined && config.initialMrp !== null && config.initialMrp !== '') ? config.initialMrp : '',
+        simplePrice: (config.initialPrice !== undefined && config.initialPrice !== null && config.initialPrice !== '') ? config.initialPrice : '',
+        simpleStock: (config.initialStock !== undefined && config.initialStock !== null && config.initialStock !== '') ? config.initialStock : '',
         policyType: config.policyType || 'return_refund',
         policyWindow: config.policyWindow || 7,
         shippingPaidBy: config.shippingPaidBy || 'seller',
         skuAvailable: true,
         skuMessage: '',
+        skuManuallyEdited: false,
         stepErrors: {},
 
         validateStep(step) {
@@ -1535,7 +1547,18 @@ function sellerProductWizard(config) {
 
         // Media files
         mediaFiles: [],
+        selectedPreviewIdx: 0,
         previewModalUrl: null,
+
+        triggerImageUpload() {
+            const picker = document.getElementById('picker-media-input');
+            if (picker) {
+                picker.click();
+            } else {
+                const input = document.getElementById('product-media-input');
+                if (input) input.click();
+            }
+        },
 
         // Options for variable product
         options: [
@@ -1543,6 +1566,9 @@ function sellerProductWizard(config) {
             { name: 'Color', values: 'Red, Blue' }
         ],
         variants: config.initialVariants || [],
+        specifications: config.initialSpecs || [
+            { group: 'General', key: 'Brand Origin', value: 'India' }
+        ],
         bulkMrp: 0,
         bulkPrice: 0,
         bulkStock: 50,
@@ -1557,9 +1583,21 @@ function sellerProductWizard(config) {
                     if (found.image_url) this.selectedCategoryImg = found.image_url;
                 }
             }
-            if (this.simpleSku) {
+            if (!this.simpleSku) {
+                this.generateAutoSku();
+            } else {
                 this.checkSkuLive();
             }
+        },
+
+        generateAutoSku() {
+            const cleanTitle = (this.title || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            const prefix = cleanTitle.length >= 3 ? cleanTitle.slice(0, 4) : 'OXM';
+            const rand = Math.floor(100 + Math.random() * 900);
+            this.simpleSku = `${prefix}-${rand}`;
+            delete this.stepErrors.sku;
+            this.markDirty();
+            this.checkSkuLive();
         },
 
         goToStep(step) {
@@ -1622,7 +1660,7 @@ function sellerProductWizard(config) {
             if (mrp > 0 && price > 0 && price < mrp) {
                 return Math.round(((mrp - price) / mrp) * 100);
             }
-            return 0;
+            return '';
         },
 
         openPreview(url) {
@@ -1635,19 +1673,25 @@ function sellerProductWizard(config) {
 
         handleFileSelect(event) {
             const files = Array.from(event.target.files || []);
-            this.addFiles(files);
+            if (files.length > 0) {
+                this.addFiles(files);
+            }
+            try { event.target.value = ''; } catch(e) {}
         },
 
         handleDrop(event) {
-            const files = Array.from(event.dataTransfer.files || []);
-            this.addFiles(files);
+            const files = Array.from(event.dataTransfer?.files || []);
+            if (files.length > 0) {
+                this.addFiles(files);
+            }
         },
 
         addFiles(newFiles) {
+            const updated = [...this.mediaFiles];
             newFiles.forEach(file => {
                 const isVideo = file.type.startsWith('video/');
                 const url = URL.createObjectURL(file);
-                this.mediaFiles.push({
+                updated.push({
                     file: file,
                     url: url,
                     name: file.name,
@@ -1655,6 +1699,8 @@ function sellerProductWizard(config) {
                     isVideo: isVideo
                 });
             });
+            this.mediaFiles = updated;
+            this.selectedPreviewIdx = 0;
             this.syncFileInput();
             this.markDirty();
         },
@@ -1663,7 +1709,10 @@ function sellerProductWizard(config) {
             if (this.mediaFiles[index] && this.mediaFiles[index].url) {
                 URL.revokeObjectURL(this.mediaFiles[index].url);
             }
-            this.mediaFiles.splice(index, 1);
+            this.mediaFiles = this.mediaFiles.filter((_, i) => i !== index);
+            if (this.selectedPreviewIdx >= this.mediaFiles.length) {
+                this.selectedPreviewIdx = Math.max(0, this.mediaFiles.length - 1);
+            }
             this.syncFileInput();
             this.markDirty();
         },
@@ -1747,9 +1796,10 @@ function sellerProductWizard(config) {
                     name: `${this.title || 'Product'} - ${nameParts.join(' / ')}`,
                     attributes: attributesObj,
                     sku: `${prefix}-${index + 1}`,
-                    mrp: Number(this.simpleMrp) || 999,
-                    selling_price: Number(this.simplePrice) || 499,
+                    mrp: Number(this.simpleMrp) || (Number(this.simplePrice) ? Number(this.simplePrice) * 1.5 : 999),
+                    selling_price: Number(this.simplePrice) || (Number(this.simpleMrp) ? Number(this.simpleMrp) * 0.8 : 499),
                     stock: 50,
+                    weight_grams: 500,
                     is_active: true
                 });
             });
@@ -1759,6 +1809,11 @@ function sellerProductWizard(config) {
 
         submitForm(action) {
             this.submitAction = action;
+            const actionInput = document.getElementById('submit-action-input');
+            if (actionInput) {
+                actionInput.value = action;
+            }
+            this.syncFileInput();
             const form = document.getElementById('product-form');
             if (form) {
                 if (typeof form.requestSubmit === 'function') {
@@ -1770,6 +1825,11 @@ function sellerProductWizard(config) {
         },
 
         handleFormSubmit(event) {
+            const actionInput = document.getElementById('submit-action-input');
+            if (actionInput && this.submitAction) {
+                actionInput.value = this.submitAction;
+            }
+            this.syncFileInput();
             this.isSubmitting = true;
             return true;
         }

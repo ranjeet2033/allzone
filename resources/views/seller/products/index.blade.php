@@ -156,6 +156,7 @@
                     <div class="flex items-center space-x-2 animate-fade-in">
                         <select name="action" class="text-xs rounded-lg border-slate-200 dark:border-slate-700 py-1 px-2.5 bg-white dark:bg-slate-900 font-medium">
                             <option value="">Bulk Actions...</option>
+                            <option value="submit_review">Submit for QC Review</option>
                             <option value="activate">Mark Active</option>
                             <option value="deactivate">Mark Inactive</option>
                             <option value="delete">Delete Selected</option>
@@ -323,7 +324,20 @@
 
                                 <!-- Actions Dropdown -->
                                 <td class="py-3 px-3 text-right">
-                                    <div class="flex items-center justify-end space-x-2">
+                                    <div class="flex items-center justify-end space-x-1.5 sm:space-x-2">
+                                        @if(in_array($product->status->value, ['draft', 'rejected'], true))
+                                            <form method="POST" action="{{ route('seller.products.submit_review', $product) }}" class="inline">
+                                                @csrf
+                                                <button 
+                                                    type="submit" 
+                                                    class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold border border-amber-200 transition inline-flex items-center space-x-1 shadow-2xs cursor-pointer"
+                                                    title="Submit product for Admin QC Review"
+                                                >
+                                                    <span>Send QC</span>
+                                                    <span>&rarr;</span>
+                                                </button>
+                                            </form>
+                                        @endif
                                         <x-button variant="outline" size="sm" href="{{ route('seller.products.edit', $product) }}">
                                             Edit
                                         </x-button>
