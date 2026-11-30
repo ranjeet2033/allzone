@@ -192,6 +192,10 @@ class SellerProductTest extends TestCase
             'specifications' => [
                 ['group' => 'General', 'key' => 'Power Output', 'value' => '15W'],
             ],
+            'key_features' => [
+                'Fast 15W Qi Charging',
+                'Overheat Protection',
+            ],
             'media' => [
                 \Illuminate\Http\UploadedFile::fake()->image('test_product.jpg'),
             ],
@@ -210,6 +214,16 @@ class SellerProductTest extends TestCase
         $this->assertTrue($draftProduct->is_quick_capable);
         $this->assertCount(1, $draftProduct->media);
         $this->assertDatabaseHas('product_media', ['product_id' => $draftProduct->id]);
+        $this->assertDatabaseHas('product_specifications', [
+            'product_id' => $draftProduct->id,
+            'group' => 'Key Features',
+            'value' => 'Fast 15W Qi Charging',
+        ]);
+        $this->assertDatabaseHas('product_specifications', [
+            'product_id' => $draftProduct->id,
+            'group' => 'Key Features',
+            'value' => 'Overheat Protection',
+        ]);
 
         // Verify edit page displays the uploaded image
         $editResponse = $this->actingAs($this->sellerUser)

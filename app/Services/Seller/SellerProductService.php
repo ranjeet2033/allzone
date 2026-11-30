@@ -215,17 +215,28 @@ class SellerProductService
                 }
             }
 
-            // 3. Process Specifications
-            if (!empty($data['specifications']) && is_array($data['specifications'])) {
-                foreach ($data['specifications'] as $spec) {
-                    if (!empty($spec['key']) && !empty($spec['value'])) {
-                        ProductSpecification::create([
-                            'product_id' => $product->id,
-                            'group' => !empty($spec['group']) ? trim((string) $spec['group']) : 'General',
-                            'key' => trim((string) $spec['key']),
-                            'value' => trim((string) $spec['value']),
-                        ]);
+            // 3. Process Specifications & Key Features
+            $specsToSave = !empty($data['specifications']) && is_array($data['specifications']) ? $data['specifications'] : [];
+            if (!empty($data['key_features']) && is_array($data['key_features'])) {
+                foreach ($data['key_features'] as $kf) {
+                    $kf = trim((string) $kf);
+                    if ($kf !== '') {
+                        $specsToSave[] = [
+                            'group' => 'Key Features',
+                            'key' => 'Highlight',
+                            'value' => $kf,
+                        ];
                     }
+                }
+            }
+            foreach ($specsToSave as $spec) {
+                if (!empty($spec['key']) && !empty($spec['value'])) {
+                    ProductSpecification::create([
+                        'product_id' => $product->id,
+                        'group' => !empty($spec['group']) ? trim((string) $spec['group']) : 'General',
+                        'key' => trim((string) $spec['key']),
+                        'value' => trim((string) $spec['value']),
+                    ]);
                 }
             }
 
@@ -429,18 +440,29 @@ class SellerProductService
                 }
             }
 
-            // Sync Specifications
+            // Sync Specifications & Key Features
             $product->specifications()->delete();
-            if (!empty($data['specifications']) && is_array($data['specifications'])) {
-                foreach ($data['specifications'] as $spec) {
-                    if (!empty($spec['key']) && !empty($spec['value'])) {
-                        ProductSpecification::create([
-                            'product_id' => $product->id,
-                            'group' => !empty($spec['group']) ? trim((string) $spec['group']) : 'General',
-                            'key' => trim((string) $spec['key']),
-                            'value' => trim((string) $spec['value']),
-                        ]);
+            $specsToSave = !empty($data['specifications']) && is_array($data['specifications']) ? $data['specifications'] : [];
+            if (!empty($data['key_features']) && is_array($data['key_features'])) {
+                foreach ($data['key_features'] as $kf) {
+                    $kf = trim((string) $kf);
+                    if ($kf !== '') {
+                        $specsToSave[] = [
+                            'group' => 'Key Features',
+                            'key' => 'Highlight',
+                            'value' => $kf,
+                        ];
                     }
+                }
+            }
+            foreach ($specsToSave as $spec) {
+                if (!empty($spec['key']) && !empty($spec['value'])) {
+                    ProductSpecification::create([
+                        'product_id' => $product->id,
+                        'group' => !empty($spec['group']) ? trim((string) $spec['group']) : 'General',
+                        'key' => trim((string) $spec['key']),
+                        'value' => trim((string) $spec['value']),
+                    ]);
                 }
             }
 

@@ -6,6 +6,7 @@
     $oldSpecs = old('specifications', [
         ['group' => 'General', 'key' => 'Brand Origin', 'value' => 'India']
     ]);
+    $oldKeyFeatures = old('key_features', ['Premium Quality', 'Durable Build', 'Authentic Brand']);
     $adminAllowedWindows = array_filter(array_map('intval', explode(',', (string) setting('allowed_return_windows', '2,7,10,14'))));
     if (empty($adminAllowedWindows)) {
         $adminAllowedWindows = [2, 7, 10, 14];
@@ -33,6 +34,7 @@
     shippingPaidBy: @js(old('return_shipping_paid_by', (string) setting('default_return_shipping_paid_by', 'seller'))),
     initialVariants: @js($oldVariants),
     initialSpecs: @js($oldSpecs),
+    initialKeyFeatures: @js($oldKeyFeatures),
     checkSkuUrl: '{{ route("seller.products.check_sku") }}'
 })">
 
@@ -846,14 +848,41 @@
                         <div class="space-y-3 pt-3 border-t border-slate-100">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                                    Key Features <span class="text-[10px] text-slate-400 font-normal">(Separate with comma)</span>
+                                    Key Features & Highlights <span class="text-[10px] text-slate-400 font-normal">(Type feature & press Enter or Comma, or click + Add)</span>
                                 </label>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Premium Quality</span>
-                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Durable Build</span>
-                                    <span class="px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200">Authentic Brand</span>
-                                    <button type="button" class="px-2.5 py-1 rounded-full border border-dashed border-slate-300 text-slate-500 hover:text-[#0056D2] text-xs font-bold">+</button>
+                                <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 min-h-[46px] focus-within:border-[#0056D2] focus-within:ring-1 focus-within:ring-[#0056D2]/20 focus-within:bg-white transition">
+                                    <template x-for="(feat, fIdx) in keyFeatures" :key="'kf-tag-' + fIdx">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0056D2] text-xs font-bold border border-blue-200 shadow-2xs">
+                                            <span x-text="feat"></span>
+                                            <button type="button" @click="removeKeyFeature(fIdx)" class="w-4 h-4 rounded-full flex items-center justify-center hover:bg-blue-200/70 text-[#0056D2] text-xs leading-none transition cursor-pointer" title="Remove">&times;</button>
+                                        </span>
+                                    </template>
+
+                                    <!-- Tag Input & Add Button -->
+                                    <div class="flex-1 min-w-[220px] flex items-center gap-2">
+                                        <input 
+                                            type="text" 
+                                            x-model="featureInput" 
+                                            @keydown.enter.prevent="addKeyFeature()" 
+                                            @keydown.comma.prevent="addKeyFeature()" 
+                                            placeholder="Add feature (e.g. 50MP AI Camera)..." 
+                                            class="flex-1 bg-transparent border-0 text-xs text-slate-800 placeholder-slate-400 focus:ring-0 p-0 font-medium"
+                                        />
+                                        <button 
+                                            type="button" 
+                                            @click="addKeyFeature()" 
+                                            class="px-2.5 py-1 rounded-lg bg-[#0056D2] hover:bg-[#0044A8] text-white text-xs font-bold shadow-2xs transition cursor-pointer shrink-0"
+                                        >
+                                            + Add
+                                        </button>
+                                    </div>
                                 </div>
+                                <p class="text-[10px] text-slate-400 mt-1">Press Enter or comma to add multiple key features. You can remove any feature anytime by clicking &times;.</p>
+
+                                <!-- Hidden inputs to submit key_features[] -->
+                                <template x-for="(feat, fIdx) in keyFeatures" :key="'kf-input-' + fIdx">
+                                    <input type="hidden" name="key_features[]" :value="feat" />
+                                </template>
                             </div>
                         </div>
 
@@ -1389,6 +1418,26 @@ function sellerProductWizard(config) {
         specifications: config.initialSpecs || [
             { group: 'General', key: 'Brand Origin', value: 'India' }
         ],
+        keyFeatures: Array.isArray(config.initialKeyFeatures) ? [...config.initialKeyFeatures] : ['Premium Quality', 'Durable Build', 'Authentic Brand'],
+        featureInput: '',
+
+        addKeyFeature() {
+            const raw = (this.featureInput || '').trim();
+            if (!raw) return;
+            const items = raw.split(',').map(s => s.trim()).filter(Boolean);
+            items.forEach(item => {
+                if (!this.keyFeatures.includes(item)) {
+                    this.keyFeatures.push(item);
+                }
+            });
+            this.featureInput = '';
+            this.markDirty();
+        },
+
+        removeKeyFeature(idx) {
+            this.keyFeatures.splice(idx, 1);
+            this.markDirty();
+        },
         bulkMrp: 0,
         bulkPrice: 0,
         bulkStock: 50,

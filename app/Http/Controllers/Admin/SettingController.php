@@ -22,6 +22,7 @@ class SettingController extends Controller
         $groups = [
             'general' => 'General & Platform Info',
             'returns' => 'Returns & Refunds Policy',
+            'delivery' => 'Shipping & Delivery Governance',
             'seo' => 'SEO & Meta Tags',
             'payment' => 'Payment Gateways & COD',
             'notification' => 'Notifications & Alerts',
@@ -113,6 +114,7 @@ class SettingController extends Controller
             ['key' => 'low_stock_threshold_default', 'value' => '5', 'group' => 'notification', 'label' => 'Default Low Stock Alert Threshold', 'type' => 'number'],
 
             // Returns & Refunds Policy (Managed Strictly by Admin)
+            ['key' => 'default_return_policy_type', 'value' => 'return_refund', 'group' => 'returns', 'label' => 'Standard Platform Return Policy Type', 'type' => 'string'],
             ['key' => 'return_window_days', 'value' => '2', 'group' => 'returns', 'label' => 'Standard Customer Return Window (Days)', 'type' => 'number'],
             ['key' => 'allowed_return_windows', 'value' => '2,7,10,14', 'group' => 'returns', 'label' => 'Quick Return Window Duration Options (Days, CSV)', 'type' => 'string'],
             ['key' => 'default_return_shipping_paid_by', 'value' => 'seller', 'group' => 'returns', 'label' => 'Default Reverse Cargo Shipping Borne By (seller/buyer)', 'type' => 'string'],
@@ -129,7 +131,10 @@ class SettingController extends Controller
             ['key' => 'commission_gst_pct', 'value' => '18.00', 'group' => 'commission', 'label' => 'GST on Platform Commission %', 'type' => 'number'],
             ['key' => 'payment_gateway_fee_pct', 'value' => '2.00', 'group' => 'commission', 'label' => 'Payment Gateway Fee %', 'type' => 'number'],
 
-            // Delivery
+            // Delivery & Shipping Governance
+            ['key' => 'default_shipping_method', 'value' => 'Standard Shipping', 'group' => 'delivery', 'label' => 'Standard Platform Shipping Method', 'type' => 'string'],
+            ['key' => 'default_shipping_coverage', 'value' => 'All India', 'group' => 'delivery', 'label' => 'Serviceable Shipping Coverage', 'type' => 'string'],
+            ['key' => 'default_dispatch_time', 'value' => '1-2 Days', 'group' => 'delivery', 'label' => 'Standard Order Dispatch Time', 'type' => 'string'],
             ['key' => 'default_delivery_radius_km', 'value' => '8.00', 'group' => 'delivery', 'label' => 'Standard Delivery Radius (km)', 'type' => 'number'],
             ['key' => 'quick_max_radius_km', 'value' => '5.00', 'group' => 'delivery', 'label' => '10-Minute Dark Store Max Radius (km)', 'type' => 'number'],
             ['key' => 'free_shipping_threshold', 'value' => '499.00', 'group' => 'delivery', 'label' => 'Free Shipping Order Minimum (INR)', 'type' => 'number'],

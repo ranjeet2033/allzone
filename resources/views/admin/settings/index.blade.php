@@ -72,6 +72,67 @@
                                         rows="3" 
                                         class="text-xs rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 w-full focus:ring-1 focus:ring-indigo-500 font-mono leading-relaxed"
                                     >{{ is_array($setting->value) ? json_encode($setting->value, JSON_PRETTY_PRINT) : $setting->value }}</textarea>
+                                @elseif($setting->key === 'default_return_policy_type')
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
+                                        @php
+                                            $policies = [
+                                                'return_refund' => ['title' => 'Return & Refund', 'badge' => 'Recommended', 'desc' => 'Buyer can return for 100% money refund if unsatisfied.', 'icon' => '💵'],
+                                                'replacement_only' => ['title' => 'Replacement Only', 'badge' => null, 'desc' => 'Free replacement if defective or damaged (no cash refund).', 'icon' => '🔄'],
+                                                'exchange_only' => ['title' => 'Exchange Only', 'badge' => null, 'desc' => 'Size, color or fit variant replacement for fashion.', 'icon' => '🔄'],
+                                                'no_returns' => ['title' => 'Non-Returnable', 'badge' => null, 'desc' => 'No returns or refunds (hygiene, consumables, final sale).', 'icon' => '🚫'],
+                                            ];
+                                        @endphp
+                                        @foreach($policies as $pVal => $pData)
+                                            <label class="relative flex flex-col p-3 rounded-xl border {{ $setting->value === $pVal ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/30 ring-1 ring-indigo-600' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800' }} cursor-pointer hover:border-indigo-400 transition">
+                                                <div class="flex items-center justify-between mb-1">
+                                                    <span class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                                        <span>{{ $pData['icon'] }}</span>
+                                                        <span>{{ $pData['title'] }}</span>
+                                                    </span>
+                                                    @if($pData['badge'])
+                                                        <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">{{ $pData['badge'] }}</span>
+                                                    @endif
+                                                </div>
+                                                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">{{ $pData['desc'] }}</p>
+                                                <input type="radio" name="settings[{{ $setting->key }}]" value="{{ $pVal }}" {{ $setting->value === $pVal ? 'checked' : '' }} class="mt-2 text-indigo-600 focus:ring-indigo-500">
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                @elseif($setting->key === 'default_return_shipping_paid_by')
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border {{ $setting->value === 'seller' ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/30 ring-1 ring-indigo-600' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800' }} cursor-pointer">
+                                            <input type="radio" name="settings[{{ $setting->key }}]" value="seller" {{ $setting->value === 'seller' ? 'checked' : '' }} class="text-indigo-600 focus:ring-indigo-500">
+                                            <div>
+                                                <span class="text-xs font-bold text-slate-900 dark:text-white block">🚚 Free Doorstep Pickup</span>
+                                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Reverse shipping borne by Platform/Seller</span>
+                                            </div>
+                                        </label>
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border {{ $setting->value === 'buyer' ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/30 ring-1 ring-indigo-600' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800' }} cursor-pointer">
+                                            <input type="radio" name="settings[{{ $setting->key }}]" value="buyer" {{ $setting->value === 'buyer' ? 'checked' : '' }} class="text-indigo-600 focus:ring-indigo-500">
+                                            <div>
+                                                <span class="text-xs font-bold text-slate-900 dark:text-white block">📦 Customer Ships Back</span>
+                                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Buyer dispatches back to platform hub</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                @elseif($setting->key === 'default_shipping_method')
+                                    <select name="settings[{{ $setting->key }}]" class="text-xs rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 max-w-xs w-full font-semibold focus:ring-1 focus:ring-indigo-500">
+                                        @foreach(['Standard Shipping', 'Express Delivery (Quick Commerce)', 'Heavy Cargo Courier'] as $sm)
+                                            <option value="{{ $sm }}" {{ $setting->value === $sm ? 'selected' : '' }}>{{ $sm }}</option>
+                                        @endforeach
+                                    </select>
+                                @elseif($setting->key === 'default_shipping_coverage')
+                                    <select name="settings[{{ $setting->key }}]" class="text-xs rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 max-w-xs w-full font-semibold focus:ring-1 focus:ring-indigo-500">
+                                        @foreach(['All India', 'Selected Serviceable Pincodes', 'Local City Only'] as $sc)
+                                            <option value="{{ $sc }}" {{ $setting->value === $sc ? 'selected' : '' }}>{{ $sc }}</option>
+                                        @endforeach
+                                    </select>
+                                @elseif($setting->key === 'default_dispatch_time')
+                                    <select name="settings[{{ $setting->key }}]" class="text-xs rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 max-w-xs w-full font-semibold focus:ring-1 focus:ring-indigo-500">
+                                        @foreach(['Same Day Dispatch', '1-2 Days', '2-3 Days', '3-5 Days'] as $dt)
+                                            <option value="{{ $dt }}" {{ $setting->value === $dt ? 'selected' : '' }}>{{ $dt }}</option>
+                                        @endforeach
+                                    </select>
                                 @elseif(in_array($setting->type, ['integer', 'numeric', 'float', 'number'], true))
                                     @if($setting->key === 'return_window_days')
                                         <div class="flex items-center gap-2 mb-2">

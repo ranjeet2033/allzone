@@ -296,6 +296,22 @@
                 <p class="text-[10px] sm:text-[11px] text-slate-400">Inclusive of all taxes &bull; GST {{ (int) $product->tax_percent }}% included</p>
             </div>
 
+            @php
+                $keyHighlights = $product->specifications->where('group', 'Key Features');
+            @endphp
+            @if($keyHighlights->isNotEmpty())
+                <div class="flex flex-wrap gap-2 pt-0.5">
+                    @foreach($keyHighlights as $kh)
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50/80 border border-blue-200 text-blue-700 text-xs font-semibold shadow-2xs">
+                            <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                            <span>{{ $kh->value }}</span>
+                        </span>
+                    @endforeach
+                </div>
+            @endif
+
             <!-- Variant Selector -->
             @if($product->variants->count() > 1)
                 <div class="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-2.5 sm:space-y-3">

@@ -104,6 +104,10 @@ class ProductRequest extends FormRequest
             'specifications.*.key' => ['nullable', 'string', 'max:100'],
             'specifications.*.value' => ['nullable', 'string', 'max:500'],
 
+            // Key Features / Highlights
+            'key_features' => ['nullable', 'array'],
+            'key_features.*' => ['nullable', 'string', 'max:255'],
+
             // Media
             'media' => ['nullable', 'array'],
             'media.*' => ['file', 'mimes:jpg,jpeg,png,webp,mp4,mov', 'max:10240'],
