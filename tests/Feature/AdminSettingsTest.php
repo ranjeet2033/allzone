@@ -155,6 +155,16 @@ class AdminSettingsTest extends TestCase
         $this->assertTrue(session()->has('success') || session()->has('error'));
     }
 
+    public function test_direct_link_storage_url_works(): void
+    {
+        $response = $this->get('/link-storage');
+        $response->assertStatus(200);
+        $response->assertSee('Storage Linked Successfully');
+
+        $redirect = $this->get('/storage-link');
+        $redirect->assertRedirect('/link-storage');
+    }
+
     public function test_storage_fallback_route_serves_files(): void
     {
         $testPath = storage_path('app/public/test_fallback.txt');

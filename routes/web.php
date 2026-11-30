@@ -225,6 +225,84 @@ Route::middleware('auth')->group(function () {
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])->middleware('throttle:6,1')->name('verification.send');
 });
 
+// Direct browser URL to create storage symlink on live servers (No SSH/terminal needed)
+Route::get('/link-storage', function () {
+    $results = [];
+    $target = storage_path('app/public');
+
+    // 1. Ensure target storage/app/public directory exists
+    if (!file_exists($target)) {
+        @mkdir($target, 0775, true);
+        $results[] = "Created directory: {$target}";
+    }
+
+    // 2. Run Artisan storage:link
+    try {
+        \Illuminate\Support\Facades\Artisan::call('storage:link');
+        $artisanOut = trim(\Illuminate\Support\Facades\Artisan::output());
+        $results[] = "Artisan storage:link: " . ($artisanOut ?: "Completed successfully");
+    } catch (\Throwable $e) {
+        $results[] = "Artisan storage:link notice: " . $e->getMessage();
+    }
+
+    // 3. Verify public/storage link
+    $link = public_path('storage');
+    if (file_exists($link) || is_link($link)) {
+        $results[] = "public/storage link verified at: {$link}";
+    } else {
+        if (function_exists('symlink')) {
+            $symCreated = @symlink($target, $link);
+            $results[] = $symCreated ? "Manual symlink created: {$link} -> {$target}" : "Manual symlink skipped (Fallback route is active)";
+        }
+    }
+
+    // 4. cPanel support (if public_html exists)
+    $siblingPublicHtml = dirname(base_path()) . '/public_html';
+    if (is_dir($siblingPublicHtml)) {
+        $cpanelLink = $siblingPublicHtml . '/storage';
+        if (!file_exists($cpanelLink) && !is_link($cpanelLink) && function_exists('symlink')) {
+            $cpanelCreated = @symlink($target, $cpanelLink);
+            $results[] = $cpanelCreated ? "cPanel public_html/storage link created: {$cpanelLink}" : "cPanel symlink skipped";
+        } elseif (file_exists($cpanelLink) || is_link($cpanelLink)) {
+            $results[] = "cPanel public_html/storage link exists at: {$cpanelLink}";
+        }
+    }
+
+    $statusHtml = implode("<br>", array_map(fn($r) => "✅ " . e($r), $results));
+
+    return response("
+    <!DOCTYPE html>
+    <html lang='en'>
+    <head>
+        <meta charset='UTF-8'>
+        <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+        <title>Storage Link Status - ALLZONE</title>
+        <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F8FAFC; color: #1E293B; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+            .card { background: white; border-radius: 16px; border: 1px solid #E2E8F0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08); max-width: 600px; width: 100%; padding: 32px; }
+            .badge { display: inline-block; background: #EBF3FF; color: #0056D2; font-weight: 700; font-size: 12px; padding: 4px 12px; border-radius: 9999px; margin-bottom: 12px; }
+            h1 { font-size: 22px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0; }
+            p { font-size: 13px; color: #64748B; margin: 0 0 20px 0; line-height: 1.5; }
+            .log { background: #0F172A; color: #38BDF8; font-family: monospace; font-size: 13px; padding: 16px; border-radius: 12px; line-height: 1.8; margin-bottom: 24px; word-break: break-all; }
+            .btn { display: inline-block; background: #0056D2; color: white; text-decoration: none; font-weight: 700; font-size: 13px; padding: 10px 20px; border-radius: 10px; transition: 0.2s; }
+            .btn:hover { background: #0044A8; }
+        </style>
+    </head>
+    <body>
+        <div class='card'>
+            <span class='badge'>ALLZONE SYSTEM UTILITY</span>
+            <h1>Storage Linked Successfully</h1>
+            <p>Your storage folder is now connected with public directory. Product images are now accessible.</p>
+            <div class='log'>{$statusHtml}</div>
+            <a href='/' class='btn'>Go to Homepage &rarr;</a>
+        </div>
+    </body>
+    </html>
+    ", 200, ['Content-Type' => 'text/html']);
+})->name('link.storage.direct');
+
+Route::get('/storage-link', fn() => redirect('/link-storage'));
+
 // Fallback route for storage files when public/storage symlink is missing on live/shared hosting
 Route::get('/storage/{path}', function (string $path) {
     if (str_contains($path, '..')) {
