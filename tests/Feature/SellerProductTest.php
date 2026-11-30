@@ -564,8 +564,7 @@ class SellerProductTest extends TestCase
         $response->assertSee('Product Description');
         $response->assertSee('Additional Description');
         $response->assertSee('Variant Addition');
-        $response->assertSee('Return &amp; Replacement Policy', false);
-        $response->assertSee('Admin Governed');
+        $response->assertSee('Package Details');
         $response->assertSee('Sample Electronics Item');
     }
 }
