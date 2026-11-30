@@ -114,6 +114,7 @@ Route::middleware(['auth', 'role:super_admin|admin|support_admin'])->group(funct
     Route::prefix('settings')->name('settings.')->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index');
         Route::post('/', [SettingController::class, 'update'])->name('update');
+        Route::post('/link-storage', [SettingController::class, 'linkStorage'])->name('link_storage');
     });
 
     // Global Inventory Overview & Sync Logs

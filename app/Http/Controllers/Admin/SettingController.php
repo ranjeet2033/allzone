@@ -68,6 +68,20 @@ class SettingController extends Controller
     }
 
     /**
+     * Trigger artisan storage:link to connect public/storage with storage/app/public.
+     */
+    public function linkStorage(): RedirectResponse
+    {
+        try {
+            \Illuminate\Support\Facades\Artisan::call('storage:link');
+            $output = trim(\Illuminate\Support\Facades\Artisan::output());
+            return back()->with('success', 'Storage link executed: ' . ($output ?: 'The [public/storage] link has been connected to [storage/app/public].'));
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Symlink execution note: ' . $e->getMessage() . '. Automatic route fallback is active and serving files.');
+        }
+    }
+
+    /**
      * Ensure core platform default keys exist in DB.
      */
     protected function ensureEssentialSettings(): void

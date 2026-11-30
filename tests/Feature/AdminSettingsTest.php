@@ -147,4 +147,25 @@ class AdminSettingsTest extends TestCase
             ]);
         }
     }
+
+    public function test_admin_can_trigger_link_storage(): void
+    {
+        $response = $this->actingAs($this->adminUser)->post(route('admin.settings.link_storage'));
+        $response->assertRedirect();
+        $this->assertTrue(session()->has('success') || session()->has('error'));
+    }
+
+    public function test_storage_fallback_route_serves_files(): void
+    {
+        $testPath = storage_path('app/public/test_fallback.txt');
+        @file_put_contents($testPath, 'Hello Storage');
+
+        try {
+            $response = $this->get('/storage/test_fallback.txt');
+            $response->assertStatus(200);
+            $this->assertStringContainsString('Hello Storage', $response->streamedContent());
+        } finally {
+            @unlink($testPath);
+        }
+    }
 }

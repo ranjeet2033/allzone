@@ -14,6 +14,14 @@
                 Configuration Engine
             </span>
         </x-slot>
+        <x-slot name="actions">
+            <form method="POST" action="{{ route('admin.settings.link_storage') }}" class="inline">
+                @csrf
+                <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-indigo-500 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-xs hover:bg-slate-50 transition cursor-pointer" title="Generate symlink: storage/app/public -> public/storage">
+                    <span>🔗 Fix / Link Storage Folder</span>
+                </button>
+            </form>
+        </x-slot>
     </x-page-header>
 
     <!-- Tabbed Settings Layout -->
