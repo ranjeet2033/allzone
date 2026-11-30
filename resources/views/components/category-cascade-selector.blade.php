@@ -26,7 +26,7 @@
     class="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden"
 >
     <!-- Hidden input for standard form submission -->
-    <input type="hidden" name="{{ $inputName }}" :value="selectedId" {{ $required ? 'required' : '' }}>
+    <input type="hidden" name="{{ $inputName }}" :value="selectedId" id="selected-category-input">
 
     <!-- Fallback standard select for automated tests / non-JS browsers (hidden visually) -->
     <select name="{{ $inputName }}_fallback" class="hidden" x-model="selectedId">

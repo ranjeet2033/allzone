@@ -155,6 +155,7 @@
         method="POST" 
         action="{{ route('seller.products.store') }}" 
         enctype="multipart/form-data"
+        novalidate
         @submit="handleFormSubmit($event)"
         class="space-y-6 pb-24"
     >
@@ -1322,7 +1323,9 @@ function sellerProductWizard(config) {
             this.stepErrors = {};
 
             if (step === 1) {
-                if (!this.selectedCategoryId) {
+                const catHidden = document.getElementById('selected-category-input') || document.querySelector('input[name="category_id"]');
+                const catId = this.selectedCategoryId || (catHidden ? catHidden.value : '');
+                if (!catId) {
                     this.stepErrors.category = 'Please select a Category and Subcategory on the left.';
                 }
                 if (!this.brandId || this.brandId === '' || this.brandId === 'generic') {
@@ -1350,6 +1353,13 @@ function sellerProductWizard(config) {
                     }
                 }
                 return Object.keys(this.stepErrors).length === 0;
+            }
+
+            if (step === 6) {
+                if (this.productType === 'variable' && (!this.variants || this.variants.length === 0)) {
+                    this.stepErrors.variants = 'Please generate at least one variant before submitting.';
+                    return false;
+                }
             }
 
             return true;
@@ -1623,14 +1633,35 @@ function sellerProductWizard(config) {
             if (actionInput) {
                 actionInput.value = action;
             }
+
+            // Sync category ID from component input if available
+            const catHidden = document.getElementById('selected-category-input') || document.querySelector('input[name="category_id"]');
+            if (catHidden && catHidden.value) {
+                this.selectedCategoryId = catHidden.value;
+            }
+
+            // If submitting for approval, validate all steps first and navigate to the invalid step if any!
+            if (action === 'submit_review') {
+                for (let s = 1; s <= 6; s++) {
+                    if (!this.validateStep(s)) {
+                        this.currentStep = s;
+                        this.$nextTick(() => {
+                            const firstErr = document.querySelector('.border-rose-500, .bg-rose-50, .text-rose-600');
+                            if (firstErr) {
+                                firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }
+                        });
+                        return;
+                    }
+                }
+            }
+
             this.syncFileInput();
+            this.isSubmitting = true;
+
             const form = document.getElementById('product-form');
             if (form) {
-                if (typeof form.requestSubmit === 'function') {
-                    form.requestSubmit();
-                } else {
-                    form.submit();
-                }
+                form.submit();
             }
         },
 
