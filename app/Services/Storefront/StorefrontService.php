@@ -249,12 +249,15 @@ class StorefrontService
         return Cache::remember("storefront.recommended_{$limit}", 180, function () use ($limit) {
             $today = now()->toDateString();
             
-            // 1. Fetch active sponsored products from live seller campaigns (Meesho/Amazon style)
+            // 1. Fetch active sponsored products from live seller campaigns
             $sponsored = Product::active()
                 ->with(['media', 'defaultVariant', 'variants', 'brand', 'seller', 'category'])
                 ->whereHas('sellerCampaigns', function ($q) use ($today) {
                     $q->where('seller_campaigns.status', 'active')
-                      ->where('seller_campaigns.start_date', '<=', $today)
+                      ->where(function ($sub) use ($today) {
+                          $sub->whereNull('seller_campaigns.start_date')
+                              ->orWhere('seller_campaigns.start_date', '<=', $today);
+                      })
                       ->where(function ($sub) use ($today) {
                           $sub->whereNull('seller_campaigns.end_date')
                               ->orWhere('seller_campaigns.end_date', '>=', $today);

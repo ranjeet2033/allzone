@@ -10,7 +10,7 @@
     durationType: 'continuous',
     productSearch: '',
     
-    // Meesho Estimator dynamic values
+    // {{ setting('name', 'ALLZONE') }} Estimator dynamic values
     get estViews() {
         return Math.round(this.budgetAmount * 45).toLocaleString('en-IN');
     },
@@ -39,7 +39,7 @@
     }
 }">
 
-    <!-- 1. Header Banner (Meesho-Style Ads Console) -->
+    <!-- 1. Header Banner ({{ setting('name', 'ALLZONE') }} Ads Console) -->
     <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0056D2] via-[#0D62DD] to-[#1E75F5] p-6 sm:p-8 text-white shadow-lg shadow-blue-900/15">
         <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div class="space-y-2 max-w-2xl">
@@ -47,13 +47,13 @@
                     <svg class="w-3.5 h-3.5 text-yellow-300" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/>
                     </svg>
-                    <span>Meesho-Style Growth Engine</span>
+                    <span>{{ setting('name', 'ALLZONE') }} Growth Engine</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
                     Advertisements & Catalog Promotions
                 </h1>
                 <p class="text-sm sm:text-base text-blue-100 font-medium">
-                    Boost your catalog visibility across ALLZONE search, category pages, and high-converting recommendation carousels.
+                    Boost your catalog visibility across {{ setting('name', 'ALLZONE') }} search, category pages, and high-converting recommendation carousels.
                 </p>
             </div>
 
@@ -76,7 +76,7 @@
         <div class="absolute right-1/3 -top-12 w-48 h-48 rounded-full bg-blue-400/20 blur-xl pointer-events-none"></div>
     </div>
 
-    <!-- 2. Performance Metrics Telemetry (Meesho 6-Card Dashboard) -->
+    <!-- 2. Performance Metrics Telemetry ({{ setting('name', 'ALLZONE') }} 6-Card Dashboard) -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         <!-- Total Spend -->
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
@@ -241,7 +241,7 @@
             </form>
         </div>
 
-        <!-- 4. Campaigns Table (Meesho Format) -->
+        <!-- 4. Campaigns Table ({{ setting('name', 'ALLZONE') }} Ads Format) -->
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -386,7 +386,7 @@
                                     </div>
                                     <h3 class="text-base font-black text-slate-800">No Advertising Campaigns Found</h3>
                                     <p class="text-xs text-slate-500">
-                                        Boost your catalog discoverability like top Meesho sellers and get up to 5x more orders!
+                                        Boost your catalog discoverability like top {{ setting('name', 'ALLZONE') }} sellers and get up to 5x more orders!
                                     </p>
                                     <button 
                                         type="button" 
@@ -410,7 +410,7 @@
         @endif
     </div>
 
-    <!-- 5. Meesho-Style "Create Campaign" Modal Dialog -->
+    <!-- 5. {{ setting('name', 'ALLZONE') }} "Create Campaign" Modal Dialog -->
     <div 
         x-show="createModalOpen" 
         x-cloak
@@ -455,8 +455,8 @@
                                 </svg>
                             </div>
                             <div>
-                                <h3 class="text-lg font-black tracking-tight" id="modal-title">Launch Meesho-Style Ad Campaign</h3>
-                                <p class="text-xs text-blue-100 font-medium">Select catalogs, set daily budget, and ALLZONE AI optimizes reach</p>
+                                <h3 class="text-lg font-black tracking-tight" id="modal-title">Launch {{ setting('name', 'ALLZONE') }} Ad Campaign</h3>
+                                <p class="text-xs text-blue-100 font-medium">Select catalogs, set daily budget, and {{ setting('name', 'ALLZONE') }} AI optimizes reach</p>
                             </div>
                         </div>
                         <button 
@@ -470,7 +470,7 @@
                         </button>
                     </div>
 
-                    <!-- Modal Body (Two-Column Layout: Form + Meesho Estimator Widget) -->
+                    <!-- Modal Body (Two-Column Layout: Form + {{ setting('name', 'ALLZONE') }} Estimator Widget) -->
                     <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 max-h-[75vh] overflow-y-auto">
                         <!-- Left 2 Cols: Configuration Steps -->
                         <div class="lg:col-span-2 space-y-6">
@@ -578,7 +578,7 @@
                                 </div>
                             </div>
 
-                            <!-- 3. Smart Bidding Strategy (Meesho CPC System) -->
+                            <!-- 3. Smart Bidding Strategy ({{ setting('name', 'ALLZONE') }} CPC System) -->
                             <div>
                                 <label class="block text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
                                     3. Bidding Strategy <span class="text-rose-500">*</span>
@@ -762,7 +762,7 @@
                             </div>
                         </div>
 
-                        <!-- Right 1 Col: Live Meesho Performance Estimator Widget -->
+                        <!-- Right 1 Col: Live {{ setting('name', 'ALLZONE') }} Performance Estimator Widget -->
                         <div class="lg:col-span-1">
                             <div class="sticky top-0 bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
                                 <div class="flex items-center gap-2">
@@ -773,7 +773,7 @@
                                     </div>
                                     <div>
                                         <div class="text-xs font-black text-slate-900 uppercase tracking-wider">Estimated Impact</div>
-                                        <div class="text-[10px] text-slate-500">Based on ALLZONE seller data</div>
+                                        <div class="text-[10px] text-slate-500">Based on {{ setting('name', 'ALLZONE') }} seller data</div>
                                     </div>
                                 </div>
 
@@ -801,7 +801,7 @@
                                 </div>
 
                                 <div class="text-[11px] text-slate-500 font-medium leading-relaxed bg-blue-50/50 p-2.5 rounded-xl border border-blue-100">
-                                    💡 <strong>Meesho Tip:</strong> Campaigns running for at least 7 days with 5+ catalogs generate 300% more organic orders.
+                                    💡 <strong>{{ setting('name', 'ALLZONE') }} Tip:</strong> Campaigns running for at least 7 days with 5+ catalogs generate 300% more organic orders.
                                 </div>
                             </div>
                         </div>

@@ -49,7 +49,7 @@ class ProductDetailController extends Controller
             ])
             ->firstOrFail();
 
-        // Meesho Ads Telemetry: Track Impression and PPC Click for active campaigns
+        // Platform Ads Telemetry: Track Impression and PPC Click for active campaigns
         $adCampaign = \App\Models\SellerCampaign::where('status', 'active')
             ->whereHas('products', fn ($p) => $p->where('products.id', $product->id))
             ->first();

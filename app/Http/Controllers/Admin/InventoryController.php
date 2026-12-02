@@ -151,7 +151,7 @@ class InventoryController extends Controller
                         $inv->id,
                         $inv->variant?->sku ?? 'N/A',
                         $inv->variant?->product?->title ?? 'N/A',
-                        $inv->location?->seller?->business_name ?? 'OneStall Direct',
+                        $inv->location?->seller?->business_name ?? (setting('name', 'ALLZONE') . ' Direct'),
                         $inv->location?->name ?? 'N/A',
                         strtoupper((string) ($inv->location?->type?->value ?? $inv->location?->type ?? 'N/A')),
                         $inv->quantity_on_hand,

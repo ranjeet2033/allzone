@@ -15,7 +15,7 @@ use Illuminate\View\View;
 class CampaignController extends Controller
 {
     /**
-     * Display seller advertisements and campaigns dashboard (Meesho-style Ads console).
+     * Display seller advertisements and campaigns dashboard (ALLZONE Ads console).
      */
     public function index(Request $request): View
     {
@@ -41,7 +41,7 @@ class CampaignController extends Controller
 
         $campaigns = $query->paginate(12)->withQueryString();
 
-        // Meesho-style High-Level Telemetry
+        // High-Level Ads Telemetry
         $allCampaigns = $seller->campaigns()->get();
         $totalSpend = (float) $allCampaigns->sum('spend');
         $totalRevenue = (float) $allCampaigns->sum('revenue');

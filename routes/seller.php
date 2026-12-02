@@ -213,7 +213,7 @@ Route::middleware(['auth', 'seller.status'])->group(function () {
     // Sales Reports Direct Route
     Route::get('/reports', [\App\Http\Controllers\Seller\StoreOutletController::class, 'reports'])->name('reports.index');
 
-    // Advertisements & Ads Campaigns (Meesho-Style Ads Manager)
+    // Advertisements & Ads Campaigns (ALLZONE Ads Manager)
     Route::prefix('campaigns')->name('campaigns.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Seller\CampaignController::class, 'index'])->name('index');
         Route::post('/', [\App\Http\Controllers\Seller\CampaignController::class, 'store'])->name('store');

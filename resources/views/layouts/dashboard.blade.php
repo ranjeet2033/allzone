@@ -645,7 +645,7 @@
                         </div>
                     </div>
 
-                    <!-- 6. Advertisements & Campaigns (Meesho-Style Ads) -->
+                    <!-- 6. Advertisements & Campaigns ({{ setting('name', 'ALLZONE') }} Ads) -->
                     @php $isAdsActive = request()->routeIs('seller.campaigns*'); @endphp
                     <a 
                         href="{{ route('seller.campaigns.index') }}" 

@@ -223,7 +223,7 @@ class PlaceOrderAction
                         'total' => $itemData['subtotal'],
                     ]);
 
-                    // Meesho Ads Attribution: Track order conversion and sales revenue
+                    // Platform Ads Attribution: Track order conversion and sales revenue
                     $activeCampaign = \App\Models\SellerCampaign::where('seller_id', $group->sellerId)
                         ->whereIn('status', ['active', 'paused'])
                         ->whereHas('products', fn ($p) => $p->where('products.id', $itemData['product_id']))

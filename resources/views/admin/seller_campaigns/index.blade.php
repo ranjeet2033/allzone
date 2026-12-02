@@ -6,7 +6,7 @@
     <!-- Page Header -->
     <x-page-header 
         title="Merchant Ad Campaigns (Seller Ads)" 
-        subtitle="Monitor, review, and control sponsored product ads run by marketplace sellers (Meesho / Amazon style)."
+        subtitle="Monitor, review, and control sponsored product ads run by {{ setting('name', 'ALLZONE') }} marketplace sellers."
         :breadcrumbs="['Admin Central' => route('admin.dashboard'), 'Merchant Ads' => '#']"
     >
         <x-slot name="badge">

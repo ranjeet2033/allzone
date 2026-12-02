@@ -138,19 +138,20 @@ class SettlementService
 
             $adjustmentsTotal = 0.00;
 
-            // Meesho Model: Auto-deduct unpaid Ad Spend in Settlement cycle
+            // Platform Ads Model: Auto-deduct unpaid Ad Spend in Settlement cycle
             $unsettledAdSpend = (float) \App\Models\SellerCampaign::where('seller_id', $seller->id)
                 ->where('spend', '>', 0)
                 ->sum('spend');
 
             if ($unsettledAdSpend > 0) {
                 $adjustmentsTotal -= $unsettledAdSpend;
+                $platformName = (string) setting('name', 'ALLZONE');
                 $itemsData[] = [
                     'fulfilment_order_id' => null,
                     'commission_entry_id' => null,
                     'amount' => -1 * $unsettledAdSpend,
                     'type' => 'ad_spend_deduction',
-                    'description' => "Catalog Advertisements (Meesho Ads) Spend Deduction",
+                    'description' => "Catalog Advertisements ({$platformName} Ads) Spend Deduction",
                 ];
             }
 
