@@ -45,6 +45,9 @@ class AdminSellerCampaignTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Mega Diwali Boost Ad');
         $response->assertSee($seller->store_name);
+        $response->assertSee('ALLZONE marketplace sellers');
+        $response->assertDontSee('Meesho');
+        $response->assertDontSee('Amazon');
 
         // Toggle to paused
         $toggleResponse = $this->actingAs($admin)->post(route('admin.seller_campaigns.toggle', $campaign->id));

@@ -55,6 +55,8 @@ class SellerCampaignTest extends TestCase
         $response->assertSee('ROAS');
         $response->assertSee('Ad Spend');
         $response->assertSee('TEST-SKU-CAMP-1');
+        $response->assertSee('ALLZONE Growth Engine');
+        $response->assertDontSee('Meesho');
     }
 
     public function test_seller_can_create_new_campaign_with_catalogs(): void
