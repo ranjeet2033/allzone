@@ -142,38 +142,38 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                <div class="md:col-span-7 lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="p-5 rounded-2xl border border-slate-200/90 bg-white shadow-2xs hover:border-[#2874F0]/50 hover:shadow-md transition-all duration-200 space-y-2">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2874F0] to-[#1D4ED8] text-white flex items-center justify-center shadow-xs">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-center">
+                <div class="md:col-span-7 lg:col-span-8 grid grid-cols-2 gap-2.5 sm:gap-4">
+                    <div class="p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white shadow-2xs hover:border-[#2874F0]/50 hover:shadow-md transition-all duration-200 space-y-1.5 sm:space-y-2">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#2874F0] to-[#1D4ED8] text-white flex items-center justify-center shadow-xs">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                         </div>
-                        <h3 class="text-sm font-bold text-slate-900">Pan-India Customer Reach</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Sell electronics, appliances, and daily essentials to customers across India from one dashboard.</p>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Pan-India Reach</h3>
+                        <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">Sell electronics, appliances &amp; essentials across India from one dashboard.</p>
                     </div>
 
-                    <div class="p-5 rounded-2xl border border-slate-200/90 bg-white shadow-2xs hover:border-[#2874F0]/50 hover:shadow-md transition-all duration-200 space-y-2">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2874F0] to-[#1D4ED8] text-white flex items-center justify-center shadow-xs">
+                    <div class="p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white shadow-2xs hover:border-[#2874F0]/50 hover:shadow-md transition-all duration-200 space-y-1.5 sm:space-y-2">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#2874F0] to-[#1D4ED8] text-white flex items-center justify-center shadow-xs">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
-                        <h3 class="text-sm font-bold text-slate-900">Easy Product Listing</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">List unbranded items immediately under the default Generic brand or apply for Brand Registry approval.</p>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Easy Listing</h3>
+                        <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">List items under default Generic brand or apply for Brand Registry.</p>
                     </div>
 
-                    <div class="p-5 rounded-2xl border border-slate-200/90 bg-white shadow-2xs hover:border-[#2874F0]/50 hover:shadow-md transition-all duration-200 space-y-2">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2874F0] to-[#1D4ED8] text-white flex items-center justify-center shadow-xs">
+                    <div class="p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white shadow-2xs hover:border-[#2874F0]/50 hover:shadow-md transition-all duration-200 space-y-1.5 sm:space-y-2">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#2874F0] to-[#1D4ED8] text-white flex items-center justify-center shadow-xs">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
                         </div>
-                        <h3 class="text-sm font-bold text-slate-900">Transparent Settlements</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Track every rupee of sales, commission, GST, and COD remittance in your Earnings Ledger.</p>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Clear Payouts</h3>
+                        <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">Track sales, commission, GST &amp; COD remittance in Earnings Ledger.</p>
                     </div>
 
-                    <div class="p-5 rounded-2xl border border-slate-200/90 bg-white shadow-2xs hover:border-[#2874F0]/50 hover:shadow-md transition-all duration-200 space-y-2">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2874F0] to-[#1D4ED8] text-white flex items-center justify-center shadow-xs">
+                    <div class="p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white shadow-2xs hover:border-[#2874F0]/50 hover:shadow-md transition-all duration-200 space-y-1.5 sm:space-y-2">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#2874F0] to-[#1D4ED8] text-white flex items-center justify-center shadow-xs">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                         </div>
-                        <h3 class="text-sm font-bold text-slate-900">Dedicated Seller Support</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Built-in Support Desk tickets, return QC management, and automated courier pickup tracking.</p>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Seller Support</h3>
+                        <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">Built-in Support Desk tickets, return QC &amp; automated pickup tracking.</p>
                     </div>
                 </div>
 
@@ -199,21 +199,21 @@
                 <a href="{{ route('seller.register') }}" class="text-xs font-bold text-[#2874F0] hover:underline shrink-0">Register Your Business &rarr;</a>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="p-5 rounded-2xl bg-white border border-slate-200 border-t-4 border-t-[#2874F0] shadow-2xs space-y-2.5">
-                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-[#2874F0] text-[10px] font-bold uppercase">Retailers</span>
-                    <h3 class="text-sm font-bold text-slate-900">Electronics &amp; Appliance Shops</h3>
-                    <p class="text-xs text-slate-500 leading-relaxed">Take your local shop online with instant inventory management, GST invoicing, and doorstep parcel pickup.</p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
+                <div class="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-slate-200 border-t-4 border-t-[#2874F0] shadow-2xs space-y-1.5 sm:space-y-2">
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-blue-50 text-[#2874F0] text-[9px] sm:text-[10px] font-bold uppercase">Retailers</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-900">Electronics &amp; Shops</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">Take your local shop online with GST invoicing &amp; doorstep parcel pickup.</p>
                 </div>
-                <div class="p-5 rounded-2xl bg-white border border-slate-200 border-t-4 border-t-emerald-500 shadow-2xs space-y-2.5">
-                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase">Wholesalers</span>
-                    <h3 class="text-sm font-bold text-slate-900">Distributors &amp; Bulk Sellers</h3>
-                    <p class="text-xs text-slate-500 leading-relaxed">Process high-volume daily orders with Smart Groups, bulk label printing, and single-click Mark RTD.</p>
+                <div class="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-slate-200 border-t-4 border-t-emerald-500 shadow-2xs space-y-1.5 sm:space-y-2">
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[9px] sm:text-[10px] font-bold uppercase">Wholesalers</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-900">Distributors &amp; Bulk</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">Process high-volume orders with Smart Groups, bulk labels &amp; Mark RTD.</p>
                 </div>
-                <div class="p-5 rounded-2xl bg-white border border-slate-200 border-t-4 border-t-amber-500 shadow-2xs space-y-2.5">
-                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold uppercase">Brands &amp; D2C</span>
-                    <h3 class="text-sm font-bold text-slate-900">Registered &amp; Generic Brands</h3>
-                    <p class="text-xs text-slate-500 leading-relaxed">Verify your trademark in Brand Registry or start selling immediately using the Generic brand option.</p>
+                <div class="col-span-2 md:col-span-1 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-slate-200 border-t-4 border-t-amber-500 shadow-2xs space-y-1.5 sm:space-y-2">
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[9px] sm:text-[10px] font-bold uppercase">Brands &amp; D2C</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-900">Registered &amp; Generic Brands</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">Verify your trademark in Brand Registry or list immediately under Generic.</p>
                 </div>
             </div>
         </div>
@@ -228,7 +228,7 @@
             </h2>
             <p class="text-xs text-slate-500 mt-1">Go from registration to your first bank settlement in 5 clear steps.</p>
 
-            <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 text-left">
+            <div class="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5 text-left">
                 @php
                     $journeySteps = [
                         ['num' => '01', 'title' => 'Create Account', 'desc' => 'Sign up with business details, GSTIN, and bank account.'],
@@ -239,14 +239,14 @@
                     ];
                 @endphp
                 @foreach($journeySteps as $idx => $jStep)
-                    <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 shadow-2xs hover:border-[#2874F0] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 space-y-2 {{ $idx === 4 ? 'sm:col-span-2 md:col-span-1' : '' }}">
+                    <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-[#F8FAFC] border border-slate-200/90 shadow-2xs hover:border-[#2874F0] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 space-y-1.5 sm:space-y-2 {{ $idx === 4 ? 'col-span-2 md:col-span-1' : '' }}">
                         <div class="flex items-center justify-between">
-                            <span class="w-8 h-8 rounded-full bg-[#2874F0] text-white text-xs font-black flex items-center justify-center shadow-xs">{{ $jStep['num'] }}</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#2874F0] text-white text-[11px] sm:text-xs font-black flex items-center justify-center shadow-xs">{{ $jStep['num'] }}</span>
                             @if($idx < 4)
                                 <span class="hidden lg:inline text-slate-300 font-bold text-sm">&rarr;</span>
                             @endif
                         </div>
-                        <h3 class="text-sm font-bold text-slate-900">{{ $jStep['title'] }}</h3>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">{{ $jStep['title'] }}</h3>
                         <p class="text-[11px] text-slate-500 leading-relaxed">{{ $jStep['desc'] }}</p>
                     </div>
                 @endforeach
@@ -267,27 +267,27 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
                 @php
                     $tools = [
-                        ['title' => 'Forward Orders Console', 'desc' => 'Process Upcoming, To Accept, To Pack (Pending Label & Pending RTD), and To Dispatch in one view.', 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
-                        ['title' => 'Automated Logistics & Tracking', 'desc' => 'Instant AWB generation with ALLZONE Cargo & Shiprocket plus real-time rider tracking updates.', 'icon' => 'M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0'],
-                        ['title' => 'Returns & QC Management', 'desc' => 'Review return claims, inspect received items, record QC pass/fail, and manage restocking.', 'icon' => 'M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6'],
-                        ['title' => 'ALLZONE Ads Manager', 'desc' => 'Create targeted product campaigns to boost visibility on storefront search and category pages.', 'icon' => 'M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z'],
-                        ['title' => 'Earnings & Settlement Ledger', 'desc' => 'Download GST invoices, settlement PDFs, and CSV reports with full commission transparency.', 'icon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
-                        ['title' => 'Seller Partner Android App', 'desc' => 'Stay updated on new orders, stock levels, and payouts anytime from your mobile device.', 'icon' => 'M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z'],
+                        ['title' => 'Forward Orders', 'desc' => 'Upcoming, To Accept, To Pack & To Dispatch in one clean console.', 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
+                        ['title' => 'Cargo & Tracking', 'desc' => 'Instant AWB with ALLZONE Cargo & Shiprocket plus live rider tracking.', 'icon' => 'M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0'],
+                        ['title' => 'Returns & QC', 'desc' => 'Review return claims, record QC pass/fail, and manage restocking.', 'icon' => 'M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6'],
+                        ['title' => 'ALLZONE Ads', 'desc' => 'Promote products on storefront search and category banners.', 'icon' => 'M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z'],
+                        ['title' => 'Earnings Ledger', 'desc' => 'Download GST invoices, settlement PDFs & CSV commission reports.', 'icon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
+                        ['title' => 'Seller Mobile App', 'desc' => 'Manage orders, stock & payouts anytime from your Android phone.', 'icon' => 'M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z'],
                     ];
                 @endphp
                 @foreach($tools as $tool)
-                    <div class="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-[#2874F0] hover:ring-2 hover:ring-[#2874F0]/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3">
-                        <div class="space-y-2">
-                            <div class="flex items-center gap-3">
-                                <span class="w-9 h-9 rounded-xl bg-blue-50 text-[#2874F0] flex items-center justify-center shrink-0">
-                                    <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $tool['icon'] }}"/></svg>
+                    <div class="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-[#2874F0] hover:ring-2 hover:ring-[#2874F0]/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-2 sm:gap-3">
+                        <div class="space-y-1.5 sm:space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                                <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-50 text-[#2874F0] flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $tool['icon'] }}"/></svg>
                                 </span>
-                                <h3 class="text-sm font-bold text-slate-900">{{ $tool['title'] }}</h3>
+                                <h3 class="text-xs sm:text-sm font-bold text-slate-900">{{ $tool['title'] }}</h3>
                             </div>
-                            <p class="text-xs text-slate-500 leading-relaxed">{{ $tool['desc'] }}</p>
+                            <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">{{ $tool['desc'] }}</p>
                         </div>
                         <a href="{{ route('seller.register') }}" class="text-[11px] font-bold text-[#2874F0] hover:underline">Get Started &rarr;</a>
                     </div>
