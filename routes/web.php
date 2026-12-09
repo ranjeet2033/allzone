@@ -189,6 +189,25 @@ Route::prefix('api/storefront')->name('storefront.')->group(function () {
 // Direct Pincode Lookup Fallback Route
 Route::get('/pincode/lookup/{pincode}', [CheckoutController::class, 'lookupPincode'])->name('pincode.lookup.direct');
 
+// Public Seller Hub Landing Page (Flipkart Seller Hub Style)
+Route::get('/sell-on-allzone', function () {
+    $categories = \App\Models\Category::whereNull('parent_id')->orderBy('sort_order')->take(16)->get();
+    return view('storefront.sell-on-allzone', compact('categories'));
+})->name('sell.on.allzone');
+
+Route::post('/sell-on-allzone/inquiry', function (\Illuminate\Http\Request $request) {
+    $validated = $request->validate([
+        'name' => ['required', 'string', 'max:120'],
+        'contact' => ['required', 'string', 'max:120'],
+        'topic' => ['nullable', 'string', 'max:120'],
+        'message' => ['required', 'string', 'max:1000'],
+    ]);
+
+    \Illuminate\Support\Facades\Log::info('Seller Landing Inquiry Received', $validated);
+
+    return back()->with('inquiry_success', 'Thank you! Our Seller Onboarding Team will reach out to you shortly.');
+})->name('sell.on.allzone.inquiry');
+
 // Public Seller Storefront (SEO Friendly / Blueprint Section 7)
 Route::get('/store/{slug}', [PublicStoreController::class, 'show'])->name('store.show');
 Route::post('/store/{slug}/toggle-follow', [PublicStoreController::class, 'toggleFollow'])->name('store.follow');

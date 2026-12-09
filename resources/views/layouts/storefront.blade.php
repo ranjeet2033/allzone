@@ -1163,7 +1163,7 @@
                             <span>💬</span>
                             <span>Help & Support</span>
                         </a>
-                        <a href="{{ route('seller.dashboard') }}" @click="mobileCategoryOpen = false" class="text-[#0056D2] font-extrabold hover:underline flex items-center space-x-1">
+                        <a href="{{ route('sell.on.allzone') }}" @click="mobileCategoryOpen = false" class="text-[#0056D2] font-extrabold hover:underline flex items-center space-x-1">
                             <span>Sell with us &rarr;</span>
                         </a>
                     </div>
@@ -1326,9 +1326,9 @@
                 <div>
                     <h5 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Sell With Us</h5>
                     <ul class="space-y-2 text-xs">
-                        <li><a href="{{ route('seller.dashboard') }}" class="hover:text-white transition">Seller Hub & Portal</a></li>
-                        <li><a href="{{ route('seller.store.edit') }}" class="hover:text-white transition">Launch Digital Storefront</a></li>
-                        <li><a href="{{ route('seller.inventory.index') }}" class="hover:text-white transition">Store Inventory</a></li>
+                        <li><a href="{{ route('sell.on.allzone') }}" class="hover:text-white transition">Sell Online on ALLZONE</a></li>
+                        <li><a href="{{ route('seller.register') }}" class="hover:text-white transition">Seller Registration</a></li>
+                        <li><a href="{{ route('seller.login') }}" class="hover:text-white transition">Seller Hub Login</a></li>
                     </ul>
                 </div>
 
