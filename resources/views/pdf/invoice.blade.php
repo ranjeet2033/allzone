@@ -238,7 +238,7 @@
                         </td>
                         <td style="vertical-align: top; padding-left: 8px;">
                             <div class="brand-title">{{ setting('name', 'ALLZONE') }}</div>
-                            <div class="brand-subtitle">{{ setting('tagline', 'Shop Smart • Live Better') }} | {{ setting('company_name', 'SK Refrigeration') }}</div>
+                            <div class="brand-subtitle">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }} | {{ setting('company_name', 'SK Refrigeration') }}</div>
                         </td>
                     </tr>
                 </table>

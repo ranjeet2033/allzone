@@ -54,4 +54,23 @@ class Brand extends Model
     {
         return $query->where('is_verified', true);
     }
+
+    /**
+     * Retrieve (or create) the platform-wide default "Generic" brand.
+     */
+    public static function genericBrand(): self
+    {
+        return static::firstOrCreate(
+            ['slug' => 'generic'],
+            [
+                'name' => 'Generic',
+                'is_verified' => true,
+            ]
+        );
+    }
+
+    public function isGeneric(): bool
+    {
+        return $this->slug === 'generic';
+    }
 }

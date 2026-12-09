@@ -270,15 +270,21 @@ class Seller extends Model
 
     /**
      * Check if a brand is approved for this seller to sell under.
-     * Brand is mandatory; unbranded products without brand approval are prohibited.
+     * The platform-wide "Generic" brand is always allowed for all sellers.
      */
     public function isBrandApproved(int|string|null $brandId): bool
     {
         if (blank($brandId) || (int) $brandId === 0) {
-            return false; // Mandatory approved brand required
+            return false; // Mandatory brand required
         }
 
         $brandId = (int) $brandId;
+
+        // Platform-wide "Generic" brand is available to all sellers by default
+        $genericBrand = Brand::genericBrand();
+        if ($brandId === (int) $genericBrand->id) {
+            return true;
+        }
 
         // Seller owns the brand
         if ($this->brands()->where('id', $brandId)->exists()) {
@@ -293,22 +299,29 @@ class Seller extends Model
     }
 
     /**
-     * Get all brands available to this seller (owned + authorized).
+     * Get all brands available to this seller (Generic + owned + authorized).
      */
     public function getApprovedBrands()
     {
+        $genericBrand = Brand::genericBrand();
         $ownedBrandIds = $this->brands()->pluck('id');
         $authorizedBrandIds = $this->brandAuthorizations()
             ->where('status', BrandAuthorization::STATUS_APPROVED)
             ->whereNotNull('brand_id')
             ->pluck('brand_id');
 
-        $allBrandIds = $ownedBrandIds->merge($authorizedBrandIds)->unique()->values();
+        $allBrandIds = $ownedBrandIds
+            ->merge($authorizedBrandIds)
+            ->reject(fn ($id) => (int) $id === (int) $genericBrand->id)
+            ->unique()
+            ->values();
 
-        return Brand::query()
+        $approvedBrands = Brand::query()
             ->whereIn('id', $allBrandIds)
             ->orderBy('name')
             ->get();
+
+        return $approvedBrands->prepend($genericBrand);
     }
 
     /**

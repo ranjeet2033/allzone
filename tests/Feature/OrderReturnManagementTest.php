@@ -726,4 +726,94 @@ class OrderReturnManagementTest extends TestCase
             ->post(route('seller.returns.approve', $return))
             ->assertStatus(403);
     }
+
+    public function test_return_detail_all_six_sections_render_dynamic_data_through_lifecycle(): void
+    {
+        [$order, $fo, $item] = $this->createDeliveredOrder(daysAgo: 1);
+
+        \App\Models\ProductMedia::create([
+            'product_id' => $this->product->id,
+            'path' => 'products/return-item-check.jpg',
+            'type' => 'image',
+            'sort_order' => 0,
+        ]);
+
+        $return = OrderReturn::create([
+            'return_number' => 'RET-6SEC-01',
+            'order_item_id' => $item->id,
+            'type' => 'return',
+            'qty' => 1,
+            'reason' => 'Wrong color delivered',
+            'customer_notes' => 'Ordered black, got silver.',
+            'status' => ReturnStatus::REQUESTED,
+            'qc_status' => QCStatus::PENDING,
+            'refund_mode' => 'wallet',
+            'refund_amount' => 2999.00,
+        ]);
+
+        // 1. Initial REQUESTED state: verify all 6 sections show dynamic pending values (no static Damaged/Write-off)
+        $initialView = $this->actingAs($this->sellerUser)
+            ->get(route('seller.returns.show', $return));
+
+        $initialView->assertOk()
+            // Returning Item Details
+            ->assertSee('Returning Item Details')
+            ->assertSee($this->product->title)
+            ->assertSee('products/return-item-check.jpg')
+            ->assertSee('2,999.00')
+            ->assertSee('Wrong color delivered')
+            // Reverse Logistics & Cargo Hub
+            ->assertSee('Reverse Logistics &amp; Cargo Hub', false)
+            ->assertSee('Pickup Not Scheduled')
+            // Quality Control (QC) Inspection
+            ->assertSee('Quality Control (QC) Inspection')
+            ->assertSee('Pending QC Inspection')
+            ->assertDontSee('No (Damaged / Discard)')
+            // Original Order Details
+            ->assertSee('Original Order Details')
+            ->assertSee('#' . $order->order_number)
+            // Refund & Settlement
+            ->assertSee('Refund &amp; Settlement', false)
+            ->assertSee('WALLET')
+            ->assertSee('Pending QC Decision')
+            ->assertDontSee('Write-off / Scrapped')
+            // Lifecycle Timeline
+            ->assertSee('Lifecycle Timeline')
+            ->assertSee('Requested');
+
+        // 2. Approve (with auto pickup) -> Receive -> QC Pass -> Refund
+        $this->actingAs($this->sellerUser)
+            ->post(route('seller.returns.approve', $return), [
+                'auto_schedule_pickup' => '1',
+                'seller_notes' => 'Approved for reverse pickup',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($this->sellerUser)
+            ->post(route('seller.returns.receive', $return))
+            ->assertRedirect();
+
+        $this->actingAs($this->sellerUser)
+            ->post(route('seller.returns.record_qc', $return), [
+                'outcome' => 'passed',
+                'is_resellable' => '1',
+                'qc_notes' => 'Seal intact and item unused.',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($this->sellerUser)
+            ->post(route('seller.returns.refund', $return))
+            ->assertRedirect();
+
+        // 3. Final REFUNDED state: verify all 6 sections updated dynamically
+        $finalView = $this->actingAs($this->sellerUser)
+            ->get(route('seller.returns.show', $return->fresh()));
+
+        $finalView->assertOk()
+            ->assertSee('Yes (Restocked on Refund)')
+            ->assertSee('Seal intact and item unused.')
+            ->assertSee('Reversed on Settlement')
+            ->assertSee('Restock Enabled')
+            ->assertSee('Refund Settled');
+    }
 }

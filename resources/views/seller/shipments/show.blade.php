@@ -6,66 +6,101 @@
     ndrModalOpen: false,
     ndrAction: 'reattempt'
 }">
-    <!-- Header -->
-    <x-page-header 
-        title="Consignment: {{ $shipment->awb ?? $shipment->shipment_number }}" 
-        subtitle="{{ setting('name', 'ALLZONE') }} Cargo real-time tracking, courier waybill status, and exception handling."
-        :breadcrumbs="[
-            'Seller Studio' => route('seller.dashboard'), 
-            'Shipments' => route('seller.shipments.index'), 
-            $shipment->awb ?? $shipment->shipment_number => '#'
-        ]"
-    >
-        <x-slot name="badge">
-            <div class="flex items-center space-x-2">
+    <!-- Clean Flipkart-Style Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+            <div class="text-[11px] font-medium text-slate-400 mb-1">
+                <a href="{{ route('seller.orders.index') }}" class="hover:text-[#2874F0]">Orders</a>
+                &rsaquo; <a href="{{ route('seller.orders.index', ['stage' => 'in_transit']) }}" class="hover:text-[#2874F0]">In Transit</a>
+                &rsaquo; {{ $shipment->awb ?? $shipment->shipment_number }}
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white font-mono tracking-tight">
+                    Tracking: {{ $shipment->awb ?? $shipment->shipment_number }}
+                </h1>
                 @php
                     $badgeColor = match($shipment->status->value) {
                         'manifest_created' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                         'picked_up' => 'bg-purple-50 text-purple-700 border-purple-200',
                         'in_transit' => 'bg-sky-50 text-sky-700 border-sky-200',
-                        'out_for_delivery' => 'bg-blue-50 text-blue-700 border-blue-200',
+                        'out_for_delivery' => 'bg-blue-50 text-[#2874F0] border-blue-200',
                         'delivered' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                         'ndr_raised' => 'bg-rose-50 text-rose-700 border-rose-200 font-bold animate-pulse',
                         'rto_initiated', 'rto_delivered' => 'bg-amber-50 text-amber-700 border-amber-200',
                         default => 'bg-slate-100 text-slate-700 border-slate-200',
                     };
                 @endphp
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border {{ $badgeColor }}">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border whitespace-nowrap {{ $badgeColor }}">
                     {{ $shipment->status->label() }}
                 </span>
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono border bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium border bg-white text-slate-700 border-slate-200 whitespace-nowrap">
                     {{ $shipment->courier }}
                 </span>
             </div>
-        </x-slot>
+        </div>
 
-        <x-slot name="actions">
-            <div class="flex items-center gap-2">
-                <x-button variant="outline" size="sm" href="{{ route('seller.shipments.index') }}">
-                    &larr; All Shipments
-                </x-button>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('seller.orders.index', ['stage' => 'in_transit']) }}" class="h-8 px-3 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center whitespace-nowrap transition">
+                &larr; Back to Orders
+            </a>
 
-                <form method="POST" action="{{ route('seller.shipments.sync_tracking', $shipment) }}">
-                    @csrf
-                    <x-button variant="outline" size="sm" type="submit">
-                        <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                        Sync Live Tracking
-                    </x-button>
-                </form>
+            <form method="POST" action="{{ route('seller.shipments.sync_tracking', $shipment) }}" class="inline">
+                @csrf
+                <button type="submit" class="h-8 px-3 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span>Sync Live Tracking</span>
+                </button>
+            </form>
 
-                <x-button variant="outline" size="sm" href="{{ route('seller.shipments.label', $shipment) }}" target="_blank">
-                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                    Print Label
-                </x-button>
+            <a href="{{ route('seller.shipments.label', $shipment) }}" target="_blank" class="h-8 px-3.5 rounded-md bg-[#2874F0] hover:bg-[#1e60d5] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Print Label</span>
+            </a>
 
-                @if($shipment->pickup_status !== 'completed' && $shipment->status === \App\Enums\ShipmentStatus::MANIFEST_CREATED)
-                    <x-button variant="primary" size="sm" @click="pickupModalOpen = true">
-                        Request Carrier Pickup
-                    </x-button>
-                @endif
-            </div>
-        </x-slot>
-    </x-page-header>
+            @if($shipment->pickup_status !== 'completed' && $shipment->status === \App\Enums\ShipmentStatus::MANIFEST_CREATED)
+                <button type="button" @click="pickupModalOpen = true" class="h-8 px-3 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap cursor-pointer">
+                    Request Pickup
+                </button>
+            @endif
+        </div>
+    </div>
+
+    <!-- 5-Step Horizontal Tracking Progress Stepper -->
+    @php
+        $stepOrder = ['manifest_created', 'picked_up', 'in_transit', 'out_for_delivery', 'delivered'];
+        $currentIdx = array_search($shipment->status->value, $stepOrder, true);
+        if ($currentIdx === false) { $currentIdx = 1; }
+        $stepperLabels = [
+            'manifest_created' => 'Manifested',
+            'picked_up' => 'Picked Up',
+            'in_transit' => 'In Transit',
+            'out_for_delivery' => 'Out for Delivery',
+            'delivered' => 'Delivered',
+        ];
+    @endphp
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-2xs">
+        <div class="grid grid-cols-5 gap-2">
+            @foreach($stepperLabels as $key => $label)
+                @php
+                    $idx = array_search($key, $stepOrder, true);
+                    $done = $idx <= $currentIdx;
+                    $active = $idx === $currentIdx;
+                @endphp
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-full flex items-center">
+                        <div class="h-1 flex-1 {{ $idx === 0 ? 'bg-transparent' : ($done ? 'bg-[#2874F0]' : 'bg-slate-200') }}"></div>
+                        <div class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 {{ $done ? 'bg-[#2874F0] text-white' : 'bg-slate-100 text-slate-400 border border-slate-200' }} {{ $active ? 'ring-4 ring-blue-100' : '' }}">
+                            {{ $done ? '✓' : ($idx + 1) }}
+                        </div>
+                        <div class="h-1 flex-1 {{ $idx === 4 ? 'bg-transparent' : ($idx < $currentIdx ? 'bg-[#2874F0]' : 'bg-slate-200') }}"></div>
+                    </div>
+                    <span class="text-[11px] mt-1.5 {{ $done ? 'font-bold text-[#2874F0]' : 'font-medium text-slate-400' }}">
+                        {{ $label }}
+                    </span>
+                </div>
+            @endforeach
+        </div>
+    </div>
 
     @php
         $fo = $shipment->fulfilmentOrder;
@@ -209,14 +244,24 @@
 
                 <div class="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
                     @foreach($fo->items as $item)
-                        <div class="py-2.5 flex items-center justify-between text-xs">
-                            <div>
-                                <div class="font-semibold text-slate-900 dark:text-slate-100">{{ $item->title }}</div>
-                                <div class="text-slate-500 font-mono text-[11px]">
-                                    SKU: {{ $item->sku }} &bull; Qty: {{ $item->qty }}
+                        @php
+                            $itemThumb = $item->variant?->product?->primary_image_url ?? $item->product?->primary_image_url;
+                        @endphp
+                        <div class="py-3 flex items-center justify-between gap-3 text-xs">
+                            <div class="flex items-center gap-3 min-w-0">
+                                @if($itemThumb)
+                                    <img src="{{ $itemThumb }}" alt="" class="w-11 h-11 rounded-md object-contain bg-white border border-slate-200 p-0.5 shrink-0">
+                                @else
+                                    <div class="w-11 h-11 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">📦</div>
+                                @endif
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-slate-900 dark:text-slate-100 truncate">{{ $item->title }}</div>
+                                    <div class="text-slate-500 font-mono text-[11px] mt-0.5">
+                                        SKU: {{ $item->sku }} &bull; Qty: {{ $item->qty }}
+                                    </div>
                                 </div>
                             </div>
-                            <div class="font-bold text-slate-800 dark:text-slate-200">
+                            <div class="font-bold text-slate-900 dark:text-slate-200 shrink-0">
                                 {{ format_currency($item->total) }}
                             </div>
                         </div>
@@ -245,18 +290,21 @@
                         </div>
                     </div>
 
+                    @php
+                        $snap = $order?->address_snapshot ?? [];
+                    @endphp
                     <div>
                         <span class="text-slate-400">Recipient Name:</span>
                         <div class="font-semibold text-slate-900 dark:text-slate-100">
-                            {{ $customer?->name ?? 'Customer' }}
+                            {{ $snap['name'] ?? $order?->customerAddress?->name ?? $customer?->name ?? 'Customer' }}
                         </div>
-                        <div class="text-slate-500 font-mono text-[11px]">{{ $customer?->phone ?? '9876543210' }}</div>
+                        <div class="text-slate-500 font-mono text-[11px]">{{ $snap['phone'] ?? $order?->customerAddress?->phone ?? $customer?->phone ?? 'N/A' }}</div>
                     </div>
 
                     <div>
                         <span class="text-slate-400">Delivery Address:</span>
                         <div class="text-slate-700 dark:text-slate-300 mt-0.5">
-                            {{ $order?->customerAddress?->line1 ?? 'Address' }}, {{ $order?->customerAddress?->city ?? 'Bengaluru' }}, {{ $order?->customerAddress?->state ?? 'Karnataka' }} - <span class="font-bold">{{ $order?->customerAddress?->pincode ?? '560001' }}</span>
+                            {{ $snap['line1'] ?? $order?->customerAddress?->line1 ?? '' }}, {{ $snap['city'] ?? $order?->customerAddress?->city ?? '' }}, {{ $snap['state'] ?? $order?->customerAddress?->state ?? '' }} - <span class="font-bold">{{ $snap['pincode'] ?? $order?->customerAddress?->pincode ?? '' }}</span>
                         </div>
                     </div>
 

@@ -104,8 +104,13 @@
                     </div>
                 </div>
 
-                <!-- 4 Real Customer Statistics Cards -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-0 border-slate-100">
+                <!-- 5 Real Customer Statistics Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-0 border-slate-100">
+                    <a href="{{ route('cart.index') }}" class="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-blue-50/60 hover:bg-blue-100/60 border border-blue-200/80 hover:border-blue-400 transition text-center group">
+                        <span class="text-lg sm:text-xl font-black block text-blue-600 transition">{{ $stats['cart_count'] ?? 0 }}</span>
+                        <span class="text-[10px] sm:text-xs font-bold text-blue-700 uppercase tracking-wider">My Cart</span>
+                    </a>
+
                     <a href="{{ route('orders.index') }}" class="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 hover:bg-blue-50/50 border border-slate-200/80 hover:border-blue-300 transition text-center group">
                         <span class="text-lg sm:text-xl font-black block text-slate-900 group-hover:text-blue-600 transition">{{ $stats['total_orders'] }}</span>
                         <span class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">Total Orders</span>
@@ -157,8 +162,39 @@
         <div x-show="activeTab === 'overview'" class="space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
                 
-                <!-- Left 2 Cols: Recent Orders -->
-                <div class="lg:col-span-2 space-y-4">
+                <!-- Left 2 Cols: Active Cart & Recent Orders -->
+                <div class="lg:col-span-2 space-y-5">
+                    @if(($cartSummary['item_count'] ?? 0) > 0)
+                        <div class="p-4 sm:p-5 rounded-2xl bg-white border border-blue-200 shadow-xs space-y-3">
+                            <div class="flex items-center justify-between gap-3">
+                                <h3 class="text-sm font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
+                                    <span>🛒 Items in Your Cart ({{ $cartSummary['item_count'] }})</span>
+                                </h3>
+                                <a href="{{ route('cart.index') }}" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                                    View Cart &amp; Checkout &rarr;
+                                </a>
+                            </div>
+                            <div class="divide-y divide-slate-100">
+                                @foreach($cartSummary['items'] ?? [] as $cItem)
+                                    <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            @if(!empty($cItem['image_url']))
+                                                <img src="{{ $cItem['image_url'] }}" alt="" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0">
+                                            @endif
+                                            <div class="min-w-0">
+                                                <div class="font-bold text-slate-900 truncate">{{ $cItem['title'] }}</div>
+                                                <div class="text-slate-500">Qty: {{ $cItem['quantity'] }} &bull; {{ $cItem['formatted_price'] ?? format_currency((float) ($cItem['price'] ?? 0)) }}</div>
+                                            </div>
+                                        </div>
+                                        <div class="font-black text-slate-900 shrink-0">
+                                            {{ $cItem['formatted_subtotal'] ?? format_currency((float) ($cItem['subtotal'] ?? 0)) }}
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-black uppercase tracking-wider text-slate-900 flex items-center space-x-2">
                             <span>📦 Recent Orders</span>
@@ -253,6 +289,12 @@
                     <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-2 text-xs">
                         <h4 class="font-bold text-slate-900">Quick Shortcuts</h4>
                         <ul class="space-y-2.5 text-slate-600 pt-1">
+                            <li>
+                                <a href="{{ route('cart.index') }}" class="flex items-center justify-between hover:text-blue-600 transition">
+                                    <span class="flex items-center gap-2">🛒 <span>My Shopping Cart</span></span>
+                                    <span class="font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full text-[10px]">{{ $stats['cart_count'] ?? 0 }}</span>
+                                </a>
+                            </li>
                             <li>
                                 <a href="{{ route('wishlist.index') }}" class="flex items-center justify-between hover:text-blue-600 transition">
                                     <span class="flex items-center gap-2">❤️ <span>Saved Wishlist</span></span>

@@ -29,7 +29,7 @@ class LiveReturnAndSettlementAuditTest extends TestCase
         // 1. Seller returns index
         $res = $this->actingAs($sellerUser)->get(route('seller.returns.index'));
         $res->assertOk();
-        $res->assertSee('Returns &amp; Cancellations', false);
+        $res->assertSee('All Returns');
 
         // 2. Filter states
         foreach (['requested', 'in_transit', 'received', 'qc_passed', 'refunded'] as $st) {

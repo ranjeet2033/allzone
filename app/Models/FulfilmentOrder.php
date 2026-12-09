@@ -29,6 +29,7 @@ class FulfilmentOrder extends Model
         'accepted_at',
         'packed_at',
         'ready_at',
+        'dispatch_after',
         'reassigned_from_store_id',
         'status',
         'subtotal',
@@ -49,6 +50,7 @@ class FulfilmentOrder extends Model
         'accepted_at' => 'datetime',
         'packed_at' => 'datetime',
         'ready_at' => 'datetime',
+        'dispatch_after' => 'datetime',
         'estimated_delivery_at' => 'datetime',
         'delivered_at' => 'datetime',
         'cancelled_at' => 'datetime',
@@ -209,6 +211,11 @@ class FulfilmentOrder extends Model
             'cancelled', 'rejected' => 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60',
             default => 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
         };
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return $this->statusLabel();
     }
 
     public function statusLabel(): string

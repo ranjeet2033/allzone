@@ -22,7 +22,7 @@
     shortDesc: @js(old('short_desc', '')),
     description: @js(old('description', '')),
     categoryId: @js(old('category_id', '')),
-    brandId: @js(old('brand_id', '')),
+    brandId: @js((string) old('brand_id', $defaultBrandId ?? '')),
     metaTitle: @js(old('meta_title', '')),
     metaDesc: @js(old('meta_description', '')),
     initialSku: @js(old('simple_sku', '')),
@@ -255,10 +255,10 @@
                                         class="w-full p-2.5 text-xs rounded-xl bg-white border text-slate-900 font-medium focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
                                         :class="stepErrors.brand ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/40' : 'border-slate-200'"
                                     >
-                                        <option value="" disabled selected>-- Select Approved Brand (Required) --</option>
+                                        <option value="" disabled>-- Select Brand (Required) --</option>
                                         @foreach($brands as $brand)
-                                            <option value="{{ $brand->id }}" {{ old('brand_id') == $brand->id ? 'selected' : '' }}>
-                                                {{ $brand->name }} (Approved)
+                                            <option value="{{ $brand->id }}" {{ (string) old('brand_id', $defaultBrandId ?? '') === (string) $brand->id ? 'selected' : '' }}>
+                                                {{ $brand->name }} ({{ $brand->isGeneric() ? 'Default' : 'Approved' }})
                                             </option>
                                         @endforeach
                                     </select>
@@ -275,7 +275,7 @@
                                         </p>
                                     </template>
                                     <p class="text-[11px] text-slate-400 mt-1">
-                                        Every product must be listed under an authorized, approved brand.
+                                        Defaults to <strong>Generic</strong> for general/unbranded products, or select an approved brand from your Brand Registry.
                                     </p>
                                 </div>
                             </div>
@@ -1357,8 +1357,8 @@ function sellerProductWizard(config) {
                 if (!catId) {
                     this.stepErrors.category = 'Please select a Category and Subcategory on the left.';
                 }
-                if (!this.brandId || this.brandId === '' || this.brandId === 'generic') {
-                    this.stepErrors.brand = 'Brand selection is required. Please select an approved Brand.';
+                if (!this.brandId || this.brandId === '') {
+                    this.stepErrors.brand = 'Brand selection is required. Please select a Brand.';
                 }
                 if (!this.title || !this.title.trim()) {
                     this.stepErrors.title = 'Product Name / Title is required.';

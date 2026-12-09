@@ -52,11 +52,19 @@ Route::middleware(['auth', 'seller.status'])->group(function () {
     Route::get('/quick-orders/api/pending', [\App\Http\Controllers\Seller\QuickOrderController::class, 'pendingOrdersApi'])->name('quick.orders_api');
     Route::post('/inventory/{inventory}/quick-restock', [DashboardController::class, 'quickRestock'])->name('inventory.quick_restock');
 
-    // Seller Order Management Console (Blueprint Section 21)
+    // Seller Order Management Console (Flipkart Seller Hub Style)
     Route::prefix('orders')->name('orders.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Seller\OrderController::class, 'index'])->name('index');
+        Route::get('/export', [\App\Http\Controllers\Seller\OrderController::class, 'export'])->name('export');
+        Route::get('/bulk-labels', [\App\Http\Controllers\Seller\OrderController::class, 'bulkLabels'])->name('bulk_labels');
+        Route::post('/bulk-action', [\App\Http\Controllers\Seller\OrderController::class, 'bulkAction'])->name('bulk_action');
         Route::get('/{fulfilmentOrder}', [\App\Http\Controllers\Seller\OrderController::class, 'show'])->name('show');
         Route::post('/{fulfilmentOrder}/transition', [\App\Http\Controllers\Seller\OrderController::class, 'transition'])->name('transition');
+        Route::post('/{fulfilmentOrder}/accept', [\App\Http\Controllers\Seller\OrderController::class, 'accept'])->name('accept');
+        Route::post('/{fulfilmentOrder}/release-upcoming', [\App\Http\Controllers\Seller\OrderController::class, 'releaseUpcoming'])->name('release_upcoming');
+        Route::post('/{fulfilmentOrder}/pack-label', [\App\Http\Controllers\Seller\OrderController::class, 'packLabel'])->name('pack_label');
+        Route::post('/{fulfilmentOrder}/mark-rtd', [\App\Http\Controllers\Seller\OrderController::class, 'markRtd'])->name('mark_rtd');
+        Route::post('/{fulfilmentOrder}/cancel', [\App\Http\Controllers\Seller\OrderController::class, 'cancel'])->name('cancel');
         Route::get('/{fulfilmentOrder}/packing-slip', [\App\Http\Controllers\Seller\OrderController::class, 'packingSlip'])->name('packing_slip');
         Route::get('/{fulfilmentOrder}/invoice', [\App\Http\Controllers\Seller\OrderController::class, 'invoice'])->name('invoice');
         Route::get('/{fulfilmentOrder}/shipping-label', [\App\Http\Controllers\Seller\OrderController::class, 'shippingLabel'])->name('shipping_label');

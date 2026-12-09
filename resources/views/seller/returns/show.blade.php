@@ -137,8 +137,12 @@
                 </div>
 
                 <div class="mt-4 flex flex-col sm:flex-row gap-4 items-start">
-                    @if($item?->variant?->image_url || $item?->product?->image_url)
-                        <img src="{{ $item->variant?->image_url ?? $item->product?->image_url }}" alt="" class="w-20 h-20 object-cover rounded-lg border border-slate-200 dark:border-slate-700">
+                    @php
+                        $retThumb = $item?->variant?->product?->primary_image_url ?? $item?->product?->primary_image_url;
+                        $unitPrice = (float) ($item?->price ?? $item?->unit_price ?? 0);
+                    @endphp
+                    @if($retThumb)
+                        <img src="{{ $retThumb }}" alt="" class="w-20 h-20 object-contain bg-white rounded-lg border border-slate-200 dark:border-slate-700 p-1">
                     @else
                         <div class="w-20 h-20 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl">
                             📦
@@ -151,12 +155,12 @@
                         </h4>
                         <div class="text-xs text-slate-500">
                             SKU: <span class="font-mono">{{ $item?->sku ?? 'N/A' }}</span>
-                            @if($item?->variant_title)
-                                &bull; Variant: <span class="font-semibold">{{ $item->variant_title }}</span>
+                            @if($item?->variant_name || $item?->variant_title)
+                                &bull; Variant: <span class="font-semibold">{{ $item->variant_name ?? $item->variant_title }}</span>
                             @endif
                         </div>
                         <div class="text-xs text-slate-700 dark:text-slate-300 pt-1">
-                            Unit Price: <span class="font-semibold">{{ format_currency($item?->unit_price ?? 0) }}</span> 
+                            Unit Price: <span class="font-semibold">{{ format_currency($unitPrice) }}</span> 
                             &times; Returning Qty: <span class="font-bold text-slate-900 dark:text-slate-100">{{ $return->qty ?? $item?->qty ?? 1 }}</span>
                         </div>
                         <div class="text-sm font-black text-primary-600 dark:text-primary-400">
@@ -227,7 +231,7 @@
                 <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                     <div>
                         <span class="text-slate-400">Cargo Partner:</span>
-                        <div class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">{{ setting('name', 'ALLZONE') }} Logistics Cargo</div>
+                        <div class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">{{ $return->pickupShipment?->courier ?? (setting('name', 'ALLZONE') . ' Logistics Cargo') }}</div>
                     </div>
                     <div>
                         <span class="text-slate-400">Pickup Waybill:</span>
@@ -268,8 +272,14 @@
                 <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                     <div>
                         <span class="text-slate-400">Inventory Resellable:</span>
-                        <div class="font-bold mt-0.5 {{ $return->is_resellable ? 'text-emerald-600' : 'text-slate-500' }}">
-                            {{ $return->is_resellable ? 'Yes (Restocked on Refund)' : 'No (Damaged / Discard)' }}
+                        <div class="font-bold mt-0.5 {{ $return->qc_status === \App\Enums\QCStatus::PENDING ? 'text-amber-600' : ($return->is_resellable ? 'text-emerald-600' : 'text-rose-600') }}">
+                            @if($return->qc_status === \App\Enums\QCStatus::PENDING)
+                                Pending QC Inspection
+                            @elseif($return->is_resellable)
+                                Yes (Restocked on Refund)
+                            @else
+                                No (Damaged / Discard)
+                            @endif
                         </div>
                     </div>
                     <div>
@@ -362,15 +372,21 @@
 
                     <div class="flex justify-between">
                         <span class="text-slate-500">Platform Commission:</span>
-                        <span class="font-semibold text-amber-600">
-                            Auto-Reversed on Refund
+                        <span class="font-semibold {{ $return->status === \App\Enums\ReturnStatus::REFUNDED ? 'text-emerald-600' : 'text-amber-600' }}">
+                            {{ $return->status === \App\Enums\ReturnStatus::REFUNDED ? 'Reversed on Settlement' : 'Auto-Reversed on Refund' }}
                         </span>
                     </div>
 
                     <div class="flex justify-between">
                         <span class="text-slate-500">Inventory Policy:</span>
-                        <span class="font-semibold {{ $return->is_resellable ? 'text-emerald-600' : 'text-slate-400' }}">
-                            {{ $return->is_resellable ? 'Restock Enabled' : 'Write-off / Scrapped' }}
+                        <span class="font-semibold {{ $return->qc_status === \App\Enums\QCStatus::PENDING ? 'text-amber-600' : ($return->is_resellable ? 'text-emerald-600' : 'text-slate-500') }}">
+                            @if($return->qc_status === \App\Enums\QCStatus::PENDING)
+                                Pending QC Decision
+                            @elseif($return->is_resellable)
+                                Restock Enabled
+                            @else
+                                Write-off / Scrapped
+                            @endif
                         </span>
                     </div>
                 </div>

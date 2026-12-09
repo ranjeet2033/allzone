@@ -6,7 +6,7 @@
     <!-- Page Header & Action Bar -->
     <x-page-header 
         title="Package #{{ $fo->fulfilment_order_number }}" 
-        subtitle="Parent Order: #{{ $fo->order?->order_number }} &bull; Channel: {{ $fo->fulfilment_type->label() }} &bull; Placed {{ $fo->created_at->format('d M Y, h:i A') }}"
+        subtitle="Parent Order: #{{ $fo->order?->order_number }} • Channel: {{ $fo->fulfilment_type->label() }} • Placed {{ $fo->created_at->format('d M Y, h:i A') }}"
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Orders' => route('seller.orders.index'), '#' . $fo->fulfilment_order_number => '#']"
     >
         <x-slot name="badge">
@@ -57,42 +57,69 @@
         </x-slot>
     </x-page-header>
 
-    <!-- Status Action Execution Strip -->
-    <div class="bg-gradient-to-r from-emerald-500/10 via-indigo-500/10 to-transparent p-5 rounded-3xl border border-emerald-500/20 flex flex-wrap items-center justify-between gap-4">
+    <!-- Status Action Execution Strip (Flipkart Seller Hub Flow) -->
+    @php
+        $foStatus = strtolower((string) $fo->status);
+    @endphp
+    <div class="bg-gradient-to-r from-[#0056D2]/10 via-blue-500/5 to-transparent p-5 rounded-3xl border border-blue-500/20 flex flex-wrap items-center justify-between gap-4">
         <div>
-            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Next Allowed Status Actions</div>
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Order Processing Stage</div>
             <div class="text-sm font-black text-slate-900 dark:text-white mt-0.5">
-                Current Package Status: <span class="text-emerald-600 dark:text-emerald-400 capitalize">{{ str_replace('_', ' ', $fo->status) }}</span>
+                Current Package Status: <span class="text-[#0056D2] dark:text-blue-400 capitalize">{{ str_replace('_', ' ', $fo->status) }}</span>
             </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            @if(empty($allowedNext))
-                <span class="text-xs text-slate-400 italic">No further transitions permitted for this order.</span>
-            @endif
-
-            @foreach($allowedNext as $target)
-                @if($target === 'rejected')
-                    <button 
-                        type="button" 
-                        @click="rejectModal = true" 
-                        class="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-bold transition"
-                    >
-                        Reject Order
+            @if(in_array($foStatus, ['upcoming', 'placed'], true))
+                <form method="POST" action="{{ route('seller.orders.accept', $fo) }}" class="inline">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                        Accept Order &rarr;
                     </button>
-                @else
-                    <form method="POST" action="{{ route('seller.orders.transition', $fo) }}" class="inline">
-                        @csrf
-                        <input type="hidden" name="target_status" value="{{ $target }}">
-                        <button 
-                            type="submit" 
-                            class="px-4 py-2 rounded-xl text-xs font-bold shadow-xs transition {{ in_array($target, ['store_accepted', 'confirmed', 'delivered']) ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 text-white' }}"
-                        >
-                            Mark as {{ ucwords(str_replace('_', ' ', $target)) }} &rarr;
-                        </button>
-                    </form>
-                @endif
-            @endforeach
+                </form>
+                <form method="POST" action="{{ route('seller.orders.cancel', $fo) }}" class="inline" onsubmit="return confirm('Cancel this order?')">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-bold transition cursor-pointer">
+                        Cancel Order
+                    </button>
+                </form>
+            @elseif(in_array($foStatus, ['confirmed', 'store_accepted'], true))
+                <form method="POST" action="{{ route('seller.orders.pack_label', $fo) }}" class="inline">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                        Print Label &amp; Pack &rarr;
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('seller.orders.cancel', $fo) }}" class="inline" onsubmit="return confirm('Cancel this order?')">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-bold transition cursor-pointer">
+                        Cancel Order
+                    </button>
+                </form>
+            @elseif(in_array($foStatus, ['packed', 'packing'], true))
+                <form method="POST" action="{{ route('seller.orders.mark_rtd', $fo) }}" class="inline">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                        Mark Ready To Dispatch (RTD) &rarr;
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('seller.orders.cancel', $fo) }}" class="inline" onsubmit="return confirm('Cancel this order?')">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-bold transition cursor-pointer">
+                        Cancel Order
+                    </button>
+                </form>
+            @elseif(in_array($foStatus, ['ready_to_ship', 'ready', 'rider_assigned', 'accepted'], true))
+                <span class="px-3.5 py-2 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold">
+                    🚚 Awaiting Rider Pickup — Updates sync automatically after pickup
+                </span>
+            @elseif(in_array($foStatus, ['picked_up', 'in_transit', 'out_for_delivery'], true))
+                <span class="px-3.5 py-2 rounded-xl bg-blue-50 text-[#0056D2] border border-blue-200 text-xs font-bold">
+                    📦 In Transit with Rider / Carrier — Live tracking active
+                </span>
+            @else
+                <span class="text-xs text-slate-400 italic">Order processing completed ({{ str_replace('_', ' ', $fo->status) }}).</span>
+            @endif
         </div>
     </div>
 
@@ -117,7 +144,7 @@
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
             <div class="text-xs font-black uppercase tracking-wider text-slate-400">Dispatch Outlet</div>
             <div class="text-sm font-bold text-slate-900 dark:text-white">
-                {{ $fo->store?->name ?? 'Default Store Shelf' }}
+                {{ $fo->seller?->business_name ?? $fo->store?->name ?? 'Default Dispatch Hub' }}
             </div>
             <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 Inventory Location: <strong>{{ $fo->inventoryLocation?->name ?? 'Primary Store Room' }}</strong> ({{ $fo->inventoryLocation?->code ?? 'LOC-01' }})

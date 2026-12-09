@@ -31,38 +31,117 @@ class ReturnController extends Controller
             abort(403, 'Unauthorized. Merchant seller profile required.');
         }
 
-        $query = OrderReturn::query()
-            ->forSeller($seller->id)
-            ->with(['orderItem.variant.product', 'orderItem.fulfilmentOrder.order.user'])
-            ->latest('id');
+        $tab = $request->query('tab', 'all_returns'); // 'important_today' | 'all_returns'
+        $bucket = $request->query('bucket', 'all');
+        $dateRange = $request->query('date_range', '90');
+        $returnState = $request->query('status', 'all');
+        $carrier = $request->query('carrier', 'all');
+        $search = trim((string) $request->query('search', ''));
 
-        // Status filter
-        if ($status = $request->query('status')) {
-            if ($status === 'in_transit') {
-                $query->whereIn('status', [
-                    ReturnStatus::REVERSE_PICKUP_SCHEDULED,
-                    ReturnStatus::PICKUP_SCHEDULED,
-                    ReturnStatus::PICKED_UP,
-                ]);
-            } elseif ($status !== 'all') {
-                $query->where('status', $status);
-            }
+        $baseQuery = OrderReturn::query()
+            ->forSeller($seller->id)
+            ->with([
+                'orderItem.product.media',
+                'orderItem.variant.media',
+                'orderItem.variant.product.media',
+                'orderItem.fulfilmentOrder.order.user',
+                'orderItem.fulfilmentOrder.order.customerAddress',
+            ]);
+
+        if ($tab === 'all_returns' && $dateRange !== 'all') {
+            $days = in_array((string) $dateRange, ['30', '90', '180'], true) ? (int) $dateRange : 90;
+            $baseQuery->where('created_at', '>=', now()->subDays($days));
         }
 
-        // Search
-        if ($search = $request->query('search')) {
-            $query->where(function ($q) use ($search) {
+        if ($search !== '') {
+            $baseQuery->where(function ($q) use ($search) {
                 $q->where('return_number', 'like', "%{$search}%")
-                  ->orWhere('pickup_waybill', 'like', "%{$search}%")
-                  ->orWhereHas('orderItem', fn($iq) => $iq->where('title', 'like', "%{$search}%"))
-                  ->orWhereHas('orderItem.fulfilmentOrder.order', fn($oq) => $oq->where('order_number', 'like', "%{$search}%"));
+                    ->orWhere('pickup_waybill', 'like', "%{$search}%")
+                    ->orWhereHas('orderItem', fn ($iq) => $iq->where('title', 'like', "%{$search}%")->orWhere('sku', 'like', "%{$search}%"))
+                    ->orWhereHas('orderItem.fulfilmentOrder.order', fn ($oq) => $oq->where('order_number', 'like', "%{$search}%"));
             });
         }
 
-        $returns = $query->paginate(15)->withQueryString();
+        // All Returns Metrics
+        $allReturnsCount = (clone $baseQuery)->count();
+        $openStatuses = [
+            ReturnStatus::REQUESTED->value,
+            ReturnStatus::APPROVED->value,
+            ReturnStatus::REVERSE_PICKUP_SCHEDULED->value,
+            ReturnStatus::PICKUP_SCHEDULED->value,
+            ReturnStatus::PICKED_UP->value,
+            ReturnStatus::RECEIVED->value,
+            ReturnStatus::QC_PASSED->value,
+            ReturnStatus::QC_FAILED->value,
+        ];
+        $closedStatuses = [
+            ReturnStatus::REFUNDED->value,
+            ReturnStatus::REJECTED->value,
+            ReturnStatus::CANCELLED->value,
+        ];
+        $openReturnsCount = (clone $baseQuery)->whereIn('status', $openStatuses)->count();
+        $closedReturnsCount = (clone $baseQuery)->whereIn('status', $closedStatuses)->count();
+
+        // Important for Today Metrics
+        $expectedTodayCount = (clone $baseQuery)->whereIn('status', [
+            ReturnStatus::APPROVED->value,
+            ReturnStatus::REVERSE_PICKUP_SCHEDULED->value,
+            ReturnStatus::PICKUP_SCHEDULED->value,
+        ])->count();
+        $handoverProgressCount = (clone $baseQuery)->where('status', ReturnStatus::PICKED_UP->value)->count();
+        $handedOverCount = (clone $baseQuery)->whereIn('status', [
+            ReturnStatus::RECEIVED->value,
+            ReturnStatus::QC_PASSED->value,
+        ])->whereDate('updated_at', today())->count();
+
+        $query = clone $baseQuery;
+
+        if ($tab === 'important_today') {
+            if ($bucket === 'handover_progress') {
+                $query->where('status', ReturnStatus::PICKED_UP->value);
+            } elseif ($bucket === 'handed_over') {
+                $query->whereIn('status', [ReturnStatus::RECEIVED->value, ReturnStatus::QC_PASSED->value])
+                    ->whereDate('updated_at', today());
+            } else {
+                $query->whereIn('status', [
+                    ReturnStatus::APPROVED->value,
+                    ReturnStatus::REVERSE_PICKUP_SCHEDULED->value,
+                    ReturnStatus::PICKUP_SCHEDULED->value,
+                    ReturnStatus::PICKED_UP->value,
+                ]);
+            }
+        } else {
+            if ($bucket === 'open') {
+                $query->whereIn('status', $openStatuses);
+            } elseif ($bucket === 'closed') {
+                $query->whereIn('status', $closedStatuses);
+            }
+        }
+
+        // Status filter (preserves backward compatibility)
+        if ($returnState && $returnState !== 'all') {
+            if ($returnState === 'in_transit') {
+                $query->whereIn('status', [
+                    ReturnStatus::REVERSE_PICKUP_SCHEDULED->value,
+                    ReturnStatus::PICKUP_SCHEDULED->value,
+                    ReturnStatus::PICKED_UP->value,
+                ]);
+            } else {
+                $query->where('status', $returnState);
+            }
+        }
+
+        $returns = $query->latest('id')->paginate(15)->withQueryString();
 
         $metrics = [
-            'total_returns' => OrderReturn::forSeller($seller->id)->count(),
+            'total_returns' => $allReturnsCount,
+            'open_returns' => $openReturnsCount,
+            'closed_returns' => $closedReturnsCount,
+            'open_pct' => $allReturnsCount > 0 ? round(($openReturnsCount / $allReturnsCount) * 100) : 0,
+            'closed_pct' => $allReturnsCount > 0 ? round(($closedReturnsCount / $allReturnsCount) * 100) : 0,
+            'expected_today' => $expectedTodayCount,
+            'handover_progress' => $handoverProgressCount,
+            'handed_over' => $handedOverCount,
             'pending_approval' => OrderReturn::forSeller($seller->id)->where('status', ReturnStatus::REQUESTED)->count(),
             'in_transit' => OrderReturn::forSeller($seller->id)->whereIn('status', [
                 ReturnStatus::REVERSE_PICKUP_SCHEDULED,
@@ -74,7 +153,16 @@ class ReturnController extends Controller
             'refunded' => OrderReturn::forSeller($seller->id)->where('status', ReturnStatus::REFUNDED)->count(),
         ];
 
-        return view('seller.returns.index', compact('returns', 'metrics'));
+        return view('seller.returns.index', compact(
+            'returns',
+            'metrics',
+            'tab',
+            'bucket',
+            'dateRange',
+            'returnState',
+            'carrier',
+            'search'
+        ));
     }
 
     /**
@@ -84,7 +172,15 @@ class ReturnController extends Controller
     {
         $this->authorizeSeller($return);
 
-        $return->load(['orderItem.variant.product', 'orderItem.fulfilmentOrder.order.user', 'pickupShipment.tracking', 'refund']);
+        $return->load([
+            'orderItem.product.media',
+            'orderItem.variant.media',
+            'orderItem.variant.product.media',
+            'orderItem.fulfilmentOrder.order.user',
+            'orderItem.fulfilmentOrder.order.customerAddress',
+            'pickupShipment.tracking',
+            'refund',
+        ]);
 
         return view('seller.returns.show', compact('return'));
     }

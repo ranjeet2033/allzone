@@ -182,7 +182,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'brand_tagline',
-                'value' => 'Shop Smart • Live Better',
+                'value' => 'Bharat Ka Apna Shopping App',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Marketplace Tagline',
@@ -191,7 +191,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'tagline',
-                'value' => 'Shop Smart • Live Better',
+                'value' => 'Bharat Ka Apna Shopping App',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Tagline',

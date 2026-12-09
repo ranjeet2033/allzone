@@ -367,7 +367,7 @@
                     <div x-show="!sidebarCollapsed" x-transition class="whitespace-nowrap min-w-0">
                         <span class="text-xl font-black text-[#0056D2] tracking-tight block leading-none">ALLZONE</span>
                         <span class="block text-[10px] font-bold text-slate-500 mt-1 truncate">
-                            {{ $isSeller ? 'Sell Smart • Grow Business' : 'Admin Control Center' }}
+                            {{ $isSeller ? setting('tagline', 'Bharat Ka Apna Shopping App') : 'Admin Control Center' }}
                         </span>
                     </div>
                 </a>
@@ -540,23 +540,29 @@
                         </button>
 
                         <!-- Orders Submenus -->
+                        @php
+                            $isForwardOrders = request()->routeIs('seller.orders.index') && request()->query('stage') !== 'upcoming';
+                            $isUpcomingOrders = request()->routeIs('seller.orders.index') && request()->query('stage') === 'upcoming';
+                        @endphp
                         <div x-show="ordersOpen && !sidebarCollapsed" x-collapse class="pl-6 pr-1 py-1 space-y-1">
                             <a 
                                 href="{{ route('seller.orders.index') }}" 
-                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 {{ $isOrdersIndex ? 'bg-[#EBF3FF] text-[#0056D2] font-black border border-blue-200 shadow-2xs' : 'text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/60' }}"
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 {{ $isForwardOrders ? 'bg-[#EBF3FF] text-[#0056D2] font-black border border-blue-200 shadow-2xs' : 'text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/60' }}"
                             >
                                 <div class="flex items-center">
                                     <svg class="w-4 h-4 mr-2.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                                    <span>Orders Console</span>
+                                    <span>Forward Orders</span>
                                 </div>
                             </a>
 
                             <a 
-                                href="{{ route('seller.shipments.index') }}" 
-                                class="flex items-center px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 {{ $isShipments ? 'bg-[#EBF3FF] text-[#0056D2] font-black border border-blue-200 shadow-2xs' : 'text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/60' }}"
+                                href="{{ route('seller.orders.index', ['stage' => 'upcoming']) }}" 
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 {{ $isUpcomingOrders ? 'bg-[#EBF3FF] text-[#0056D2] font-black border border-blue-200 shadow-2xs' : 'text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/60' }}"
                             >
-                                <svg class="w-4 h-4 mr-2.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
-                                <span>Shipments & Cargo</span>
+                                <div class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <span>Upcoming Orders</span>
+                                </div>
                             </a>
                         </div>
                     </div>
@@ -674,58 +680,7 @@
                         <span x-show="!sidebarCollapsed" class="truncate">Performance</span>
                     </a>
 
-                    <!-- 7. Store Settings (Store Profile, Staff, Feeds) -->
-                    @php 
-                        $isStoresGroupActive = request()->routeIs('seller.stores*', 'seller.staff*', 'seller.connections*');
-                        $isStores = request()->routeIs('seller.stores.index*');
-                        $isStaff = request()->routeIs('seller.staff*');
-                        $isConnections = request()->routeIs('seller.connections*');
-                    @endphp
-                    <div class="space-y-1">
-                        <button 
-                            @click="outletsOpen = !outletsOpen" 
-                            type="button" 
-                            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-[13px] transition-all duration-150 {{ $isStoresGroupActive ? 'text-[#0056D2] bg-blue-50/80 font-extrabold' : 'text-slate-800 hover:text-[#0056D2] hover:bg-blue-50/70' }}"
-                            title="Store & Settings"
-                        >
-                            <div class="flex items-center min-w-0">
-                                <svg class="w-5 h-5 shrink-0 mr-3 {{ $isStoresGroupActive ? 'text-[#0056D2]' : 'text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                                </svg>
-                                <span x-show="!sidebarCollapsed" class="truncate">Store Settings</span>
-                            </div>
-                            <svg x-show="!sidebarCollapsed" class="w-4 h-4 text-slate-500 transform transition-transform duration-200" :class="outletsOpen ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </button>
-
-                        <!-- Store Settings Submenus -->
-                        <div x-show="outletsOpen && !sidebarCollapsed" x-collapse class="pl-6 pr-1 py-1 space-y-1">
-                            <a 
-                                href="{{ route('seller.stores.index') }}" 
-                                class="flex items-center px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 {{ $isStores ? 'bg-[#EBF3FF] text-[#0056D2] font-black border border-blue-200 shadow-2xs' : 'text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/60' }}"
-                            >
-                                <svg class="w-4 h-4 mr-2.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                                <span>Store Profile</span>
-                            </a>
-                            <a 
-                                href="{{ route('seller.staff.index') }}" 
-                                class="flex items-center px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 {{ $isStaff ? 'bg-[#EBF3FF] text-[#0056D2] font-black border border-blue-200 shadow-2xs' : 'text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/60' }}"
-                            >
-                                <svg class="w-4 h-4 mr-2.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                                <span>Store Staff & Roles</span>
-                            </a>
-                            <a 
-                                href="{{ route('seller.connections.index') }}" 
-                                class="flex items-center px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 {{ $isConnections ? 'bg-[#EBF3FF] text-[#0056D2] font-black border border-blue-200 shadow-2xs' : 'text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/60' }}"
-                            >
-                                <svg class="w-4 h-4 mr-2.5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
-                                <span>Connect Shop (Shopify/Woo)</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 8. Profile -->
+                    <!-- 7. Profile -->
                     @php $isProfileActive = request()->routeIs('seller.profile*'); @endphp
                     <a 
                         href="{{ route('seller.profile') }}" 
@@ -801,20 +756,7 @@
                         @endif
                     </a>
 
-                    <!-- 11. Settings -->
-                    @php $isSettingsActive = request()->routeIs('seller.store.edit'); @endphp
-                    <a 
-                        href="{{ route('seller.store.edit') }}" 
-                        class="flex items-center px-3.5 py-2.5 rounded-xl font-bold text-[13px] transition-all duration-150 {{ $isSettingsActive ? 'bg-[#0056D2] text-white shadow-sm shadow-blue-600/25 font-extrabold' : 'text-slate-800 hover:text-[#0056D2] hover:bg-blue-50/70' }}"
-                        title="Storefront & Shop Settings"
-                    >
-                        <svg class="w-5 h-5 shrink-0 mr-3 {{ $isSettingsActive ? 'text-white' : 'text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                        <span x-show="!sidebarCollapsed" class="truncate">Settings</span>
-                    </a>
-
-                    <!-- 12. Logout -->
+                    <!-- 11. Logout -->
                     <form method="POST" action="{{ route('seller.logout') }}">
                         @csrf
                         <button type="submit" class="w-full flex items-center px-3.5 py-2.5 rounded-xl font-bold text-[13px] text-slate-800 hover:text-rose-600 hover:bg-rose-50/80 transition-all duration-150" title="Logout">
@@ -1108,14 +1050,8 @@
                                     <a href="{{ route('seller.profile') }}" class="flex items-center px-4 py-2 hover:bg-slate-50 text-slate-700 transition">
                                         My Profile
                                     </a>
-                                    <a href="{{ route('seller.store.edit') }}" class="flex items-center px-4 py-2 hover:bg-slate-50 text-slate-700 transition">
-                                        Storefront Settings
-                                    </a>
                                     <a href="{{ route('seller.settlements.index') }}" class="flex items-center px-4 py-2 hover:bg-slate-50 text-slate-700 transition">
                                         Earnings & Payouts
-                                    </a>
-                                    <a href="{{ $storefrontUrl }}" target="_blank" class="flex items-center px-4 py-2 hover:bg-slate-50 text-[#0056D2] font-semibold transition">
-                                        Public Storefront ↗
                                     </a>
                                 @else
                                     <a href="{{ route('home') }}" target="_blank" class="flex items-center px-4 py-2 hover:bg-slate-50 text-[#0056D2] font-semibold transition">

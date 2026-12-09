@@ -172,10 +172,16 @@ class CartService
      */
     public function mergeSessionCart(string $sessionId, User $user): void
     {
+        if (blank($sessionId)) {
+            return;
+        }
+
         $guestCart = Cart::where('session_id', $sessionId)
             ->whereNull('user_id')
             ->where('is_active', true)
+            ->whereHas('items')
             ->with('items')
+            ->latest('id')
             ->first();
 
         if (!$guestCart || $guestCart->items->isEmpty()) {

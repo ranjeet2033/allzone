@@ -127,7 +127,7 @@
         } else {
             $portalLogo = asset('images/allzone-official-logo.jpg');
             $portalBadge = '✨ India\'s Trusted Marketplace';
-            $portalTitle = 'Shop Smart, Live Better';
+            $portalTitle = setting('tagline', 'Bharat Ka Apna Shopping App');
             $portalDesc = 'Discover top electronics, appliances, and lifestyle products with manufacturer warranty and express delivery.';
             $portalFeatures = [
                 ['icon' => '🛡️', 'title' => '100% Genuine Brand Stock', 'desc' => 'Direct from verified merchants with valid GST bills'],

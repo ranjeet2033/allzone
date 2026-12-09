@@ -54,6 +54,18 @@ class ProfileController extends Controller
         $seller->category_focus = $validated['category_focus'] ?? $seller->category_focus;
         $seller->save();
 
+        // Keep primary store & inventory location names in sync with seller business name
+        $primaryStore = $seller->stores()->first();
+        if ($primaryStore) {
+            $primaryStore->name = $validated['business_name'];
+            $primaryStore->save();
+        }
+        $primaryLocation = $seller->inventoryLocations()->first();
+        if ($primaryLocation) {
+            $primaryLocation->name = $validated['business_name'] . ' Dispatch Hub';
+            $primaryLocation->save();
+        }
+
         $user = Auth::user();
         $user->phone = $validated['phone'];
         $user->email = $validated['email'];

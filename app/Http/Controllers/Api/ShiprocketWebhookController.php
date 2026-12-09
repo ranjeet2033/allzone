@@ -195,78 +195,35 @@ class ShiprocketWebhookController extends Controller
     }
 
     /**
-     * Advance fulfilment order and parent order status.
+     * Advance fulfilment order through state machine transitions to target status.
      */
     protected function advanceFulfilmentOrder(FulfilmentOrder $fo, string $step, string $note): void
     {
-        $statusEnum = match ($step) {
-            'picked_up' => \App\Enums\OrderStatus::PROCESSING,
-            'in_transit' => \App\Enums\OrderStatus::PROCESSING,
-            'out_for_delivery' => \App\Enums\OrderStatus::OUT_FOR_DELIVERY,
-            'delivered' => \App\Enums\OrderStatus::DELIVERED,
-            default => null,
-        };
+        $pipeline = ['packed', 'ready_to_ship', 'picked_up', 'in_transit', 'out_for_delivery', 'delivered'];
+        $current = strtolower((string) ($fo->status ?? 'placed'));
+        $target = strtolower($step);
 
-        if ($statusEnum) {
-            $fo->status = $statusEnum;
-            $fo->saveQuietly();
+        if ($current === $target) {
+            return;
+        }
 
-            OrderStatusHistory::create([
-                'orderable_type' => FulfilmentOrder::class,
-                'orderable_id' => $fo->id,
-                'from_status' => 'logistics_update',
-                'to_status' => $statusEnum->value,
-                'note' => $note,
-                'changed_by' => null,
-            ]);
+        $currentIdx = array_search($current, $pipeline, true);
+        $targetIdx = array_search($target, $pipeline, true);
 
-            // If all packages delivered, mark parent order delivered
-            if ($statusEnum === \App\Enums\OrderStatus::DELIVERED) {
-                $order = $fo->order;
-                if ($order) {
-                    $allDelivered = $order->fulfilmentOrders()
-                        ->where('status', '!=', \App\Enums\OrderStatus::DELIVERED)
-                        ->doesntExist();
-
-                    if ($allDelivered) {
-                        $order->status = \App\Enums\OrderStatus::DELIVERED;
-
-                        $methodStr = strtolower((string) ($order->payment_method?->value ?? $order->payment_method));
-                        $pStatusStr = strtolower((string) ($order->payment_status?->value ?? $order->payment_status));
-
-                        if (in_array($methodStr, ['cod', 'cash_on_delivery'], true) && in_array($pStatusStr, ['pending', 'cod_pending'], true)) {
-                            $order->payment_status = \App\Enums\PaymentStatus::PAID;
-
-                            $existingPayment = $order->payments()->first();
-                            if ($existingPayment) {
-                                $existingPayment->status = \App\Enums\PaymentStatus::PAID;
-                                $existingPayment->verified_at = now();
-                                $existingPayment->save();
-                            } else {
-                                $order->payments()->create([
-                                    'gateway' => 'cod',
-                                    'method' => 'cod',
-                                    'amount' => $order->grand_total,
-                                    'currency' => 'INR',
-                                    'status' => \App\Enums\PaymentStatus::PAID,
-                                    'verified_at' => now(),
-                                    'gateway_payment_id' => 'COD-COLLECTED-' . $order->order_number,
-                                ]);
-                            }
-                        }
-
-                        $order->save();
-
-                        OrderStatusHistory::create([
-                            'orderable_type' => Order::class,
-                            'orderable_id' => $order->id,
-                            'from_status' => 'processing',
-                            'to_status' => \App\Enums\OrderStatus::DELIVERED->value,
-                            'note' => 'All consignments delivered successfully to customer.',
-                            'changed_by' => null,
-                        ]);
-                    }
+        if ($currentIdx !== false && $targetIdx !== false && $currentIdx < $targetIdx) {
+            for ($i = $currentIdx + 1; $i <= $targetIdx; $i++) {
+                try {
+                    $fo = $this->stateMachine->transitionFulfilmentOrder($fo, $pipeline[$i], $note);
+                } catch (\Throwable $e) {
+                    Log::warning("Shiprocket order transition to {$pipeline[$i]} failed: " . $e->getMessage());
+                    break;
                 }
+            }
+        } else {
+            try {
+                $this->stateMachine->transitionFulfilmentOrder($fo, $target, $note);
+            } catch (\Throwable $e) {
+                Log::warning("Shiprocket direct order transition to {$target} failed: " . $e->getMessage());
             }
         }
     }

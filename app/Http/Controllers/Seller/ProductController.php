@@ -73,7 +73,8 @@ class ProductController extends Controller
         abort_if(!$seller, 403);
 
         $categories = $this->getNestedCategories();
-        $brands = Cache::remember("seller_approved_brands_{$seller->id}", 300, function () use ($seller) {
+        $genericBrand = \App\Models\Brand::genericBrand();
+        $brands = Cache::remember("seller_approved_brands_v2_{$seller->id}", 300, function () use ($seller) {
             return $seller->getApprovedBrands();
         });
 
@@ -82,6 +83,7 @@ class ProductController extends Controller
             'categories' => $categories,
             'categoryTree' => $this->getCategoryTree(),
             'brands' => $brands,
+            'defaultBrandId' => $genericBrand->id,
         ]);
     }
 
@@ -120,7 +122,8 @@ class ProductController extends Controller
 
         $seller = Auth::user()->seller;
         $categories = $this->getNestedCategories();
-        $brands = Cache::remember("seller_approved_brands_{$seller->id}", 300, function () use ($seller) {
+        $genericBrand = \App\Models\Brand::genericBrand();
+        $brands = Cache::remember("seller_approved_brands_v2_{$seller->id}", 300, function () use ($seller) {
             return $seller->getApprovedBrands();
         });
 
@@ -135,6 +138,7 @@ class ProductController extends Controller
             'categories' => $categories,
             'categoryTree' => $this->getCategoryTree(),
             'brands' => $brands,
+            'defaultBrandId' => $genericBrand->id,
         ]);
     }
 

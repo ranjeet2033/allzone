@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\CustomerAddress;
 use App\Models\Order;
 use App\Models\Wishlist;
+use App\Services\Storefront\CartService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +22,10 @@ use Illuminate\Validation\Rules\Password;
 
 class CustomerProfileController extends Controller
 {
+    public function __construct(
+        protected CartService $cartService
+    ) {}
+
     /**
      * Display Customer Profile, Addresses, and Account Overview.
      */
@@ -45,6 +50,9 @@ class CustomerProfileController extends Controller
             ->take(5)
             ->get();
 
+        $cart = $this->cartService->getActiveCart($user, $request->session()->getId());
+        $cartSummary = $this->cartService->getSummary($cart, $user);
+
         $stats = [
             'total_orders' => Order::where('customer_id', $customer->id)->count(),
             'active_orders' => Order::where('customer_id', $customer->id)
@@ -59,6 +67,7 @@ class CustomerProfileController extends Controller
                 ->count(),
             'saved_addresses' => $addresses->count(),
             'wishlist_count' => Wishlist::where('customer_id', $customer->id)->count(),
+            'cart_count' => (int) ($cartSummary['item_count'] ?? 0),
         ];
 
         return view('storefront.customer.profile', [
@@ -67,6 +76,7 @@ class CustomerProfileController extends Controller
             'addresses' => $addresses,
             'recentOrders' => $recentOrders,
             'stats' => $stats,
+            'cartSummary' => $cartSummary,
             'activeTab' => $request->query('tab', 'overview'),
         ]);
     }

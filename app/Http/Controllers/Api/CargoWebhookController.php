@@ -127,10 +127,9 @@ class CargoWebhookController extends Controller
                     }
 
                     // Handle COD Collection
-                    $isCod = ($order?->payment_method === PaymentMethod::COD)
-                        || ($order?->payment_method?->value === 'cod')
-                        || ((string) $order?->payment_method === 'cod')
-                        || ($shipment->cod_amount > 0);
+                    $pmVal = $order?->payment_method;
+                    $pmStr = $pmVal instanceof \BackedEnum ? (string) $pmVal->value : (string) ($pmVal ?? '');
+                    $isCod = strtolower($pmStr) === 'cod' || ($shipment->cod_amount > 0);
                     if ($isCod && $fo) {
                         CodRemittance::firstOrCreate(
                             ['shipment_id' => $shipment->id],

@@ -27,6 +27,7 @@ class OrderStateMachine
      * @var array<string, array<string>>
      */
     protected const QUICK_ALLOWED_TRANSITIONS = [
+        'upcoming' => ['placed', 'store_accepted', 'cancelled'],
         'placed' => ['store_accepted', 'rejected', 'cancelled'],
         'store_accepted' => ['packing', 'cancelled', 'rejected'],
         'packing' => ['ready', 'cancelled'],
@@ -49,6 +50,7 @@ class OrderStateMachine
      * @var array<string, array<string>>
      */
     protected const STANDARD_ALLOWED_TRANSITIONS = [
+        'upcoming' => ['placed', 'confirmed', 'cancelled'],
         'placed' => ['confirmed', 'cancelled'],
         'confirmed' => ['packed', 'cancelled'],
         'packed' => ['ready_to_ship', 'cancelled'],
@@ -171,11 +173,11 @@ class OrderStateMachine
                 $fo->delivered_at = now();
             } elseif ($toStatus === 'cancelled') {
                 $fo->cancelled_at = now();
-            } elseif ($toStatus === 'store_accepted') {
+            } elseif (in_array($toStatus, ['store_accepted', 'confirmed'], true)) {
                 $fo->accepted_at = now();
-            } elseif ($toStatus === 'packing') {
+            } elseif (in_array($toStatus, ['packing', 'packed'], true)) {
                 $fo->packed_at = now();
-            } elseif ($toStatus === 'ready') {
+            } elseif (in_array($toStatus, ['ready', 'ready_to_ship'], true)) {
                 $fo->ready_at = now();
             }
 
@@ -215,11 +217,11 @@ class OrderStateMachine
                 $this->commissionService->recordReversal($fo, (float) $fo->total_amount, $note ?: 'Package refunded');
             }
 
-            // 5. Auto-trigger Shiprocket consignment for ready orders
+            // 5. Auto-create shipment & AWB synchronously on Mark RTD (no queue worker required)
             if (in_array($toStatus, ['ready_to_ship', 'ready'])) {
                 if (!$fo->shipment) {
                     try {
-                        \App\Jobs\Cargo\CreateShipmentJob::dispatch($fo);
+                        \App\Jobs\Cargo\CreateShipmentJob::dispatchSync($fo);
                     } catch (\Throwable $e) {
                         Log::error("Failed to auto-dispatch Shiprocket shipment for FO #{$fo->id}: " . $e->getMessage());
                     }
@@ -287,7 +289,7 @@ class OrderStateMachine
                         $order->payments()->create([
                             'gateway' => 'cod',
                             'method' => 'cod',
-                            'amount' => $order->grand_total,
+                            'amount' => (float) ($order->total ?? $order->grand_total ?? 0),
                             'currency' => 'INR',
                             'status' => PaymentStatus::PAID,
                             'verified_at' => now(),

@@ -218,4 +218,61 @@ class BrandAuthorizationTest extends TestCase
         $this->assertEquals(BrandAuthorization::STATUS_REJECTED, $auth->fresh()->status);
         $this->assertEquals('Submitted NOC is expired. Please submit a valid authorization letter.', $auth->fresh()->admin_notes);
     }
+
+    public function test_seller_product_create_and_edit_default_to_generic_brand(): void
+    {
+        $createPage = $this->actingAs($this->sellerUser)
+            ->get(route('seller.products.create'));
+
+        $createPage->assertOk();
+        $createPage->assertSee('Generic (Default)');
+
+        $genericBrand = Brand::genericBrand();
+
+        $storeResponse = $this->actingAs($this->sellerUser)
+            ->post(route('seller.products.store'), [
+                'title' => 'Generic USB-C Braided Cable 1.5m',
+                'category_id' => $this->category->id,
+                'brand_id' => $genericBrand->id,
+                'product_type' => 'simple',
+                'tax_percent' => 18.00,
+                'return_window_days' => 7,
+                'is_returnable' => '1',
+                'submit_action' => 'save_draft',
+                'simple_sku' => 'GEN-CBL-DEFAULT-01',
+                'simple_mrp' => 499.00,
+                'simple_selling_price' => 299.00,
+            ]);
+
+        $storeResponse->assertRedirect(route('seller.products.index'));
+
+        $product = \App\Models\Product::where('title', 'Generic USB-C Braided Cable 1.5m')->first();
+        $this->assertNotNull($product);
+        $this->assertEquals($genericBrand->id, $product->brand_id);
+
+        $editPage = $this->actingAs($this->sellerUser)
+            ->get(route('seller.products.edit', $product));
+
+        $editPage->assertOk();
+        $editPage->assertSee('Generic (Default)');
+
+        $updateResponse = $this->actingAs($this->sellerUser)
+            ->put(route('seller.products.update', $product), [
+                'title' => 'Generic USB-C Braided Cable 2m',
+                'category_id' => $this->category->id,
+                'brand_id' => $genericBrand->id,
+                'product_type' => 'simple',
+                'tax_percent' => 18.00,
+                'return_window_days' => 7,
+                'is_returnable' => '1',
+                'submit_action' => 'save_changes',
+                'simple_sku' => 'GEN-CBL-DEFAULT-01',
+                'simple_mrp' => 599.00,
+                'simple_selling_price' => 349.00,
+            ]);
+
+        $updateResponse->assertRedirect(route('seller.products.edit', $product));
+        $this->assertEquals($genericBrand->id, $product->fresh()->brand_id);
+        $this->assertEquals('Generic USB-C Braided Cable 2m', $product->fresh()->title);
+    }
 }

@@ -29,7 +29,11 @@ class ProductRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $rawBrand = $this->input('brand_id');
-        $cleanBrandId = ($rawBrand === 'generic' || $rawBrand === '' || $rawBrand === '0') ? null : $rawBrand;
+        if ($rawBrand === 'generic') {
+            $cleanBrandId = \App\Models\Brand::genericBrand()->id;
+        } else {
+            $cleanBrandId = ($rawBrand === '' || $rawBrand === '0') ? null : $rawBrand;
+        }
 
         $isReturnable = filter_var($this->input('is_returnable', false), FILTER_VALIDATE_BOOLEAN);
         $adminDefaultDays = (int) setting('return_window_days', 2);

@@ -203,7 +203,7 @@
                                 </span>
                                 <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-blue-50 text-[#0056D2] border border-blue-200/80 leading-none">Official</span>
                             </div>
-                            <span class="hidden sm:block text-[11px] font-semibold text-slate-500 tracking-tight mt-1 leading-none">Shop Smart • Live Better &bull; <strong class="text-slate-700">By {{ setting('company_name', 'SK Refrigeration') }}</strong></span>
+                            <span class="hidden sm:block text-[11px] font-semibold text-slate-500 tracking-tight mt-1 leading-none">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }} &bull; <strong class="text-slate-700">By {{ setting('company_name', 'SK Refrigeration') }}</strong></span>
                         </div>
                     </a>
                 </div>
@@ -1291,7 +1291,7 @@
                         <img src="{{ asset('images/allzone-official-logo.jpg') }}" alt="ALLZONE" class="w-12 h-12 rounded-xl object-contain bg-white p-0.5 shadow-md shrink-0">
                         <div class="leading-none">
                             <span class="block text-xl font-black tracking-tight text-white">{{ setting('name', 'ALLZONE') }}</span>
-                            <span class="block text-[10px] font-bold text-sky-400 tracking-wider uppercase mt-1">{{ setting('tagline', 'Shop Smart • Live Better') }}</span>
+                            <span class="block text-[10px] font-bold text-sky-400 tracking-wider uppercase mt-1">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }}</span>
                             <span class="block text-[9px] font-semibold text-slate-400 tracking-wide mt-0.5">Operated by {{ setting('company_name', 'SK Refrigeration') }}</span>
                         </div>
                     </div>

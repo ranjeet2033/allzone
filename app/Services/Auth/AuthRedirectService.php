@@ -18,10 +18,15 @@ class AuthRedirectService
     public function handleLoginSuccess(User $user, Request $request, string $authGuard = 'web'): string
     {
         $oldSessionId = $request->session()->getId();
+        $savedGuestCartSessionId = $request->session()->pull('guest_cart_session_id');
 
         // 1. Merge guest session cart into user's account cart
         try {
-            app(\App\Services\Storefront\CartService::class)->mergeSessionCart($oldSessionId, $user);
+            $cartService = app(\App\Services\Storefront\CartService::class);
+            $cartService->mergeSessionCart($oldSessionId, $user);
+            if ($savedGuestCartSessionId && $savedGuestCartSessionId !== $oldSessionId) {
+                $cartService->mergeSessionCart((string) $savedGuestCartSessionId, $user);
+            }
         } catch (\Throwable $e) {
             report($e);
         }

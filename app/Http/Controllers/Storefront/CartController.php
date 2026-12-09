@@ -75,6 +75,9 @@ class CartController extends Controller
         }
 
         $sessionId = $request->session()->getId();
+        if (!$request->user()) {
+            $request->session()->put('guest_cart_session_id', $sessionId);
+        }
         $cart = $this->cartService->getActiveCart($request->user(), $sessionId);
         $this->cartService->addItem($cart, (int) $variantId, (int) ($validated['quantity'] ?? 1));
 
