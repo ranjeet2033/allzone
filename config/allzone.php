@@ -2,6 +2,6 @@
 
 /**
  * ALLZONE Platform Configuration
- * Business: SK Refrigeration
+ * Business: ALLZONE
  */
 return require __DIR__ . '/onestall.php';

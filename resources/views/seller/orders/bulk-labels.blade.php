@@ -190,7 +190,7 @@
                         </div>
                         <div style="font-size: 9.5px; color: #334155; margin-top: 2px;">
                             @if($seller->gstin) GSTIN: {{ $seller->gstin }}<br> @endif
-                            {{ $seller->business_address ?? setting('company_name', 'SK Refrigeration') }}
+                            {{ $seller->business_address ?? setting('company_name', 'ALLZONE') }}
                         </div>
                     </div>
                     <div class="col" style="flex: 1; font-size: 10px; line-height: 1.5;">

@@ -66,7 +66,7 @@
                     <!-- Fallback hero slide -->
                     <div class="w-full h-full flex items-center p-6 sm:p-12 bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900">
                         <div class="max-w-xl space-y-3">
-                            <span class="inline-block px-3 py-1 rounded-full text-[10px] sm:text-xs font-black bg-blue-600 text-white">⚡ SK REFRIGERATION</span>
+                            <span class="inline-block px-3 py-1 rounded-full text-[10px] sm:text-xs font-black bg-blue-600 text-white">⚡ ALLZONE</span>
                             <h2 class="text-lg sm:text-3xl font-black text-white">Premium Electronics &amp; Appliances</h2>
                             <p class="text-xs sm:text-sm text-slate-300">Shop top smartphones, cooling appliances, laptops, TVs &amp; accessories with brand warranty.</p>
                             <a href="{{ route('search') }}" class="inline-block px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs uppercase">Explore Catalog</a>

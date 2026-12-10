@@ -25,7 +25,7 @@ class SeoService
     ): array {
         $request = $request ?? request();
         $siteName = (string) setting('name', 'ALLZONE');
-        $defaultTitle = (string) setting('meta_title', "{$siteName} - Multi-Vendor Marketplace | SK Refrigeration");
+        $defaultTitle = (string) setting('meta_title', "{$siteName} - Multi-Vendor Marketplace");
         $defaultDesc = (string) setting('meta_description', "Shop groceries, electronics, and daily essentials with instant 10-30 min quick delivery or nationwide cargo shipping.");
         $defaultOgImage = (string) setting('default_og_image', asset('images/og-default.jpg'));
 

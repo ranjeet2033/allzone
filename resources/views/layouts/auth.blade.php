@@ -132,7 +132,7 @@
             $portalFeatures = [
                 ['icon' => '🛡️', 'title' => '100% Genuine Brand Stock', 'desc' => 'Direct from verified merchants with valid GST bills'],
                 ['icon' => '⚡', 'title' => 'Doorstep Express Dispatch', 'desc' => 'Fast delivery with real-time SMS & online tracking'],
-                ['icon' => '🔄', 'title' => '7-Day Easy Replacements', 'desc' => 'Hassle-free support by SK Refrigeration']
+                ['icon' => '🔄', 'title' => '7-Day Easy Replacements', 'desc' => 'Hassle-free support by ALLZONE']
             ];
         }
     @endphp
@@ -197,7 +197,7 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span class="font-semibold text-white">Bank-Grade 256-bit SSL</span>
                 </div>
-                <span>&copy; {{ date('Y') }} {{ setting('company_name', 'SK Refrigeration') }}</span>
+                <span>&copy; {{ date('Y') }} {{ setting('company_name', 'ALLZONE') }}</span>
             </div>
         </div>
 
@@ -229,7 +229,7 @@
 
             <!-- Bottom Disclaimer -->
             <div class="pt-4 border-t border-slate-200/80 text-center text-xs text-slate-500 max-w-2xl mx-auto w-full">
-                Protected by {{ setting('name', 'ALLZONE') }} Enterprise Security &bull; Managed by {{ setting('company_name', 'SK Refrigeration') }}
+                Protected by {{ setting('name', 'ALLZONE') }} Enterprise Security &bull; Managed by {{ setting('company_name', 'ALLZONE') }}
             </div>
         </div>
     </div>

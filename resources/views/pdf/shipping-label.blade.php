@@ -167,7 +167,7 @@
                     @if($fo->seller?->gstin)
                         GSTIN: {{ $fo->seller->gstin }}<br>
                     @endif
-                    {{ $fo->seller?->business_address ?? setting('company_name', 'SK Refrigeration') }}
+                    {{ $fo->seller?->business_address ?? setting('company_name', 'ALLZONE') }}
                 </div>
             </td>
             <td class="pad" width="45%" style="vertical-align: top;">

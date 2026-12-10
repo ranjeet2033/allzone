@@ -25,7 +25,7 @@ class ContactController extends Controller
     {
         return view('storefront.contact', [
             'appName' => setting('name', 'ALLZONE'),
-            'companyName' => setting('company_name', 'SK Refrigeration'),
+            'companyName' => setting('company_name', 'ALLZONE'),
             'supportEmail' => setting('support_email', 'gatimaan.enterprises1986@gmail.com'),
             'supportPhone' => setting('support_phone', '9839991773'),
             'officeAddress' => setting('office_address', 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010'),

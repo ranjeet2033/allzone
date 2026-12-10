@@ -89,7 +89,7 @@ class SettingController extends Controller
         $defaults = [
             // General
             ['key' => 'name', 'value' => 'ALLZONE', 'group' => 'general', 'label' => 'Platform Store Name', 'type' => 'string'],
-            ['key' => 'company_name', 'value' => 'SK Refrigeration', 'group' => 'general', 'label' => 'Operating Company / Entity Name', 'type' => 'string'],
+            ['key' => 'company_name', 'value' => 'ALLZONE', 'group' => 'general', 'label' => 'Operating Company / Entity Name', 'type' => 'string'],
             ['key' => 'company_address', 'value' => 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010', 'group' => 'general', 'label' => 'Official Registered Address', 'type' => 'textarea'],
             ['key' => 'office_address', 'value' => 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010', 'group' => 'general', 'label' => 'Business Office Address', 'type' => 'textarea'],
             ['key' => 'company_gstin', 'value' => '03ASJPM4611Q1ZH', 'group' => 'general', 'label' => 'Company GSTIN Number', 'type' => 'string'],
@@ -106,7 +106,7 @@ class SettingController extends Controller
             ['key' => 'default_pincode', 'value' => '141010', 'group' => 'general', 'label' => 'Default Pincode', 'type' => 'string'],
 
             // SEO
-            ['key' => 'meta_title', 'value' => 'ALLZONE - Multi-Vendor Marketplace | SK Refrigeration', 'group' => 'seo', 'label' => 'Default SEO Meta Title', 'type' => 'string'],
+            ['key' => 'meta_title', 'value' => 'ALLZONE - Multi-Vendor Marketplace', 'group' => 'seo', 'label' => 'Default SEO Meta Title', 'type' => 'string'],
             ['key' => 'meta_description', 'value' => 'Shop groceries, electronics, and daily essentials with instant 10-30 min quick delivery or nationwide cargo shipping.', 'group' => 'seo', 'label' => 'Default Meta Description', 'type' => 'textarea'],
             ['key' => 'google_site_verification', 'value' => '', 'group' => 'seo', 'label' => 'Google Search Console Verification Code', 'type' => 'string'],
             ['key' => 'bing_site_verification', 'value' => '', 'group' => 'seo', 'label' => 'Bing Webmaster Verification Code', 'type' => 'string'],

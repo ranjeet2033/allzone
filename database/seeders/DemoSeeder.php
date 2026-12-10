@@ -731,7 +731,7 @@ class DemoSeeder extends Seeder
                 'is_active' => true,
             ],
             [
-                'title' => 'SK Refrigeration Super Cooling Days',
+                'title' => 'ALLZONE Super Cooling Days',
                 'position' => 'home_sub',
                 'image' => 'banners/promo-cooling-deals.svg',
                 'link' => '/c/air-conditioners',

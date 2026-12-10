@@ -238,7 +238,7 @@
                         </td>
                         <td style="vertical-align: top; padding-left: 8px;">
                             <div class="brand-title">{{ setting('name', 'ALLZONE') }}</div>
-                            <div class="brand-subtitle">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }} | {{ setting('company_name', 'SK Refrigeration') }}</div>
+                            <div class="brand-subtitle">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }} | {{ setting('company_name', 'ALLZONE') }}</div>
                         </td>
                     </tr>
                 </table>
@@ -471,7 +471,7 @@
             <tr>
                 <td width="70%" style="vertical-align: top;">
                     <strong>Warranty &amp; Replacement Policy:</strong> All consumer electronics and home appliances are backed by official brand warranty and eligible for ALLZONE's 7-Day Replacement Guarantee for transit damage or manufacturing defects.<br>
-                    <strong>Declaration:</strong> This is a digitally generated Tax Invoice issued by {{ setting('name', 'ALLZONE') }} (Operated by {{ setting('company_name', 'SK Refrigeration') }}). In accordance with the Information Technology Act, 2000, no physical signature is required.<br>
+                    <strong>Declaration:</strong> This is a digitally generated Tax Invoice issued by {{ setting('name', 'ALLZONE') }}. In accordance with the Information Technology Act, 2000, no physical signature is required.<br>
                     <strong>Customer Support:</strong> Email: {{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }} | Helpline: {{ setting('support_phone', '9839991773') }} | GSTIN: {{ setting('platform_gstin', '03ASJPM4611Q1ZH') }}
                 </td>
                 <td width="30%" class="text-right" style="vertical-align: bottom;">

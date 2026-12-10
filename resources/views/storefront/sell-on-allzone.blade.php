@@ -412,7 +412,7 @@
                 <div class="space-y-1.5">
                     <h4 class="font-bold text-white">{{ setting('name', 'ALLZONE') }}</h4>
                     <p class="text-[11px] text-slate-400">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }}</p>
-                    <p class="text-[11px] text-slate-400">Operated by {{ setting('company_name', 'SK Refrigeration') }}</p>
+                    <p class="text-[11px] text-slate-400">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }}</p>
                 </div>
             </div>
 

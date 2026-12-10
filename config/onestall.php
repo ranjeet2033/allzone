@@ -4,7 +4,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | ALLZONE Platform Core Configuration & Defaults (SK Refrigeration)
+    | ALLZONE Platform Core Configuration & Defaults
     |--------------------------------------------------------------------------
     |
     | Note: These are platform defaults and fallbacks. Per non-negotiable rules,
@@ -13,7 +13,7 @@ return [
     */
 
     'name' => env('APP_NAME', 'ALLZONE'),
-    'company_name' => env('ALLZONE_COMPANY_NAME', 'SK Refrigeration'),
+    'company_name' => env('ALLZONE_COMPANY_NAME', 'ALLZONE'),
     'currency' => env('ALLZONE_CURRENCY', env('ONESTALL_CURRENCY', 'INR')),
     'currency_symbol' => env('ALLZONE_CURRENCY_SYMBOL', env('ONESTALL_CURRENCY_SYMBOL', '₹')),
     'timezone' => env('APP_TIMEZONE', 'Asia/Kolkata'),

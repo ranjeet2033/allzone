@@ -149,7 +149,7 @@
             <div class="flex items-center space-x-2 min-w-0">
                 <span class="inline-block w-2 h-2 rounded-full bg-emerald-300 animate-pulse flex-shrink-0"></span>
                 <span class="truncate text-[11px] sm:text-xs">
-                    <span class="sm:hidden">⚡ <strong>ALLZONE:</strong> Genuine Electronics &amp; Appliances by SK Refrigeration</span>
+                    <span class="sm:hidden">⚡ <strong>ALLZONE:</strong> Genuine Electronics &amp; Appliances</span>
                     <span class="hidden sm:inline">⚡ <strong>ALLZONE Electronics:</strong> 100% Genuine Products • Brand Warranty • Express Doorstep Dispatch • Certified Installation</span>
                 </span>
             </div>
@@ -1292,11 +1292,11 @@
                         <div class="leading-none">
                             <span class="block text-xl font-black tracking-tight text-white">{{ setting('name', 'ALLZONE') }}</span>
                             <span class="block text-[10px] font-bold text-sky-400 tracking-wider uppercase mt-1">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }}</span>
-                            <span class="block text-[9px] font-semibold text-slate-400 tracking-wide mt-0.5">Operated by {{ setting('company_name', 'SK Refrigeration') }}</span>
+                            <span class="block text-[9px] font-semibold text-slate-400 tracking-wide mt-0.5">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }}</span>
                         </div>
                     </div>
                     <p class="text-xs text-slate-400 leading-relaxed max-w-sm">
-                        Smart Multi-Vendor Marketplace operated by <strong class="text-slate-300">{{ setting('company_name', 'SK Refrigeration') }}</strong>. Unifying top brand electronics, cooling solutions, certified appliances, and reliable doorstep delivery.
+                        Smart Multi-Vendor Marketplace by <strong class="text-slate-300">{{ setting('company_name', 'ALLZONE') }}</strong>. Unifying top brand electronics, cooling solutions, certified appliances, and reliable doorstep delivery.
                     </p>
                     <div class="text-[11px] text-slate-400 space-y-1">
                         <div><strong>Registered Office:</strong> {{ setting('office_address', 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010') }}</div>
@@ -1337,7 +1337,7 @@
                     <h5 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Customer Care</h5>
                     <ul class="space-y-2 text-xs">
                         <li><a href="{{ route('contact') }}" class="hover:text-white transition">Contact Us &amp; Support</a></li>
-                        <li><a href="{{ route('pages.show', 'about-us') }}" class="hover:text-white transition">About ALLZONE (SK Refrigeration)</a></li>
+                        <li><a href="{{ route('pages.show', 'about-us') }}" class="hover:text-white transition">About ALLZONE</a></li>
                         <li><a href="{{ route('orders.index') }}" class="hover:text-white transition">Track Your Order</a></li>
                         <li><a href="{{ route('pages.show', 'returns-and-cancellation') }}" class="hover:text-white transition">Returns &amp; Cancellation</a></li>
                         <li><a href="{{ route('pages.show', 'shipping-policy') }}" class="hover:text-white transition">Shipping Policy</a></li>
@@ -1351,7 +1351,7 @@
             <!-- Bottom Copyright & Payment Badges -->
             <div class="border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
                 <div>
-                    &copy; {{ date('Y') }} {{ setting('name', 'ALLZONE') }} &bull; {{ setting('company_name', 'SK Refrigeration') }}. All rights reserved. &bull; Helpline: <a href="tel:{{ setting('support_phone', '9839991773') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_phone', '9839991773') }}</a> &bull; Email: <a href="mailto:{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}</a>
+                    &copy; {{ date('Y') }} {{ setting('name', 'ALLZONE') }}. All rights reserved. &bull; Helpline: <a href="tel:{{ setting('support_phone', '9839991773') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_phone', '9839991773') }}</a> &bull; Email: <a href="mailto:{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}</a>
                 </div>
                 <div class="flex items-center space-x-3 text-slate-400">
                     <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono">UPI</span>

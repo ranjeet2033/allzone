@@ -110,7 +110,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'company_name',
-                'value' => 'SK Refrigeration',
+                'value' => 'ALLZONE',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Company Legal Name',

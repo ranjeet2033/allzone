@@ -133,7 +133,7 @@
         <tr>
             <td>
                 <div class="company-name">{{ setting('name', 'ALLZONE') }} Marketplace</div>
-                <div class="company-sub">Operated by {{ setting('company_name', 'SK Refrigeration') }}</div>
+                <div class="company-sub">{{ setting('company_name', 'ALLZONE') }} Marketplace</div>
             </td>
             <td>
                 <div class="statement-title">Settlement Statement</div>

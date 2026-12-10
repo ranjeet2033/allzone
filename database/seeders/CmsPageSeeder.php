@@ -18,9 +18,9 @@ class CmsPageSeeder extends Seeder
             [
                 'title' => 'About ALLZONE',
                 'slug' => 'about-us',
-                'meta_title' => 'About Us - ALLZONE (SK Refrigeration)',
-                'meta_description' => 'Learn more about ALLZONE, an enterprise multi-vendor e-commerce marketplace operated by SK Refrigeration, connecting local stores with national commerce.',
-                'content' => "Welcome to ALLZONE – Your Premier Multi-Vendor E-Commerce Marketplace (A Unit of SK Refrigeration).\n\nAt ALLZONE, we bridge the gap between traditional retail and modern digital commerce. Our unified platform connects customers with verified local neighborhood stores for 10-30 minute quick deliveries while providing nationwide access to trusted brands and authorized merchants.\n\nOur Mission:\nTo empower retailers with cutting-edge digital inventory tools, automated cargo logistics, and instant fulfillment capabilities while giving shoppers unparalleled speed, genuine products, and unbeatable prices.\n\nWhy ALLZONE?\n- Hyperlocal Speed: Partnering with local stores for under 30-minute delivery.\n- 100% Authenticity: Direct partnerships with authorized brand distributors.\n- Omnichannel Flexibility: Doorstep delivery, store pickup, and nationwide freight shipping.\n- Secure Payments: Protected transactions via UPI, Cards, NetBanking, and Cash on Delivery.",
+                'meta_title' => 'About Us - ALLZONE',
+                'meta_description' => 'Learn more about ALLZONE, an enterprise multi-vendor e-commerce marketplace connecting local stores with national commerce.',
+                'content' => "Welcome to ALLZONE – Your Premier Multi-Vendor E-Commerce Marketplace.\n\nAt ALLZONE, we bridge the gap between traditional retail and modern digital commerce. Our unified platform connects customers with verified local neighborhood stores for 10-30 minute quick deliveries while providing nationwide access to trusted brands and authorized merchants.\n\nOur Mission:\nTo empower retailers with cutting-edge digital inventory tools, automated cargo logistics, and instant fulfillment capabilities while giving shoppers unparalleled speed, genuine products, and unbeatable prices.\n\nWhy ALLZONE?\n- Hyperlocal Speed: Partnering with local stores for under 30-minute delivery.\n- 100% Authenticity: Direct partnerships with authorized brand distributors.\n- Omnichannel Flexibility: Doorstep delivery, store pickup, and nationwide freight shipping.\n- Secure Payments: Protected transactions via UPI, Cards, NetBanking, and Cash on Delivery.",
                 'is_active' => true,
             ],
             [
@@ -28,7 +28,7 @@ class CmsPageSeeder extends Seeder
                 'slug' => 'privacy-policy',
                 'meta_title' => 'Privacy Policy - ALLZONE',
                 'meta_description' => 'Read ALLZONE\'s privacy policy regarding customer data protection, tracking, and compliance.',
-                'content' => "ALLZONE / SK Refrigeration (\"ALLZONE\", \"we\", \"us\", or \"our\") is committed to protecting your personal information and privacy rights.\n\n1. Information We Collect:\n- Personal Identification: Name, phone number, email address, and delivery addresses.\n- Geolocation Data: Precise or approximate GPS coordinates collected to locate nearby stores and calculate dynamic delivery times.\n- Transaction Information: Order history, items purchased, and payment method details (we do not store raw card numbers or CVVs).\n\n2. How We Use Your Data:\n- To fulfill and deliver orders from nearby partner stores and warehouses.\n- To provide live order tracking and rider updates.\n- To detect fraud and protect the security of our platform.\n- To send important transactional notifications regarding your orders.\n\n3. Data Protection & Sharing:\nWe never sell your personal data. We only share necessary delivery information (address and contact phone) with verified fulfillment partners and delivery riders for the sole purpose of delivering your orders.\n\n4. Your Rights:\nYou may request access to, correction of, or deletion of your personal account data at any time by contacting our privacy team at privacy@allzone.in.",
+                'content' => "ALLZONE (\"ALLZONE\", \"we\", \"us\", or \"our\") is committed to protecting your personal information and privacy rights.\n\n1. Information We Collect:\n- Personal Identification: Name, phone number, email address, and delivery addresses.\n- Geolocation Data: Precise or approximate GPS coordinates collected to locate nearby stores and calculate dynamic delivery times.\n- Transaction Information: Order history, items purchased, and payment method details (we do not store raw card numbers or CVVs).\n\n2. How We Use Your Data:\n- To fulfill and deliver orders from nearby partner stores and warehouses.\n- To provide live order tracking and rider updates.\n- To detect fraud and protect the security of our platform.\n- To send important transactional notifications regarding your orders.\n\n3. Data Protection & Sharing:\nWe never sell your personal data. We only share necessary delivery information (address and contact phone) with verified fulfillment partners and delivery riders for the sole purpose of delivering your orders.\n\n4. Your Rights:\nYou may request access to, correction of, or deletion of your personal account data at any time by contacting our privacy team at privacy@allzone.in.",
                 'is_active' => true,
             ],
             [
@@ -74,9 +74,9 @@ class CmsPageSeeder extends Seeder
             [
                 'title' => 'Contact Us',
                 'slug' => 'contact-us',
-                'meta_title' => 'Contact Us - ALLZONE / SK Refrigeration',
-                'meta_description' => 'Official contact details and corporate office address of ALLZONE (SK Refrigeration).',
-                'content' => "Get in touch with ALLZONE (A Unit of SK Refrigeration).\n\nCorporate Office:\nALLZONE / SK Refrigeration\nIndia\n\nSupport Email: support@allzone.in\nPress & Media: press@allzone.in\nPartnerships: business@allzone.in\nToll-Free Customer Hotline: 1800-ALLZONE",
+                'meta_title' => 'Contact Us - ALLZONE',
+                'meta_description' => 'Official contact details and corporate office address of ALLZONE.',
+                'content' => "Get in touch with ALLZONE.\n\nCorporate Office:\nALLZONE\nIndia\n\nSupport Email: support@allzone.in\nPress & Media: press@allzone.in\nPartnerships: business@allzone.in\nToll-Free Customer Hotline: 1800-ALLZONE",
                 'is_active' => true,
             ],
         ];

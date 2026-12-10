@@ -472,7 +472,7 @@ class AdminDashboardService
             $handle = fopen('php://output', 'w');
 
             // Header info
-            fputcsv($handle, [setting('name', 'ALLZONE') . ' Marketplace (SK Refrigeration) - Executive Dashboard Summary']);
+            fputcsv($handle, [setting('name', 'ALLZONE') . ' Marketplace - Executive Dashboard Summary']);
             fputcsv($handle, ['Generated At', date('Y-m-d H:i:s'), 'Period Range', strtoupper($range)]);
             fputcsv($handle, []);
 

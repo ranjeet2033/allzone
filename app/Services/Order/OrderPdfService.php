@@ -61,7 +61,7 @@ class OrderPdfService
 
         $snapshot = $order->address_snapshot ?? [];
         $customerState = trim((string) ($snapshot['state'] ?? 'Karnataka'));
-        $originState = 'Karnataka'; // SK Refrigeration registered platform state
+        $originState = 'Karnataka'; // ALLZONE registered platform state
         $isIntraState = (strcasecmp($customerState, $originState) === 0 || empty($customerState));
 
         $stateCodes = [
