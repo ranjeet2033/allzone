@@ -203,7 +203,7 @@
                                 </span>
                                 <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-blue-50 text-[#0056D2] border border-blue-200/80 leading-none">Official</span>
                             </div>
-                            <span class="hidden sm:block text-[11px] font-semibold text-slate-500 tracking-tight mt-1 leading-none">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }} &bull; <strong class="text-slate-700">By {{ setting('company_name', 'SK Refrigeration') }}</strong></span>
+                            <span class="hidden sm:block text-[11px] font-semibold text-slate-500 tracking-tight mt-1 leading-none">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }}</span>
                         </div>
                     </a>
                 </div>

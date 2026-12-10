@@ -475,7 +475,7 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Indian statutory tax compliance details. All sensitive tax fields are encrypted at rest with AES-256-GCM.</p>
             </div>
 
-            <form method="POST" action="{{ route('seller.onboarding.step3') }}" class="space-y-4" x-data="{ isExempt: {{ old('is_gst_exempt', false) ? 'true' : 'false' }} }">
+            <form method="POST" action="{{ route('seller.onboarding.step3') }}" class="space-y-4">
                 @csrf
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -497,10 +497,10 @@
                         <p class="text-[10px] text-slate-400 mt-1">10-character business or proprietor PAN card number.</p>
                     </div>
 
-                    <!-- GSTIN Exemption Checkbox & Input -->
+                    <!-- GSTIN Input -->
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                            Goods & Services Tax ID (GSTIN)
+                            Goods & Services Tax ID (GSTIN) <span class="text-rose-500">*</span>
                         </label>
                         <input 
                             type="text" 
@@ -508,23 +508,11 @@
                             maxlength="15" 
                             placeholder="29ABCDE1234F1Z5" 
                             value="{{ old('gstin', $seller->gstin) }}" 
-                            :disabled="isLocked || isExempt"
+                            required
+                            :disabled="isLocked"
                             class="w-full p-2.5 text-xs font-mono uppercase tracking-wider rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white disabled:opacity-60"
                         />
-
-                        <label class="mt-2.5 flex items-center space-x-2 cursor-pointer">
-                            <input 
-                                type="checkbox" 
-                                name="is_gst_exempt" 
-                                value="1" 
-                                x-model="isExempt" 
-                                :disabled="isLocked"
-                                class="rounded border-slate-300 text-[#0056D2] focus:ring-[#0056D2]"
-                            />
-                            <span class="text-xs text-slate-600 dark:text-slate-400">
-                                My business is exempt / below GST threshold turnover (Local Store)
-                            </span>
-                        </label>
+                        <p class="text-[10px] text-slate-400 mt-1">15-character GST Identification Number (e.g. 29ABCDE1234F1Z5).</p>
                     </div>
                 </div>
 
@@ -901,17 +889,18 @@
                     <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2">
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                                GST Registration Certificate
+                                GST Registration Certificate <span class="text-rose-500">*</span>
                             </label>
                             @if ($documents->has(\App\Enums\SellerDocumentType::GST_CERTIFICATE->value))
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Uploaded</span>
                             @endif
                         </div>
-                        <p class="text-[11px] text-slate-500">Form REG-06 GST Registration certificate (optional if exempt).</p>
+                        <p class="text-[11px] text-slate-500">Form REG-06 GST Registration certificate (PDF, PNG, JPG &lt; 5MB).</p>
                         <input 
                             type="file" 
                             name="gst_certificate" 
                             accept=".pdf,.jpg,.jpeg,.png" 
+                            @if (!$documents->has(\App\Enums\SellerDocumentType::GST_CERTIFICATE->value)) required @endif
                             :disabled="isLocked"
                             class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0044A8] hover:file:bg-blue-100"
                         />
@@ -1044,7 +1033,7 @@
                     </div>
                     <div class="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800">
                         <span class="text-slate-500">GSTIN:</span>
-                        <span class="font-mono font-bold text-slate-900 dark:text-white">{{ $seller->gstin ? substr($seller->gstin, 0, 4) . '******' . substr($seller->gstin, -3) : 'Exempt / Not Provided' }}</span>
+                        <span class="font-mono font-bold text-slate-900 dark:text-white">{{ $seller->gstin ? substr($seller->gstin, 0, 4) . '******' . substr($seller->gstin, -3) : 'Not Provided' }}</span>
                     </div>
                     <div class="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800">
                         <span class="text-slate-500">Bank Account:</span>

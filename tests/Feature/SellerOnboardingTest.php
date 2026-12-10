@@ -119,14 +119,14 @@ class SellerOnboardingTest extends TestCase
         // Rejects invalid PAN format
         $badResponse = $this->actingAs($this->user)->post(route('seller.onboarding.step3'), [
             'pan' => 'INVALID123',
-            'is_gst_exempt' => 1,
+            'gstin' => '29ABCDE1234F1Z5',
         ]);
         $badResponse->assertSessionHasErrors('pan');
 
-        // Accepts valid Indian PAN (5 letters, 4 digits, 1 letter)
+        // Accepts valid Indian PAN (5 letters, 4 digits, 1 letter) with mandatory GSTIN
         $validResponse = $this->actingAs($this->user)->post(route('seller.onboarding.step3'), [
             'pan' => 'ABCDE1234F',
-            'is_gst_exempt' => 1,
+            'gstin' => '29ABCDE1234F1Z5',
             'save_and_continue' => 1,
         ]);
 
@@ -143,13 +143,19 @@ class SellerOnboardingTest extends TestCase
         $this->assertStringNotContainsString('ABCDE1234F', $raw);
     }
 
-    public function test_step3_gstin_optional_when_exempt_and_validated_when_provided(): void
+    public function test_step3_gstin_is_mandatory_and_validated(): void
     {
+        // Missing GSTIN is rejected even if is_gst_exempt is passed
+        $missingGst = $this->actingAs($this->user)->post(route('seller.onboarding.step3'), [
+            'pan' => 'ABCDE1234F',
+            'is_gst_exempt' => 1,
+        ]);
+        $missingGst->assertSessionHasErrors('gstin');
+
         // Invalid GSTIN
         $invalidGst = $this->actingAs($this->user)->post(route('seller.onboarding.step3'), [
             'pan' => 'ABCDE1234F',
             'gstin' => '999INVALID',
-            'is_gst_exempt' => 0,
         ]);
         $invalidGst->assertSessionHasErrors('gstin');
 
@@ -157,7 +163,6 @@ class SellerOnboardingTest extends TestCase
         $validGst = $this->actingAs($this->user)->post(route('seller.onboarding.step3'), [
             'pan' => 'ABCDE1234F',
             'gstin' => '29ABCDE1234F1Z5',
-            'is_gst_exempt' => 0,
             'save_and_continue' => 1,
         ]);
 
@@ -256,10 +261,20 @@ class SellerOnboardingTest extends TestCase
     public function test_step6_document_uploads_to_private_disk_and_signed_url_access(): void
     {
         $panFile = UploadedFile::fake()->create('pan_card.pdf', 300, 'application/pdf');
+        $gstFile = UploadedFile::fake()->create('gst_certificate.pdf', 300, 'application/pdf');
         $chequeFile = UploadedFile::fake()->image('cheque.jpg', 600, 400);
+
+        // Missing GST certificate must fail validation
+        $missingGstResponse = $this->actingAs($this->user)->post(route('seller.onboarding.step6'), [
+            'pan_card' => $panFile,
+            'bank_proof' => $chequeFile,
+            'save_and_continue' => 1,
+        ]);
+        $missingGstResponse->assertSessionHasErrors('gst_certificate');
 
         $response = $this->actingAs($this->user)->post(route('seller.onboarding.step6'), [
             'pan_card' => $panFile,
+            'gst_certificate' => $gstFile,
             'bank_proof' => $chequeFile,
             'save_and_continue' => 1,
         ]);
@@ -295,7 +310,15 @@ class SellerOnboardingTest extends TestCase
         // Set prerequisite fields
         $this->seller->update([
             'pan' => 'ABCDE1234F',
+            'gstin' => '29ABCDE1234F1Z5',
             'onboarding_step' => 6,
+        ]);
+
+        SellerDocument::create([
+            'seller_id' => $this->seller->id,
+            'type' => SellerDocumentType::GST_CERTIFICATE,
+            'file_path' => 'seller-documents/' . $this->seller->id . '/gst.pdf',
+            'status' => 'pending',
         ]);
 
         $response = $this->actingAs($this->user)->post(route('seller.onboarding.submit'), [

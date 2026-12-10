@@ -187,11 +187,9 @@ class SellerOnboardingService
      */
     public function saveStep3Tax(Seller $seller, array $data): Seller
     {
-        $gstin = !empty($data['is_gst_exempt']) ? null : ($data['gstin'] ?? null);
-
         $seller->update([
             'pan' => strtoupper(trim((string) $data['pan'])),
-            'gstin' => $gstin ? strtoupper(trim((string) $gstin)) : null,
+            'gstin' => strtoupper(trim((string) $data['gstin'])),
             'onboarding_step' => max($seller->onboarding_step ?? 1, 4),
         ]);
 
@@ -352,6 +350,14 @@ class SellerOnboardingService
         // Guard check: ensure essential pieces exist
         if (empty($seller->pan)) {
             throw new InvalidArgumentException('PAN details are required before submitting KYC.');
+        }
+
+        if (empty($seller->gstin)) {
+            throw new InvalidArgumentException('GSTIN details are required before submitting KYC.');
+        }
+
+        if (!$seller->documents()->where('type', SellerDocumentType::GST_CERTIFICATE)->exists()) {
+            throw new InvalidArgumentException('GST Registration Certificate is required before submitting KYC.');
         }
 
         $seller->update([
