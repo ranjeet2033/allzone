@@ -1,5 +1,6 @@
 @extends('layouts.storefront')
 
+
 @section('content')
 <div class="space-y-4 sm:space-y-6 pb-12">
 
