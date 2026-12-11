@@ -176,6 +176,48 @@
                     <strong class="font-mono text-emerald-600 dark:text-emerald-400">{{ $settlement->reference ?: 'Not disbursed yet' }}</strong>
                 </div>
             </div>
+
+            @php
+                $payoutBank = $settlement->seller?->primaryBankAccount ?: $settlement->seller?->bankAccounts?->first();
+            @endphp
+            @if($payoutBank)
+                @php
+                    $rawBankAcc = (string) $payoutBank->account_no;
+                    $maskedBankAcc = strlen($rawBankAcc) > 4 ? str_repeat('•', strlen($rawBankAcc) - 4) . ' ' . substr($rawBankAcc, -4) : $rawBankAcc;
+                @endphp
+                <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs" x-data="{ showAcc: false, copied: false }">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Verified Payout Bank Account</span>
+                        @if($payoutBank->verified_at)
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Verified</span>
+                        @else
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Unverified</span>
+                        @endif
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <span class="text-slate-400 block">Bank &amp; Branch:</span>
+                            <strong class="text-slate-900 dark:text-white">{{ $payoutBank->bank_name }} ({{ $payoutBank->branch_name ?? 'Main' }})</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Account Holder:</span>
+                            <strong class="text-slate-900 dark:text-white">{{ $payoutBank->account_holder }}</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Account Number:</span>
+                            <div class="flex items-center flex-wrap gap-1.5">
+                                <strong class="font-mono text-slate-900 dark:text-white" x-text="showAcc ? '{{ $rawBankAcc }}' : '{{ $maskedBankAcc }}'">{{ $maskedBankAcc }}</strong>
+                                <button type="button" @click="showAcc = !showAcc" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 text-[10px] font-bold transition" x-text="showAcc ? 'Hide' : 'Show'">Show</button>
+                                <button type="button" @click="navigator.clipboard.writeText('{{ $rawBankAcc }}'); copied = true; setTimeout(() => copied = false, 1500)" class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold transition" x-text="copied ? 'Copied!' : 'Copy'">Copy</button>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">IFSC Code:</span>
+                            <strong class="font-mono text-slate-900 dark:text-white">{{ $payoutBank->ifsc }}</strong>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 

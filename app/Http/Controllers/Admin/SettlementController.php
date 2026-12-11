@@ -159,7 +159,7 @@ class SettlementController extends Controller
      */
     public function show(SellerSettlement $settlement): View
     {
-        $settlement->load(['seller', 'items.fulfilmentOrder.order', 'items.commissionEntry']);
+        $settlement->load(['seller.primaryBankAccount', 'seller.bankAccounts', 'items.fulfilmentOrder.order', 'items.commissionEntry']);
 
         return view('admin.settlements.show', compact('settlement'));
     }
@@ -268,7 +268,7 @@ class SettlementController extends Controller
      */
     public function exportPdf(SellerSettlement $settlement): Response
     {
-        $settlement->load(['seller', 'items.fulfilmentOrder.order', 'items.commissionEntry']);
+        $settlement->load(['seller.primaryBankAccount', 'seller.bankAccounts', 'items.fulfilmentOrder.order', 'items.commissionEntry']);
 
         $pdf = Pdf::loadView('pdf.settlement-statement', compact('settlement'))
             ->setPaper('a4', 'portrait');

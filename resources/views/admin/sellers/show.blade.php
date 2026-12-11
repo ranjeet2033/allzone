@@ -481,7 +481,12 @@
                                     $rawAcc = (string) $bank->account_no;
                                     $masked = strlen($rawAcc) > 4 ? str_repeat('•', strlen($rawAcc) - 4) . ' ' . substr($rawAcc, -4) : $rawAcc;
                                 @endphp
-                                <div>Masked Account No: <span class="font-mono font-bold text-slate-900 dark:text-white">{{ $masked }}</span></div>
+                                <div x-data="{ showAcc: false, copied: false }" class="flex items-center flex-wrap gap-1.5">
+                                    <span>Account No:</span>
+                                    <span class="font-mono font-bold text-slate-900 dark:text-white" x-text="showAcc ? '{{ $rawAcc }}' : '{{ $masked }}'">{{ $masked }}</span>
+                                    <button type="button" @click="showAcc = !showAcc" class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 hover:bg-indigo-100 hover:text-indigo-700 text-[10px] font-bold transition" x-text="showAcc ? 'Hide' : 'Show'">Show</button>
+                                    <button type="button" @click="navigator.clipboard.writeText('{{ $rawAcc }}'); copied = true; setTimeout(() => copied = false, 1500)" class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 text-[10px] font-bold transition" x-text="copied ? 'Copied!' : 'Copy'">Copy</button>
+                                </div>
                                 <div>Branch: {{ $bank->branch_name ?? 'Main Branch' }}</div>
                             </div>
                         </div>
