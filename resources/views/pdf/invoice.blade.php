@@ -91,7 +91,7 @@
             border-radius: 6px;
             padding: 8px 10px;
             font-size: 8pt;
-            height: 105px;
+            min-height: 105px;
             vertical-align: top;
         }
         .meta-card-title {
@@ -238,7 +238,7 @@
                         </td>
                         <td style="vertical-align: top; padding-left: 8px;">
                             <div class="brand-title">{{ setting('name', 'ALLZONE') }}</div>
-                            <div class="brand-subtitle">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }} | {{ setting('company_name', 'ALLZONE') }}</div>
+                            <div class="brand-subtitle">{{ setting('tagline', 'Bharat Ka Apna Shopping App') }}</div>
                         </td>
                     </tr>
                 </table>

@@ -78,6 +78,14 @@ class SellerAuthController extends Controller
                 'status' => StoreStatus::INACTIVE,
             ]);
 
+            if (function_exists('activity')) {
+                activity('seller_registration')
+                    ->performedOn($seller)
+                    ->causedBy($user)
+                    ->withProperties(['terms_accepted_at' => now()->toIso8601String(), 'ip' => $request->ip()])
+                    ->log('Seller registered and accepted ALLZONE Terms & Conditions');
+            }
+
             return $user;
         });
 

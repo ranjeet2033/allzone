@@ -31,6 +31,17 @@
 
         <!-- Quick Top Action Buttons based on status -->
         <div class="flex flex-wrap items-center gap-2">
+            @can('update', $seller)
+                <button 
+                    type="button" 
+                    @click="$dispatch('open-modal', 'edit-seller-modal')"
+                    class="px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 border border-indigo-200 dark:border-indigo-800 transition-all flex items-center"
+                >
+                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    Edit Seller Details
+                </button>
+            @endcan
+
             @can('approve', $seller)
                 @if($seller->status === \App\Enums\SellerStatus::PENDING || $seller->status === \App\Enums\SellerStatus::KYC_SUBMITTED || $seller->status === \App\Enums\SellerStatus::REJECTED)
                     <form method="POST" action="{{ route('admin.sellers.approve', $seller) }}">
@@ -846,6 +857,168 @@
     <!-- ========================================== -->
     <!-- MODALS -->
     <!-- ========================================== -->
+
+    <!-- Edit Seller Details Modal -->
+    @can('update', $seller)
+    @php
+        $editBank = $seller->primaryBankAccount ?: $seller->bankAccounts->first();
+        $editStore = $seller->stores->first();
+        $editLoc = $editStore?->locations?->first();
+    @endphp
+    <x-modal name="edit-seller-modal" title="Edit All Seller, Bank &amp; Store Details" size="xl">
+        <form method="POST" action="{{ route('admin.sellers.update', $seller) }}" class="space-y-5 max-h-[75vh] overflow-y-auto pr-1">
+            @csrf
+            @method('PUT')
+
+            <!-- 1. Business & Tax -->
+            <div class="space-y-3">
+                <h4 class="text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 border-b border-slate-100 dark:border-slate-800 pb-1">
+                    Business &amp; Tax Details
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                            Business / Trade Name <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="business_name" value="{{ old('business_name', $seller->business_name) }}" required class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                            Registered Legal Name <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="legal_name" value="{{ old('legal_name', $seller->legal_name) }}" required class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                            Business Model <span class="text-rose-500">*</span>
+                        </label>
+                        <select name="seller_type" required class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                            @foreach(\App\Enums\SellerType::cases() as $type)
+                                <option value="{{ $type->value }}" {{ old('seller_type', $seller->seller_type->value) === $type->value ? 'selected' : '' }}>
+                                    {{ $type->label() }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                            Category Focus
+                        </label>
+                        <input type="text" name="category_focus" value="{{ old('category_focus', $seller->category_focus) }}" class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                            PAN Number
+                        </label>
+                        <input type="text" name="pan" maxlength="10" placeholder="ABCDE1234F" value="{{ old('pan', $seller->pan) }}" class="w-full p-2.5 text-xs font-mono uppercase rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                            GSTIN Number
+                        </label>
+                        <input type="text" name="gstin" maxlength="15" placeholder="29ABCDE1234F1Z5" value="{{ old('gstin', $seller->gstin) }}" class="w-full p-2.5 text-xs font-mono uppercase rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Owner Contact -->
+            <div class="space-y-3">
+                <h4 class="text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 border-b border-slate-100 dark:border-slate-800 pb-1">
+                    Owner &amp; Login Contact
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                            Owner Name <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="owner_name" value="{{ old('owner_name', $seller->user?->name) }}" required class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                            Business Email <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="email" name="email" value="{{ old('email', $seller->user?->email) }}" required class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                            Registered Phone <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="phone" value="{{ old('phone', $seller->user?->phone) }}" required class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Bank Details -->
+            <div class="space-y-3">
+                <h4 class="text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 border-b border-slate-100 dark:border-slate-800 pb-1">
+                    Disbursement Bank Account
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Bank Name</label>
+                        <input type="text" name="bank_name" value="{{ old('bank_name', $editBank?->bank_name) }}" class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Account Holder Name</label>
+                        <input type="text" name="account_holder" value="{{ old('account_holder', $editBank?->account_holder) }}" class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Account Number</label>
+                        <input type="text" name="account_no" value="{{ old('account_no', $editBank?->account_no) }}" class="w-full p-2.5 text-xs font-mono rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">IFSC Code</label>
+                            <input type="text" name="ifsc" maxlength="11" value="{{ old('ifsc', $editBank?->ifsc) }}" class="w-full p-2.5 text-xs font-mono uppercase rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Branch</label>
+                            <input type="text" name="branch_name" value="{{ old('branch_name', $editBank?->branch_name) }}" class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Store & Dispatch Address -->
+            <div class="space-y-3">
+                <h4 class="text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 border-b border-slate-100 dark:border-slate-800 pb-1">
+                    Store &amp; Dispatch Address
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Storefront Name</label>
+                        <input type="text" name="store_name" value="{{ old('store_name', $editStore?->name) }}" class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Pincode</label>
+                        <input type="text" name="pincode" maxlength="6" value="{{ old('pincode', $editLoc?->pincode) }}" class="w-full p-2.5 text-xs font-mono rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Full Address</label>
+                        <input type="text" name="address" value="{{ old('address', $editLoc?->address) }}" class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">City</label>
+                        <input type="text" name="city" value="{{ old('city', $editLoc?->city) }}" class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">State</label>
+                        <input type="text" name="state" value="{{ old('state', $editLoc?->state) }}" class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end space-x-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button type="button" @click="$dispatch('close-modal', 'edit-seller-modal')" class="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900">
+                    Cancel
+                </button>
+                <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white shadow-xs transition">
+                    Save All Changes
+                </button>
+            </div>
+        </form>
+    </x-modal>
+    @endcan
 
     <!-- Reject Seller Modal -->
     <x-modal name="reject-seller-modal" title="Reject Merchant Application" size="md">

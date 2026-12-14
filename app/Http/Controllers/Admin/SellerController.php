@@ -13,6 +13,7 @@ use App\Http\Requests\Admin\RejectSellerRequest;
 use App\Http\Requests\Admin\ReviewSellerDocumentRequest;
 use App\Http\Requests\Admin\SuspendSellerRequest;
 use App\Http\Requests\Admin\UpdateSellerCommissionRequest;
+use App\Http\Requests\Admin\UpdateSellerRequest;
 use App\Models\Seller;
 use App\Models\SellerBankAccount;
 use App\Models\SellerDocument;
@@ -20,6 +21,7 @@ use App\Services\Admin\AdminSellerService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SellerController extends Controller
@@ -122,6 +124,94 @@ class SellerController extends Controller
             'stats' => $stats,
             'activeTab' => $activeTab,
         ]);
+    }
+
+    /**
+     * Update seller business, owner contact, and tax details.
+     */
+    public function update(UpdateSellerRequest $request, Seller $seller): RedirectResponse
+    {
+        $this->authorize('update', $seller);
+
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($seller, $validated, $request): void {
+            if ($seller->user) {
+                $seller->user->update([
+                    'name' => $validated['owner_name'],
+                    'email' => $validated['email'],
+                    'phone' => $validated['phone'],
+                ]);
+            }
+
+            $seller->update([
+                'business_name' => $validated['business_name'],
+                'legal_name' => $validated['legal_name'],
+                'seller_type' => $validated['seller_type'],
+                'category_focus' => $validated['category_focus'] ?? null,
+                'pan' => !empty($validated['pan']) ? strtoupper(trim((string) $validated['pan'])) : null,
+                'gstin' => !empty($validated['gstin']) ? strtoupper(trim((string) $validated['gstin'])) : null,
+            ]);
+
+            // Update or create primary bank account if bank fields are provided
+            if (!empty($validated['bank_name']) || !empty($validated['account_no']) || !empty($validated['ifsc'])) {
+                $bank = $seller->primaryBankAccount ?: $seller->bankAccounts()->first();
+                $bankPayload = array_filter([
+                    'bank_name' => $validated['bank_name'] ?? null,
+                    'account_holder' => $validated['account_holder'] ?? null,
+                    'account_no' => $validated['account_no'] ?? null,
+                    'ifsc' => !empty($validated['ifsc']) ? strtoupper(trim((string) $validated['ifsc'])) : null,
+                    'branch_name' => $validated['branch_name'] ?? null,
+                ], fn ($v) => $v !== null && $v !== '');
+
+                if ($bank) {
+                    $bank->update($bankPayload);
+                } elseif (!empty($bankPayload['bank_name']) && !empty($bankPayload['account_no']) && !empty($bankPayload['ifsc'])) {
+                    $seller->bankAccounts()->create(array_merge([
+                        'account_holder' => $validated['account_holder'] ?: $validated['legal_name'],
+                        'is_primary' => true,
+                    ], $bankPayload));
+                }
+            }
+
+            // Update primary store & dispatch address if provided
+            $store = $seller->stores()->first();
+            if ($store) {
+                if (!empty($validated['store_name'])) {
+                    $store->update(['name' => $validated['store_name']]);
+                }
+
+                if (!empty($validated['address']) || !empty($validated['city']) || !empty($validated['state']) || !empty($validated['pincode'])) {
+                    $location = $store->locations()->first();
+                    $locPayload = array_filter([
+                        'address' => $validated['address'] ?? null,
+                        'city' => $validated['city'] ?? null,
+                        'state' => $validated['state'] ?? null,
+                        'pincode' => $validated['pincode'] ?? null,
+                    ], fn ($v) => $v !== null && $v !== '');
+
+                    if ($location) {
+                        $location->update($locPayload);
+                    } elseif (!empty($locPayload['address']) && !empty($locPayload['city']) && !empty($locPayload['state']) && !empty($locPayload['pincode'])) {
+                        $store->locations()->create(array_merge([
+                            'lat' => 28.6139,
+                            'lng' => 77.2090,
+                        ], $locPayload));
+                    }
+                }
+            }
+
+            if (function_exists('activity')) {
+                activity('seller_management')
+                    ->performedOn($seller)
+                    ->causedBy($request->user())
+                    ->log("Admin updated merchant profile & KYC details for '{$seller->business_name}'");
+            }
+        });
+
+        return redirect()
+            ->route('admin.sellers.show', ['seller' => $seller, 'tab' => 'kyc'])
+            ->with('success', "Seller '{$seller->business_name}' details updated successfully.");
     }
 
     /**

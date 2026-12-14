@@ -26,6 +26,15 @@ class SellerRegisterRequest extends FormRequest
             'seller_type' => ['required', new Enum(SellerType::class)],
             'category_focus' => ['nullable', 'string', 'max:255'],
             'password' => ['required', 'confirmed', Password::defaults()],
+            'terms_accepted' => ['required', 'accepted'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'terms_accepted.required' => 'You must read and accept the ALLZONE Terms & Conditions before registering.',
+            'terms_accepted.accepted' => 'You must accept the ALLZONE Terms & Conditions to complete seller registration.',
         ];
     }
 }

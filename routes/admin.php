@@ -53,6 +53,7 @@ Route::middleware(['auth', 'role:super_admin|admin|support_admin'])->group(funct
         Route::post('/bulk-action', [SellerController::class, 'bulkAction'])->name('bulk_action');
         Route::get('/{seller}', [SellerController::class, 'show'])->name('show');
         Route::post('/{seller}/approve', [SellerController::class, 'approve'])->name('approve');
+        Route::put('/{seller}', [SellerController::class, 'update'])->name('update');
         Route::post('/{seller}/reject', [SellerController::class, 'reject'])->name('reject');
         Route::post('/{seller}/suspend', [SellerController::class, 'suspend'])->name('suspend');
         Route::post('/{seller}/reactivate', [SellerController::class, 'reactivate'])->name('reactivate');

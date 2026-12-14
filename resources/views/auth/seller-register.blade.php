@@ -205,12 +205,35 @@
             </div>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs text-slate-600 space-y-1">
-            <div class="font-bold text-[#0056D2] flex items-center space-x-1.5">
-                <svg class="w-4 h-4 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>Instant Merchant Activation</span>
+        <!-- Seller Agreement / Terms & Conditions -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/80 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-100/90 border-b border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-xs font-black uppercase tracking-wider text-slate-800">
+                    ALLZONE Seller Terms &amp; Conditions <span class="text-rose-500">*</span>
+                </span>
+                <a href="{{ route('pages.show', 'terms-of-service') }}" target="_blank" class="text-[11px] font-bold text-[#0056D2] hover:underline shrink-0">
+                    Open Full Page &nearr;
+                </a>
             </div>
-            <p class="text-slate-500">Your seller account is activated immediately upon submission. You can manage your catalogue, setup stores, and configure payouts right away.</p>
+            <div class="max-h-48 overflow-y-auto p-4 bg-white">
+                @include('partials.allzone-terms-content')
+            </div>
+            <div class="px-4 py-3 bg-blue-50/70 border-t border-blue-100">
+                <label for="terms_accepted" class="flex items-start space-x-2.5 cursor-pointer select-none">
+                    <input 
+                        type="checkbox" 
+                        id="terms_accepted" 
+                        name="terms_accepted" 
+                        value="1" 
+                        {{ old('terms_accepted') ? 'checked' : '' }}
+                        required
+                        class="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0056D2] focus:ring-[#0056D2] shrink-0"
+                    />
+                    <span class="text-xs font-semibold text-slate-700 leading-snug">
+                        I have read, understood, and accept all <strong class="text-slate-900">ALLZONE Terms &amp; Conditions</strong> (including Rules for Sellers, Payment &amp; Commission Policy, and Special Jurisdiction Clause at Pratapgarh, UP / Allahabad High Court). <span class="text-rose-500">*</span>
+                    </span>
+                </label>
+            </div>
         </div>
 
         <button 
