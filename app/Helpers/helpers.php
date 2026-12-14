@@ -118,3 +118,23 @@ if (!function_exists('image_url')) {
         return asset('storage/' . $clean);
     }
 }
+
+if (!function_exists('mask_phone')) {
+    /**
+     * Mask a customer phone number for shipping labels and invoices, leaving only the last 4 digits visible.
+     */
+    function mask_phone(?string $phone): string
+    {
+        $clean = trim((string) ($phone ?? ''));
+        if ($clean === '') {
+            return 'N/A';
+        }
+
+        $len = strlen($clean);
+        if ($len <= 4) {
+            return str_repeat('*', $len);
+        }
+
+        return str_repeat('*', $len - 4) . substr($clean, -4);
+    }
+}

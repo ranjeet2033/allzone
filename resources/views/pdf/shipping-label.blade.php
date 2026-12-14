@@ -92,6 +92,8 @@
     $pmVal = $fo->order?->payment_method;
     $pmStr = $pmVal instanceof \BackedEnum ? (string) $pmVal->value : (string) ($pmVal ?? 'ONLINE');
     $isCod = strtolower($pmStr) === 'cod';
+    $isPaid = $fo->order?->payment_status === \App\Enums\PaymentStatus::PAID;
+    $payBadgeText = $isCod ? 'COD' : ($isPaid ? 'PREPAID' : 'PAYMENT PENDING');
     $addr = $fo->order?->address_snapshot ?? [];
     $pincode = $addr['pincode'] ?? '000000';
     $awb = $fo->shipment?->awb ?? $fo->fulfilment_order_number;
@@ -113,7 +115,7 @@
             </td>
             <td class="pad" width="40%" style="text-align: right; vertical-align: middle;">
                 <div class="pay-badge">
-                    {{ $isCod ? 'COD' : 'PREPAID' }}
+                    {{ $payBadgeText }}
                 </div>
                 @if($isCod)
                     <div style="font-size: 10px; font-weight: 900; margin-top: 3px; text-align: center;">
@@ -151,7 +153,7 @@
             {{ $addr['city'] ?? '' }}, {{ $addr['state'] ?? '' }} - <strong style="font-size: 10.5px;">{{ $pincode }}</strong>
         </div>
         <div style="font-size: 8.5px; font-weight: bold; margin-top: 3px;">
-            Mob: {{ $addr['phone'] ?? 'N/A' }}
+            Mob: {{ mask_phone($addr['phone'] ?? null) }}
         </div>
     </div>
 

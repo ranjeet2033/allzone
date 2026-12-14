@@ -281,7 +281,7 @@
                     @endif
                     <br>
                     {{ $order->address_snapshot['city'] ?? '' }}, {{ $order->address_snapshot['state'] ?? '' }} - {{ $order->address_snapshot['pincode'] ?? '' }}<br>
-                    <strong>Contact Phone:</strong> {{ $order->address_snapshot['phone'] ?? $order->customer?->user?->phone ?? 'N/A' }}<br>
+                    <strong>Contact Phone:</strong> {{ mask_phone($order->address_snapshot['phone'] ?? $order->customer?->user?->phone ?? null) }}<br>
                     @if(!empty($order->address_snapshot['gstin']) || !empty($order->customer?->gstin))
                         <strong>Customer GSTIN:</strong> {{ $order->address_snapshot['gstin'] ?? $order->customer?->gstin }}<br>
                     @endif

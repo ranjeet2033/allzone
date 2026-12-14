@@ -122,6 +122,8 @@
             $pm = $fo->order?->payment_method;
             $pmLabel = $pm instanceof \BackedEnum ? (string) $pm->value : (string) ($pm ?? 'PREPAID');
             $isCod = strtolower($pmLabel) === 'cod';
+            $isPaid = $fo->order?->payment_status === \App\Enums\PaymentStatus::PAID;
+            $payBadgeText = $isCod ? 'COD' : ($isPaid ? 'PREPAID' : 'PAYMENT PENDING');
             $addr = $fo->order?->address_snapshot ?? [];
             $pincode = $addr['pincode'] ?? '000000';
             $awb = $fo->shipment?->awb ?? $fo->fulfilment_order_number;
@@ -141,7 +143,7 @@
                         </div>
                     </div>
                     <div class="col" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
-                        <div class="pay-badge">{{ $isCod ? 'COD' : 'PREPAID' }}</div>
+                        <div class="pay-badge">{{ $payBadgeText }}</div>
                         @if($isCod)
                             <div style="font-size: 11px; font-weight: 900; text-align: center; margin-top: 3px;">
                                 Collect ₹{{ number_format((float) $fo->total_amount, 2) }}
@@ -177,7 +179,7 @@
                         {{ $addr['city'] ?? '' }}, {{ $addr['state'] ?? '' }} - <strong style="font-size: 12.5px;">{{ $pincode }}</strong>
                     </div>
                     <div style="font-size: 10.5px; font-weight: 700; margin-top: 4px;">
-                        Mob: {{ $addr['phone'] ?? 'N/A' }}
+                        Mob: {{ mask_phone($addr['phone'] ?? null) }}
                     </div>
                 </div>
 
