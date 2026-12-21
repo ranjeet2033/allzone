@@ -329,18 +329,38 @@ class PublicPageApiController extends ApiController
             ]);
         }
 
+        if ($storeLoc) {
+            return $this->success([
+                'pincode' => $pincode,
+                'city' => $storeLoc->city,
+                'state' => $storeLoc->state,
+                'serviceable' => true,
+                'is_deliverable' => true,
+                'serviceability_status' => 'confirmed',
+                'is_quick_commerce' => false,
+                'estimated_days' => '2-3 business days',
+                'estimated_delivery' => '📦 Delivery in 2 - 3 business days',
+                'delivery_fee' => $baseDeliveryFee,
+                'free_delivery_threshold' => $freeThreshold,
+                'fulfilled_by' => setting('name', 'ALLZONE') . ' Pan-India Logistics',
+                'cod_available' => $codAvailable,
+                'quick_commerce_available' => false,
+            ]);
+        }
+
         return $this->success([
             'pincode' => $pincode,
-            'city' => $storeLoc?->city,
-            'state' => $storeLoc?->state,
-            'serviceable' => true,
-            'is_deliverable' => true,
+            'city' => null,
+            'state' => null,
+            'serviceable' => null,
+            'is_deliverable' => null,
+            'serviceability_status' => 'unknown',
             'is_quick_commerce' => false,
-            'estimated_days' => '2-3 business days',
-            'estimated_delivery' => '📦 Delivery in 2 - 3 business days',
-            'delivery_fee' => $baseDeliveryFee,
+            'estimated_days' => null,
+            'estimated_delivery' => 'Courier availability & ETA confirmed at checkout',
+            'delivery_fee' => null,
             'free_delivery_threshold' => $freeThreshold,
-            'fulfilled_by' => setting('name', 'ALLZONE') . ' Pan-India Logistics',
+            'fulfilled_by' => null,
             'cod_available' => $codAvailable,
             'quick_commerce_available' => false,
         ]);

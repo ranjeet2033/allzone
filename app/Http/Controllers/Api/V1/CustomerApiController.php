@@ -872,7 +872,13 @@ class CustomerApiController extends ApiController
             return $this->error('Order not found.', 404);
         }
 
-        $packages = $order->fulfilmentOrders->map(function ($fo) {
+        $itemIds = $order->fulfilmentOrders->flatMap(fn ($fo) => $fo->items->pluck('id'));
+        $returnsByItemId = $itemIds->isNotEmpty()
+            ? \App\Models\OrderReturn::whereIn('order_item_id', $itemIds)->latest('id')->get()->keyBy('order_item_id')
+            : collect();
+        $deliveredRef = $order->delivered_at ?? $order->updated_at ?? $order->created_at;
+
+        $packages = $order->fulfilmentOrders->map(function ($fo) use ($order, $returnsByItemId, $deliveredRef) {
             $shipment = $fo->shipments->first();
             $tracking = $shipment ? $shipment->tracking->map(fn ($t) => [
                 'status' => $t->status,
@@ -888,23 +894,38 @@ class CustomerApiController extends ApiController
                 'fulfilled_by' => 'ALLZONE Assured',
                 'awb' => $shipment?->awb,
                 'tracking' => $tracking,
-                'items' => $fo->items->map(fn ($i) => [
-                    'id' => $i->id,
-                    'title' => $i->title ?? $i->title_snapshot ?? $i->variant?->product?->title ?? $i->variant?->name ?? 'Item',
-                    'slug' => $i->variant?->product?->slug,
-                    'image_url' => $i->variant?->product?->primaryImageUrl() ?? $i->variant?->product?->featured_image_url,
-                    'qty' => (int) $i->qty,
-                    'unit_price' => (float) ($i->price ?? $i->unit_price ?? 0),
-                    'price' => (float) ($i->price ?? $i->unit_price ?? 0),
-                    'total' => (float) ($i->total ?? (($i->price ?? 0) * ($i->qty ?? 1))),
-                ]),
+                'items' => $fo->items->map(function ($i) use ($order, $returnsByItemId, $deliveredRef) {
+                    $product = $i->variant?->product;
+                    $isReturnable = (bool) ($product?->is_returnable ?? false);
+                    $windowDays = (int) ($product?->return_window_days ?? 0);
+                    $withinWindow = $windowDays <= 0 || ($deliveredRef && now()->lessThanOrEqualTo($deliveredRef->copy()->addDays($windowDays)));
+                    $ret = $returnsByItemId->get($i->id);
+                    $retStatus = $ret ? ($ret->status->value ?? (string) $ret->status) : null;
+                    $itemPaid = (float) ($i->total ?? (($i->price ?? 0) * max(1, (int) $i->qty)));
+                    $netPaid = ($order->discount > 0 && $order->subtotal > 0)
+                        ? max(0.0, round($itemPaid - ((float) $order->discount * ($itemPaid / (float) $order->subtotal)), 2))
+                        : round($itemPaid, 2);
+
+                    return [
+                        'id' => $i->id,
+                        'title' => $i->title ?? $i->title_snapshot ?? $product?->title ?? $i->variant?->name ?? 'Item',
+                        'slug' => $product?->slug,
+                        'image_url' => $product?->primaryImageUrl() ?? $product?->featured_image_url,
+                        'qty' => (int) $i->qty,
+                        'unit_price' => (float) ($i->price ?? $i->unit_price ?? 0),
+                        'price' => (float) ($i->price ?? $i->unit_price ?? 0),
+                        'total' => (float) ($i->total ?? (($i->price ?? 0) * ($i->qty ?? 1))),
+                        'is_returnable' => $isReturnable,
+                        'return_window_days' => $windowDays,
+                        'return_eligible' => $order->status === OrderStatus::DELIVERED && $isReturnable && $withinWindow && ! $ret,
+                        'return_status' => $retStatus,
+                        'eligible_refund_amount' => $netPaid,
+                    ];
+                }),
             ];
         });
 
-        $itemIds = $order->fulfilmentOrders->flatMap(fn ($fo) => $fo->items->pluck('id'));
-        $existingReturn = $itemIds->isNotEmpty()
-            ? \App\Models\OrderReturn::whereIn('order_item_id', $itemIds)->latest('id')->first()
-            : null;
+        $existingReturn = $returnsByItemId->first();
 
         $isOnline = in_array($order->payment_method->value, ['online', 'upi'], true);
         $isPaymentRetryable = $isOnline
@@ -962,6 +983,8 @@ class CustomerApiController extends ApiController
     {
         $validated = $request->validate([
             'reason' => ['required', 'string', 'min:5', 'max:500'],
+            'order_item_id' => ['nullable', 'integer'],
+            'quantity' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $user = $request->user();
@@ -969,7 +992,7 @@ class CustomerApiController extends ApiController
 
         $order = Order::where('order_number', $orderNumber)
             ->where('customer_id', $customer->id)
-            ->with('fulfilmentOrders.items')
+            ->with('fulfilmentOrders.items.variant.product')
             ->first();
 
         if (! $order) {
@@ -980,31 +1003,69 @@ class CustomerApiController extends ApiController
             return $this->error('Return requests can only be submitted for delivered orders.', 422);
         }
 
-        $firstFo = $order->fulfilmentOrders->first();
-        $firstItem = $firstFo?->items->first();
-        if (! $firstFo || ! $firstItem) {
+        $allItems = $order->fulfilmentOrders->flatMap(fn ($fo) => $fo->items);
+        if ($allItems->isEmpty()) {
             return $this->error('No fulfilment package item found for this order.', 422);
         }
 
-        if (\App\Models\OrderReturn::where('order_item_id', $firstItem->id)->exists()) {
-            return $this->error('A return request has already been submitted for this order.', 422);
+        $targetItem = ! empty($validated['order_item_id'])
+            ? $allItems->firstWhere('id', (int) $validated['order_item_id'])
+            : $allItems->first();
+
+        if (! $targetItem) {
+            return $this->error('Selected order item does not belong to this order.', 422);
         }
+
+        $targetFo = $order->fulfilmentOrders->firstWhere('id', $targetItem->fulfilment_order_id);
+        $product = $targetItem->variant?->product;
+
+        if ($product && ! $product->is_returnable) {
+            return $this->error('This product is not eligible for return.', 422);
+        }
+
+        $windowDays = (int) ($product?->return_window_days ?? 0);
+        $deliveredRef = $order->delivered_at ?? $order->updated_at ?? $order->created_at;
+        if ($windowDays > 0 && $deliveredRef && now()->greaterThan($deliveredRef->copy()->addDays($windowDays))) {
+            return $this->error("The {$windowDays}-day return window for this item has expired.", 422);
+        }
+
+        $purchasedQty = max(1, (int) $targetItem->qty);
+        $requestedQty = ! empty($validated['quantity']) ? (int) $validated['quantity'] : $purchasedQty;
+        if ($requestedQty > $purchasedQty) {
+            return $this->error("Requested quantity ({$requestedQty}) exceeds purchased quantity ({$purchasedQty}).", 422);
+        }
+
+        if (\App\Models\OrderReturn::where('order_item_id', $targetItem->id)
+            ->whereNotIn('status', ['rejected', 'cancelled'])
+            ->exists()) {
+            return $this->error('A return request has already been submitted for this item.', 422);
+        }
+
+        $itemPaidTotal = (float) ($targetItem->total ?? (($targetItem->price ?? 0) * $purchasedQty));
+        $netItemTotal = ($order->discount > 0 && $order->subtotal > 0)
+            ? max(0.0, round($itemPaidTotal - ((float) $order->discount * ($itemPaidTotal / (float) $order->subtotal)), 2))
+            : round($itemPaidTotal, 2);
+        $refundAmount = $requestedQty < $purchasedQty
+            ? round(($netItemTotal / $purchasedQty) * $requestedQty, 2)
+            : $netItemTotal;
 
         $returnNumber = 'RET-' . date('Ymd') . '-' . strtoupper(Str::random(5));
         $ret = \App\Models\OrderReturn::create([
             'return_number' => $returnNumber,
             'order_id' => $order->id,
-            'order_item_id' => $firstItem->id,
-            'fulfilment_order_id' => $firstFo->id,
+            'order_item_id' => $targetItem->id,
+            'fulfilment_order_id' => $targetFo?->id,
             'customer_id' => $customer->id,
-            'seller_id' => $firstFo->seller_id,
+            'seller_id' => $targetFo?->seller_id,
             'reason' => $validated['reason'],
             'status' => \App\Enums\ReturnStatus::REQUESTED,
-            'refund_amount' => (float) $order->total,
+            'refund_amount' => $refundAmount,
         ]);
 
         return $this->success([
             'return_number' => $ret->return_number,
+            'order_item_id' => $targetItem->id,
+            'refund_amount' => (float) $refundAmount,
             'status' => $ret->status->value ?? 'requested',
         ], "Return request #{$returnNumber} submitted successfully.", 201);
     }

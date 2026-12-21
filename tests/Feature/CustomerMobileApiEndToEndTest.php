@@ -307,6 +307,16 @@ class CustomerMobileApiEndToEndTest extends TestCase
         $ord2->assertCreated()->assertJsonPath('data.order_number', $orderNumber);
         $this->assertSame(1, Order::where('customer_id', $customer->id)->count());
 
+        // Reconcile endpoint recovers unresolved checkout attempt by idempotency key even when cart is empty
+        $this->withToken($token)->getJson("/api/v1/customer/checkout/reconcile/{$idem}")
+            ->assertOk()
+            ->assertJsonPath('data.found', true)
+            ->assertJsonPath('data.order_number', $orderNumber)
+            ->assertJsonPath('data.is_payment_retryable', true);
+        $this->withToken($token)->getJson('/api/v1/customer/checkout/reconcile/unknown_key_999')
+            ->assertOk()
+            ->assertJsonPath('data.found', false);
+
         // Order detail returns null courier when shipment not assigned (no fabricated courier)
         $this->withToken($token)->getJson("/api/v1/customer/orders/{$orderNumber}")
             ->assertOk()
@@ -335,8 +345,16 @@ class CustomerMobileApiEndToEndTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.pagination.total', 1);
 
-        // Pincode validation
-        $this->getJson('/api/v1/pincode/141010')->assertOk()->assertJsonPath('data.serviceable', true);
+        // Pincode validation: confirmed vs unknown vs malformed
+        $this->getJson('/api/v1/pincode/141010')
+            ->assertOk()
+            ->assertJsonPath('data.serviceable', true)
+            ->assertJsonPath('data.serviceability_status', 'confirmed');
+        $this->getJson('/api/v1/pincode/999999')
+            ->assertOk()
+            ->assertJsonPath('data.serviceable', null)
+            ->assertJsonPath('data.serviceability_status', 'unknown')
+            ->assertJsonPath('data.delivery_fee', null);
         $this->getJson('/api/v1/pincode/00012')->assertStatus(422);
 
         // Notifications payload uses event_key, content, sent_at
@@ -380,7 +398,7 @@ class CustomerMobileApiEndToEndTest extends TestCase
             'status' => OrderStatus::DELIVERED,
             'subtotal' => 399,
         ]);
-        \App\Models\OrderItem::create([
+        $item1 = \App\Models\OrderItem::create([
             'fulfilment_order_id' => $fo->id,
             'product_id' => $this->product->id,
             'variant_id' => $this->variant->id,
@@ -390,11 +408,172 @@ class CustomerMobileApiEndToEndTest extends TestCase
             'price' => 399,
             'total' => 399,
         ]);
+
+        // Second package with higher-priced item + non-returnable item
+        $nonReturnProd = Product::create([
+            'seller_id' => $this->seller->id,
+            'category_id' => $this->childCat->id,
+            'brand_id' => $this->brand->id,
+            'title' => 'Screen Guard Pack',
+            'slug' => 'screen-guard-pack',
+            'type' => ProductType::SIMPLE,
+            'status' => ProductStatus::ACTIVE,
+            'is_cod_allowed' => true,
+            'is_returnable' => false,
+            'return_window_days' => 0,
+        ]);
+        $nonReturnVar = ProductVariant::create([
+            'product_id' => $nonReturnProd->id,
+            'sku' => 'SCR-01',
+            'name' => 'Clear',
+            'selling_price' => 299.00,
+            'mrp' => 399.00,
+            'is_default' => true,
+        ]);
+        $fo2 = FulfilmentOrder::create([
+            'order_id' => $order->id,
+            'seller_id' => $this->seller->id,
+            'fulfilment_order_number' => 'FO-2',
+            'fulfilment_type' => \App\Enums\FulfilmentType::STANDARD,
+            'status' => OrderStatus::DELIVERED,
+            'subtotal' => 1298,
+        ]);
+        $item2 = \App\Models\OrderItem::create([
+            'fulfilment_order_id' => $fo2->id,
+            'product_id' => $this->product->id,
+            'variant_id' => $this->oosVariant->id,
+            'title' => 'Wireless Earbuds Pro White',
+            'sku' => 'EAR-WHT-02',
+            'qty' => 1,
+            'price' => 999,
+            'total' => 999,
+        ]);
+        $item3 = \App\Models\OrderItem::create([
+            'fulfilment_order_id' => $fo2->id,
+            'product_id' => $nonReturnProd->id,
+            'variant_id' => $nonReturnVar->id,
+            'title' => 'Screen Guard Pack',
+            'sku' => 'SCR-01',
+            'qty' => 1,
+            'price' => 299,
+            'total' => 299,
+        ]);
+
+        // Non-returnable item rejected
         $this->withToken($token)->postJson('/api/v1/customer/orders/AZ-DEL-1/return', [
+            'order_item_id' => $item3->id,
+            'reason' => 'Changed mind',
+        ])->assertStatus(422);
+
+        // Excess quantity rejected
+        $this->withToken($token)->postJson('/api/v1/customer/orders/AZ-DEL-1/return', [
+            'order_item_id' => $item2->id,
+            'quantity' => 5,
+            'reason' => 'Defective unit',
+        ])->assertStatus(422);
+
+        // Returning item 2 in package 2 calculates only item 2's refund amount (999)
+        $this->withToken($token)->postJson('/api/v1/customer/orders/AZ-DEL-1/return', [
+            'order_item_id' => $item2->id,
+            'quantity' => 1,
             'reason' => 'Defective audio quality',
-        ])->assertCreated();
+        ])->assertCreated()
+            ->assertJsonPath('data.order_item_id', $item2->id)
+            ->assertJsonPath('data.refund_amount', 999);
+
+        // Duplicate return on same item 2 rejected
         $this->withToken($token)->postJson('/api/v1/customer/orders/AZ-DEL-1/return', [
+            'order_item_id' => $item2->id,
             'reason' => 'Duplicate request',
         ])->assertStatus(422);
+
+        // Returning eligible item 1 in package 1 is NOT blocked by item 2's return
+        $this->withToken($token)->postJson('/api/v1/customer/orders/AZ-DEL-1/return', [
+            'order_item_id' => $item1->id,
+            'quantity' => 1,
+            'reason' => 'Left bud not charging',
+        ])->assertCreated()
+            ->assertJsonPath('data.order_item_id', $item1->id)
+            ->assertJsonPath('data.refund_amount', 399);
+    }
+
+    public function test_forgot_password_otp_reset_support_form_and_order_pagination(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'resetuser@example.com',
+            'phone' => '9876543299',
+        ]);
+        $customer = Customer::create(['user_id' => $user->id]);
+
+        // Forgot password -> wrong OTP fails -> valid OTP succeeds -> login with new password
+        $forgot = $this->postJson('/api/v1/customer/forgot-password', [
+            'email' => 'resetuser@example.com',
+        ])->assertOk();
+        $otp = $forgot->json('data.dev_otp');
+
+        $this->postJson('/api/v1/customer/reset-password', [
+            'email' => 'resetuser@example.com',
+            'otp' => '000000',
+            'password' => 'newpass123',
+            'password_confirmation' => 'newpass123',
+        ])->assertStatus(422);
+
+        $this->postJson('/api/v1/customer/reset-password', [
+            'email' => 'resetuser@example.com',
+            'otp' => $otp,
+            'password' => 'newpass123',
+            'password_confirmation' => 'newpass123',
+        ])->assertOk();
+
+        $loginRes = $this->postJson('/api/v1/customer/login', [
+            'login' => 'resetuser@example.com',
+            'password' => 'newpass123',
+        ])->assertOk();
+        $token = $loginRes->json('data.token');
+
+        // 32 orders for 3-page pagination (15 per page -> 3 pages)
+        for ($i = 1; $i <= 32; $i++) {
+            Order::create([
+                'order_number' => sprintf('AZ-PG-%02d', $i),
+                'customer_id' => $customer->id,
+                'address_snapshot' => ['name' => 'Test', 'pincode' => '141010'],
+                'subtotal' => 100,
+                'discount' => 0,
+                'delivery_fee' => 0,
+                'tax' => 0,
+                'total' => 100,
+                'payment_method' => 'cod',
+                'payment_status' => 'pending',
+                'status' => OrderStatus::PLACED,
+            ]);
+        }
+
+        $this->withToken($token)->getJson('/api/v1/customer/orders?page=1')
+            ->assertOk()
+            ->assertJsonPath('data.pagination.current_page', 1)
+            ->assertJsonPath('data.pagination.last_page', 3)
+            ->assertJsonCount(15, 'data.orders');
+
+        $this->withToken($token)->getJson('/api/v1/customer/orders?page=3')
+            ->assertOk()
+            ->assertJsonPath('data.pagination.current_page', 3)
+            ->assertJsonCount(2, 'data.orders');
+
+        // Support contact form validation error & valid submission
+        $this->postJson('/api/v1/contact', [
+            'name' => 'Reset User',
+            'email' => 'resetuser@example.com',
+            'subject' => 'Help',
+            'category' => 'general',
+            'message' => 'short',
+        ])->assertStatus(422);
+
+        $this->postJson('/api/v1/contact', [
+            'name' => 'Reset User',
+            'email' => 'resetuser@example.com',
+            'subject' => 'Order Help',
+            'category' => 'order',
+            'message' => 'Need assistance checking my recent order delivery status.',
+        ])->assertOk()->assertJsonStructure(['data' => ['ticket_number']]);
     }
 }
