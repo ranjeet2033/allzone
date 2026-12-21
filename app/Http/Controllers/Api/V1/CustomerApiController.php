@@ -452,6 +452,38 @@ class CustomerApiController extends ApiController
     }
 
     /**
+     * Apply a promotional coupon code to the authenticated customer's cart.
+     */
+    public function applyCoupon(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'max:50'],
+        ]);
+
+        $user = $request->user();
+        $cart = $this->cartService->getActiveCart($user, $request->header('X-Session-ID', (string) $user->id));
+        $result = $this->cartService->applyCoupon($cart, $validated['code'], $user);
+
+        if (! ($result['success'] ?? false)) {
+            return $this->error($result['message'] ?? 'Invalid coupon code.', 422);
+        }
+
+        return $this->success($this->cartService->getSummary($cart->fresh(), $user), $result['message'] ?? 'Coupon applied!');
+    }
+
+    /**
+     * Remove applied coupon from the authenticated customer's cart.
+     */
+    public function removeCoupon(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $cart = $this->cartService->getActiveCart($user, $request->header('X-Session-ID', (string) $user->id));
+        $this->cartService->removeCoupon($cart);
+
+        return $this->success($this->cartService->getSummary($cart->fresh(), $user), 'Coupon removed.');
+    }
+
+    /**
      * Customer Wishlist listing.
      */
     public function wishlist(Request $request): JsonResponse
@@ -534,9 +566,12 @@ class CustomerApiController extends ApiController
         $address = $address ?: CustomerAddress::where('customer_id', $customer->id)->first();
 
         $summary = $this->cartService->getSummary($cart, $user);
+        $totalMrp = (float) ($summary['total_mrp'] ?? $summary['subtotal']);
         $subtotal = (float) $summary['subtotal'];
-        $discount = (float) $summary['coupon_discount'];
-        $deliveryFee = 40.00; // Standard base delivery fee fallback
+        $discount = (float) ($summary['coupon_discount'] ?? 0);
+        $freeThreshold = (float) setting('free_delivery_threshold', 499.00);
+        $baseDeliveryFee = (float) setting('base_delivery_fee', 40.00);
+        $deliveryFee = $subtotal >= $freeThreshold ? 0.0 : $baseDeliveryFee;
         $total = max(0.0, round($subtotal - $discount + $deliveryFee, 2));
 
         $maxCod = (float) setting('max_cod_amount', 5000.00);
@@ -546,9 +581,13 @@ class CustomerApiController extends ApiController
         $isWalletEligible = ($walletBalance >= $total);
 
         return $this->success([
+            'total_mrp' => $totalMrp,
+            'product_savings' => max(0.0, round($totalMrp - $subtotal, 2)),
             'subtotal' => $subtotal,
+            'coupon_code' => $cart->coupon_code,
             'discount' => $discount,
             'delivery_fee' => $deliveryFee,
+            'free_delivery_threshold' => $freeThreshold,
             'total_payable' => $total,
             'selected_address' => $address,
             'wallet_balance' => $walletBalance,

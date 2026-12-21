@@ -86,6 +86,8 @@ Route::prefix('customer')->group(function () {
         Route::post('/cart/add', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'addToCart'])->name('api.customer.cart.add');
         Route::put('/cart/update', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'updateCartItem'])->name('api.customer.cart.update');
         Route::delete('/cart/items/{itemId}', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'removeCartItem'])->name('api.customer.cart.remove');
+        Route::post('/cart/coupon/apply', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'applyCoupon'])->name('api.customer.cart.coupon.apply');
+        Route::post('/cart/coupon/remove', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'removeCoupon'])->name('api.customer.cart.coupon.remove');
         Route::get('/wishlist', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'wishlist'])->name('api.customer.wishlist');
         Route::post('/wishlist/toggle', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'toggleWishlist'])->name('api.customer.wishlist.toggle');
         Route::get('/checkout/summary', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'checkoutSummary'])->name('api.customer.checkout.summary');

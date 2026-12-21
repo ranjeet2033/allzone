@@ -168,15 +168,8 @@
                                         <div class="text-xs font-bold text-slate-900 flex items-center space-x-2">
                                             <span>Fulfilled by: <strong>{{ setting('name', 'ALLZONE') }} Assured</strong></span>
                                         </div>
-                                        <div class="text-[11px] text-slate-500">Express delivery via Shiprocket with brand warranty</div>
+                                        <div class="text-[11px] text-slate-500">Tracked delivery via Shiprocket with brand warranty</div>
                                     </div>
-                                </div>
-
-                                <div class="flex items-center space-x-2">
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-black {{ $group['is_quick'] ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-700 border border-slate-200' }}">
-                                        {{ $group['delivery_badge'] }}
-                                    </span>
-                                    <span class="text-[11px] text-slate-500 font-semibold">ETA: {{ $group['estimated_eta'] }}</span>
                                 </div>
                             </div>
 

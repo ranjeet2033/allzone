@@ -175,7 +175,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
 
         <!-- Left Column: Image / Video Gallery (5 Cols) -->
-        <div class="lg:col-span-5 space-y-3 sm:space-y-4 lg:sticky lg:top-24">
+        <div class="lg:col-span-5 space-y-3 sm:space-y-4 lg:sticky lg:top-24" x-data="{ zoomOpen: false, zoomLevel: 1 }">
             <div class="p-2.5 sm:p-4 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs sm:shadow-sm relative group overflow-hidden">
                 <!-- Main Zoom Viewport -->
                 <div class="aspect-square rounded-xl sm:rounded-2xl bg-slate-50/80 flex items-center justify-center overflow-hidden relative">
@@ -185,7 +185,16 @@
                     <template x-if="selectedMediaType !== 'video'">
                         <img :src="selectedMediaUrl"
                              alt="{{ $product->title }}"
-                             class="w-full h-full object-contain p-2 sm:p-4 group-hover:scale-105 transition-transform duration-300">
+                             @click="zoomOpen = true; zoomLevel = 1"
+                             class="w-full h-full object-contain p-2 sm:p-4 group-hover:scale-105 transition-transform duration-300 cursor-zoom-in">
+                    </template>
+
+                    <template x-if="selectedMediaType !== 'video'">
+                        <button type="button"
+                                @click="zoomOpen = true; zoomLevel = 1"
+                                class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[11px] font-bold hover:bg-slate-900 transition cursor-pointer">
+                            🔍 Zoom
+                        </button>
                     </template>
 
                     <!-- Express Badge -->
@@ -230,6 +239,29 @@
                         @endforeach
                     </div>
                 @endif
+            </div>
+
+            <!-- Fullscreen Product Image Zoom Modal -->
+            <div x-show="zoomOpen"
+                 x-cloak
+                 @keydown.escape.window="zoomOpen = false"
+                 class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+                <div class="w-full max-w-4xl flex items-center justify-between text-white mb-3">
+                    <span class="text-xs sm:text-sm font-bold truncate pr-4">{{ $product->title }}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" @click="zoomLevel = Math.max(1, Number((zoomLevel - 0.5).toFixed(1)))" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">−</button>
+                        <span class="text-xs font-bold w-10 text-center" x-text="zoomLevel + 'x'"></span>
+                        <button type="button" @click="zoomLevel = Math.min(3, Number((zoomLevel + 0.5).toFixed(1)))" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">+</button>
+                        <button type="button" @click="zoomOpen = false" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-bold cursor-pointer">✕ Close</button>
+                    </div>
+                </div>
+                <div class="w-full max-w-4xl h-[75vh] bg-white/5 rounded-2xl overflow-auto flex items-center justify-center p-4" @click.self="zoomOpen = false">
+                    <img :src="selectedMediaUrl"
+                         alt="{{ $product->title }}"
+                         @click="zoomLevel = zoomLevel > 1 ? 1 : 2"
+                         :style="'transform: scale(' + zoomLevel + '); transition: transform 0.2s ease;'"
+                         class="max-h-full max-w-full object-contain cursor-zoom-in">
+                </div>
             </div>
 
             <!-- Trust Highlights (Desktop View: below Gallery) -->
