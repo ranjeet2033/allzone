@@ -228,6 +228,7 @@ class StorefrontService
     {
         return Cache::remember("storefront.deals_{$limit}", 300, function () use ($limit) {
             return Product::active()
+                ->where('is_deal_approved', true)
                 ->with(['media', 'defaultVariant', 'variants', 'brand', 'seller', 'category'])
                 ->whereHas('variants', function ($q) {
                     $q->where('is_active', true)

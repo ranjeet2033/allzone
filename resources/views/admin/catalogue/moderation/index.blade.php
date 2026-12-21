@@ -225,6 +225,18 @@
                                         Inspect &rarr;
                                     </a>
 
+                                    @if($product->status === \App\Enums\ProductStatus::ACTIVE)
+                                        <form method="POST" action="{{ route('admin.catalogue.moderation.toggle_deal', $product) }}" class="inline">
+                                            @csrf
+                                            <button
+                                                type="submit"
+                                                class="px-2.5 py-1 text-xs font-bold rounded-lg transition shadow-xs {{ $product->is_deal_approved ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200' }}"
+                                            >
+                                                {{ $product->is_deal_approved ? 'In Deals ✓' : '+ Add to Deals' }}
+                                            </button>
+                                        </form>
+                                    @endif
+
                                     @if($product->status !== \App\Enums\ProductStatus::ACTIVE)
                                         <form method="POST" action="{{ route('admin.catalogue.moderation.approve', $product) }}" class="inline">
                                             @csrf

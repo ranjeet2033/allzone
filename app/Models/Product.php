@@ -29,6 +29,7 @@ class Product extends Model
         'short_desc',
         'description',
         'status',
+        'is_deal_approved',
         'rejection_reason',
         'product_type',
         'hsn_code',
@@ -46,6 +47,7 @@ class Product extends Model
 
     protected $casts = [
         'status' => ProductStatus::class,
+        'is_deal_approved' => 'boolean',
         'product_type' => ProductType::class,
         'tax_percent' => 'decimal:2',
         'return_window_days' => 'integer',

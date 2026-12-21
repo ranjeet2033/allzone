@@ -232,7 +232,7 @@
         <div class="flex items-center justify-between mb-4">
             <div>
                 <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">Curated Electronics Catalog</span>
-                <h2 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">Explore Categories</h2>
+                <h2 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">{{ setting('categories_section_title', 'Explore Categories') }}</h2>
             </div>
             <div class="flex items-center space-x-2">
                 <a href="{{ route('search') }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 mr-2 flex items-center">
@@ -422,6 +422,17 @@
                 </div>
             </div>
 
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">Handpicked Offers</span>
+                    <h3 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">{{ setting('deals_section_title', 'Trending Deals & Top Offers') }}</h3>
+                </div>
+                <a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center">
+                    <span>View All</span>
+                    <span class="ml-1">&rarr;</span>
+                </a>
+            </div>
+
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-5">
                 @foreach($dealsProducts as $prod)
                     <x-product-card :product="$prod" />
@@ -449,12 +460,49 @@
         </section>
     @endif
 
-    <!-- 7. Best Sellers in Electronics -->
-    <section id="bestsellers" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
+    <!-- 7. Best Sellers in Electronics (with Infinite Scroll Pagination) -->
+    <section
+        id="bestsellers"
+        class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10"
+        x-data="{
+            extraProducts: [],
+            page: 1,
+            hasMore: true,
+            loading: false,
+            async loadMore() {
+                if (this.loading || !this.hasMore) return;
+                this.loading = true;
+                try {
+                    const nextPage = this.page + 1;
+                    const res = await fetch('/api/v1/products?per_page=8&page=' + nextPage);
+                    const json = await res.json();
+                    const items = json?.data?.items || [];
+                    const pag = json?.data?.pagination;
+                    if (items.length > 0) {
+                        this.extraProducts.push(...items);
+                        this.page = nextPage;
+                        this.hasMore = pag ? (pag.current_page < pag.last_page) : items.length >= 8;
+                    } else {
+                        this.hasMore = false;
+                    }
+                } catch (e) {
+                    this.hasMore = false;
+                } finally {
+                    this.loading = false;
+                }
+            },
+            init() {
+                const observer = new IntersectionObserver((entries) => {
+                    if (entries[0].isIntersecting) this.loadMore();
+                }, { rootMargin: '250px' });
+                if (this.$refs.sentinel) observer.observe(this.$refs.sentinel);
+            }
+        }"
+    >
         <div class="flex items-center justify-between mb-4">
             <div>
                 <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">Top Rated &amp; Trending</span>
-                <h2 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">Best Sellers on {{ setting('name', 'ALLZONE') }}</h2>
+                <h2 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">{{ setting('bestsellers_section_title', 'Best Sellers on ' . setting('name', 'ALLZONE')) }}</h2>
             </div>
             <a href="{{ route('search', ['sort' => 'rating_desc']) }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center">
                 <span>Explore All</span>
@@ -466,6 +514,33 @@
             @foreach($bestSellers as $prod)
                 <x-product-card :product="$prod" />
             @endforeach
+
+            <template x-for="item in extraProducts" :key="'feed-' + item.id">
+                <a :href="'/p/' + item.slug" class="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:shadow-lg hover:border-blue-500 transition-all duration-300 flex flex-col">
+                    <div class="relative aspect-[4/3] bg-slate-50 overflow-hidden flex items-center justify-center p-2">
+                        <img :src="item.image_url || '{{ asset('images/placeholder-banner.svg') }}'" :alt="item.title" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">
+                        <template x-if="item.discount_percent > 0">
+                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black" x-text="item.discount_percent + '% OFF'"></span>
+                        </template>
+                    </div>
+                    <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-blue-600 truncate" x-text="item.brand || 'ALLZONE'"></p>
+                            <h3 class="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 mt-0.5" x-text="item.title"></h3>
+                        </div>
+                        <div class="mt-2 flex items-baseline gap-2">
+                            <span class="text-sm sm:text-base font-black text-slate-900" x-text="'₹' + Number(item.price || 0).toLocaleString('en-IN')"></span>
+                            <template x-if="item.mrp > item.price">
+                                <span class="text-xs text-slate-400 line-through" x-text="'₹' + Number(item.mrp).toLocaleString('en-IN')"></span>
+                            </template>
+                        </div>
+                    </div>
+                </a>
+            </template>
+        </div>
+
+        <div x-ref="sentinel" class="py-6 flex justify-center">
+            <span x-show="loading" x-cloak class="text-xs font-bold text-blue-600">Loading more products...</span>
         </div>
     </section>
 

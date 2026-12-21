@@ -154,6 +154,7 @@ class AdminApiController extends ApiController
             'base_price' => (float) ($p->base_price ?? 0),
             'status' => $p->status instanceof ProductStatus ? $p->status->value : $p->status,
             'status_label' => $p->status instanceof ProductStatus ? $p->status->label() : (string) $p->status,
+            'is_deal_approved' => (bool) $p->is_deal_approved,
             'seller_name' => $p->seller?->business_name,
             'category_name' => $p->category?->name,
             'brand_name' => $p->brand?->name,
@@ -182,6 +183,27 @@ class AdminApiController extends ApiController
             'id' => $product->id,
             'status' => $product->status->value,
         ], 'Product moderation status updated.');
+    }
+
+    /**
+     * Toggle Admin approval for Trending Deals & Top Offers section.
+     */
+    public function toggleDeal(Request $request, Product $product): JsonResponse
+    {
+        if (! $this->ensureAdmin($request)) {
+            return $this->error('Forbidden.', 403);
+        }
+
+        $product->is_deal_approved = ! (bool) $product->is_deal_approved;
+        $product->save();
+
+        \Illuminate\Support\Facades\Cache::forget('storefront.deals_8');
+        \Illuminate\Support\Facades\Cache::forget('storefront.deals_12');
+
+        return $this->success([
+            'id' => $product->id,
+            'is_deal_approved' => (bool) $product->is_deal_approved,
+        ], $product->is_deal_approved ? 'Added to Deals section.' : 'Removed from Deals section.');
     }
 
     /**

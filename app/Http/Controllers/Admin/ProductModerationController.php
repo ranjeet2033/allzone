@@ -156,4 +156,24 @@ class ProductModerationController extends Controller
             ->route('admin.catalogue.moderation.index')
             ->with('success', "Bulk approved {$approvedCount} product listing(s).");
     }
+
+    /**
+     * Toggle Admin approval for Trending Deals & Top Offers section.
+     */
+    public function toggleDeal(Product $product): RedirectResponse
+    {
+        $this->authorize('approve', $product);
+
+        $product->is_deal_approved = ! (bool) $product->is_deal_approved;
+        $product->save();
+
+        \Illuminate\Support\Facades\Cache::forget('storefront.deals_8');
+        \Illuminate\Support\Facades\Cache::forget('storefront.deals_12');
+
+        $msg = $product->is_deal_approved
+            ? "\"{$product->title}\" approved for Trending Deals & Top Offers."
+            : "\"{$product->title}\" removed from Trending Deals & Top Offers.";
+
+        return back()->with('success', $msg);
+    }
 }

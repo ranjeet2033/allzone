@@ -143,6 +143,7 @@ Route::prefix('admin')->group(function () {
         Route::post('/sellers/{seller}/status', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'updateSellerStatus'])->name('api.admin.sellers.status');
         Route::get('/products', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'products'])->name('api.admin.products');
         Route::post('/products/{product}/status', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'updateProductStatus'])->name('api.admin.products.status');
+        Route::post('/products/{product}/toggle-deal', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'toggleDeal'])->name('api.admin.products.toggle_deal');
         Route::get('/orders', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'orders'])->name('api.admin.orders');
         Route::get('/customers', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'customers'])->name('api.admin.customers');
         Route::get('/coupons', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'coupons'])->name('api.admin.coupons');

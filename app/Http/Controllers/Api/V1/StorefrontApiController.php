@@ -32,7 +32,11 @@ class StorefrontApiController extends ApiController
 
         return $this->success([
             'platform_name' => setting('name', 'ALLZONE'),
-            'platform_tagline' => setting('tagline', 'Bharat Ka Apna Shopping App'),
+            'platform_tagline' => setting('brand_tagline', setting('tagline', 'Bharat Ka Apna Shopping App')),
+            'categories_section_title' => setting('categories_section_title', 'Explore Categories'),
+            'deals_section_title' => setting('deals_section_title', 'Trending Deals & Top Offers'),
+            'bestsellers_section_title' => setting('bestsellers_section_title', 'Best Sellers on ' . setting('name', 'ALLZONE')),
+            'recommended_section_title' => setting('recommended_section_title', 'Recommended for You'),
             'logo_url' => $logoUrl,
             'logo_fallback_url' => asset('images/allzone-logo.jpg'),
             'currency' => setting('currency', 'INR'),

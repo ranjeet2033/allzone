@@ -109,6 +109,7 @@ Route::middleware(['auth', 'role:super_admin|admin|support_admin'])->group(funct
             Route::put('/{product}', [ProductModerationController::class, 'update'])->name('update');
             Route::post('/{product}/approve', [ProductModerationController::class, 'approve'])->name('approve');
             Route::post('/{product}/reject', [ProductModerationController::class, 'reject'])->name('reject');
+            Route::post('/{product}/toggle-deal', [ProductModerationController::class, 'toggleDeal'])->name('toggle_deal');
         });
     });
 
