@@ -217,7 +217,11 @@ class StorefrontApiController extends ApiController
         if ($catId = $request->input('category_id')) {
             $query->where('category_id', (int) $catId);
         } elseif ($catSlug = $request->input('category')) {
-            $query->whereHas('category', fn ($q) => $q->where('slug', $catSlug));
+            $query->whereHas('category', function ($q) use ($catSlug) {
+                $q->where('slug', $catSlug)
+                    ->orWhereHas('parent', fn ($pq) => $pq->where('slug', $catSlug)
+                        ->orWhereHas('parent', fn ($gpq) => $gpq->where('slug', $catSlug)));
+            });
         }
 
         // Brand filter (slug or id)
@@ -398,7 +402,9 @@ class StorefrontApiController extends ApiController
                 ] : null,
             ] : null,
             'seller' => [
-                'name' => 'ALLZONE Verified Partner',
+                'name' => $product->seller?->business_name ?? 'ALLZONE Verified Partner',
+                'store_name' => $product->seller?->stores?->first()?->name,
+                'store_slug' => $product->seller?->stores?->first()?->slug,
                 'fulfilled_by' => setting('name', 'ALLZONE'),
                 'is_verified' => true,
                 'badge' => 'ALLZONE Assured',

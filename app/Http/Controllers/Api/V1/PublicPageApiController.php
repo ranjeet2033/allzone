@@ -259,20 +259,69 @@ class PublicPageApiController extends ApiController
     }
 
     /**
-     * Check pincode delivery serviceability.
+     * Check pincode delivery serviceability (with optional product_id for quick-commerce & COD).
      */
-    public function checkPincode(string $pincode): JsonResponse
+    public function checkPincode(Request $request, string $pincode): JsonResponse
     {
-        if (! preg_match('/^\d{6}$/', $pincode)) {
+        $pincode = trim($pincode);
+        if (! preg_match('/^[1-9][0-9]{5}$/', $pincode)) {
             return $this->error('Please enter a valid 6-digit Indian pincode.', 422);
+        }
+
+        $productId = $request->query('product_id');
+        $product = $productId ? Product::with('seller.stores.location')->find((int) $productId) : null;
+        $storeLoc = \App\Models\StoreLocation::where('pincode', $pincode)->first();
+
+        $nearbyStore = null;
+        if ($product && $product->is_quick_capable && $product->seller) {
+            $nearbyStore = $product->seller->stores()
+                ->where('status', StoreStatus::ACTIVE)
+                ->where('accepts_quick_commerce', true)
+                ->whereHas('location', fn ($l) => $l->where('pincode', $pincode))
+                ->first();
+        } elseif (! $product) {
+            $nearbyStore = Store::where('status', StoreStatus::ACTIVE)
+                ->where('accepts_quick_commerce', true)
+                ->whereHas('location', fn ($l) => $l->where('pincode', $pincode))
+                ->first();
+        }
+
+        $freeThreshold = (float) setting('free_delivery_threshold', 499.00);
+        $baseDeliveryFee = (float) setting('base_delivery_fee', 40.00);
+        $codAvailable = $product ? (bool) $product->is_cod_allowed : true;
+
+        if ($nearbyStore) {
+            return $this->success([
+                'pincode' => $pincode,
+                'city' => $nearbyStore->location?->city ?? $storeLoc?->city,
+                'state' => $nearbyStore->location?->state ?? $storeLoc?->state,
+                'serviceable' => true,
+                'is_deliverable' => true,
+                'is_quick_commerce' => true,
+                'estimated_days' => '15-30 Minutes Express Delivery',
+                'estimated_delivery' => '⚡ 15-30 Minutes Express Delivery',
+                'delivery_fee' => 0,
+                'free_delivery_threshold' => $freeThreshold,
+                'fulfilled_by' => $nearbyStore->name,
+                'cod_available' => $codAvailable,
+                'quick_commerce_available' => true,
+            ]);
         }
 
         return $this->success([
             'pincode' => $pincode,
+            'city' => $storeLoc?->city,
+            'state' => $storeLoc?->state,
             'serviceable' => true,
-            'estimated_days' => '2-4 business days',
-            'cod_available' => true,
-            'quick_commerce_available' => true,
+            'is_deliverable' => true,
+            'is_quick_commerce' => false,
+            'estimated_days' => '2-3 business days',
+            'estimated_delivery' => '📦 Delivery in 2 - 3 business days',
+            'delivery_fee' => $baseDeliveryFee,
+            'free_delivery_threshold' => $freeThreshold,
+            'fulfilled_by' => setting('name', 'ALLZONE') . ' Pan-India Logistics',
+            'cod_available' => $codAvailable,
+            'quick_commerce_available' => false,
         ]);
     }
 }

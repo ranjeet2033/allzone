@@ -223,13 +223,16 @@ class ProductDetailController extends Controller
     public function checkPincode(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'pincode' => ['required', 'string', 'max:10'],
+            'pincode' => ['required', 'string', 'regex:/^[1-9][0-9]{5}$/'],
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'variant_id' => ['nullable', 'integer'],
+        ], [
+            'pincode.regex' => 'Please enter a valid 6-digit Indian pincode.',
         ]);
 
         $pincode = trim($validated['pincode']);
         $product = Product::with(['seller.stores.location'])->findOrFail($validated['product_id']);
+        $storeLoc = \App\Models\StoreLocation::where('pincode', $pincode)->first();
 
         // Check if seller's store covers this pincode or within quick delivery zone
         $isQuickEligible = (bool) $product->is_quick_capable;
@@ -250,10 +253,13 @@ class ProductDetailController extends Controller
             return response()->json([
                 'status' => 'success',
                 'pincode' => $pincode,
+                'city' => $nearbyStore->location?->city ?? $storeLoc?->city,
+                'state' => $nearbyStore->location?->state ?? $storeLoc?->state,
                 'is_deliverable' => true,
                 'is_quick_commerce' => true,
                 'estimated_delivery' => '⚡ 15-30 Minutes Express Delivery',
                 'delivery_fee' => 0,
+                'free_delivery_threshold' => $freeThreshold,
                 'fulfilled_by' => $nearbyStore->name,
                 'cod_available' => (bool) $product->is_cod_allowed,
                 'message' => 'Express 15-minute quick delivery available from ' . $nearbyStore->name,
@@ -264,10 +270,13 @@ class ProductDetailController extends Controller
         return response()->json([
             'status' => 'success',
             'pincode' => $pincode,
+            'city' => $storeLoc?->city,
+            'state' => $storeLoc?->state,
             'is_deliverable' => true,
             'is_quick_commerce' => false,
             'estimated_delivery' => '📦 Delivery in 2 - 3 business days',
             'delivery_fee' => $baseDeliveryFee,
+            'free_delivery_threshold' => $freeThreshold,
             'fulfilled_by' => setting('name', 'ALLZONE') . ' Pan-India Logistics',
             'cod_available' => (bool) $product->is_cod_allowed,
             'message' => 'Standard pan-India shipping available to pincode ' . $pincode,
