@@ -850,8 +850,8 @@ class CustomerApiController extends ApiController
             return [
                 'package_number' => $fo->fulfilment_order_number,
                 'status' => $fo->status instanceof OrderStatus ? $fo->status->value : (string) $fo->status,
-                'courier' => $shipment?->courier ?? 'ALLZONE Logistics (Shiprocket)',
-                'seller_name' => $fo->seller?->business_name ?? 'ALLZONE Verified Partner',
+                'courier' => $shipment?->courier,
+                'seller_name' => $fo->seller?->business_name ?? 'ALLZONE Partner',
                 'fulfilled_by' => 'ALLZONE Assured',
                 'awb' => $shipment?->awb,
                 'tracking' => $tracking,
@@ -868,6 +868,11 @@ class CustomerApiController extends ApiController
             ];
         });
 
+        $itemIds = $order->fulfilmentOrders->flatMap(fn ($fo) => $fo->items->pluck('id'));
+        $existingReturn = $itemIds->isNotEmpty()
+            ? \App\Models\OrderReturn::whereIn('order_item_id', $itemIds)->latest('id')->first()
+            : null;
+
         return $this->success([
             'order_number' => $order->order_number,
             'created_at' => $order->created_at->toIso8601String(),
@@ -878,6 +883,7 @@ class CustomerApiController extends ApiController
             'discount' => (float) $order->discount,
             'delivery_fee' => (float) $order->delivery_fee,
             'total' => (float) $order->total,
+            'return_status' => $existingReturn ? ($existingReturn->status->value ?? (string) $existingReturn->status) : null,
             'address' => $order->address_snapshot,
             'packages' => $packages,
         ]);
@@ -923,7 +929,7 @@ class CustomerApiController extends ApiController
 
         $order = Order::where('order_number', $orderNumber)
             ->where('customer_id', $customer->id)
-            ->with('fulfilmentOrders')
+            ->with('fulfilmentOrders.items')
             ->first();
 
         if (! $order) {
@@ -935,14 +941,20 @@ class CustomerApiController extends ApiController
         }
 
         $firstFo = $order->fulfilmentOrders->first();
-        if (! $firstFo) {
-            return $this->error('No fulfilment package found for this order.', 422);
+        $firstItem = $firstFo?->items->first();
+        if (! $firstFo || ! $firstItem) {
+            return $this->error('No fulfilment package item found for this order.', 422);
+        }
+
+        if (\App\Models\OrderReturn::where('order_item_id', $firstItem->id)->exists()) {
+            return $this->error('A return request has already been submitted for this order.', 422);
         }
 
         $returnNumber = 'RET-' . date('Ymd') . '-' . strtoupper(Str::random(5));
         $ret = \App\Models\OrderReturn::create([
             'return_number' => $returnNumber,
             'order_id' => $order->id,
+            'order_item_id' => $firstItem->id,
             'fulfilment_order_id' => $firstFo->id,
             'customer_id' => $customer->id,
             'seller_id' => $firstFo->seller_id,
