@@ -768,6 +768,39 @@ class CustomerApiController extends ApiController
     }
 
     /**
+     * Reconcile an unresolved checkout attempt by idempotency key (read-only).
+     */
+    public function reconcileCheckout(Request $request, string $idempotencyKey): JsonResponse
+    {
+        $user = $request->user();
+        $customer = $user->customer ?: Customer::firstOrCreate(['user_id' => $user->id]);
+
+        $order = Order::where('customer_id', $customer->id)
+            ->where('idempotency_key', $idempotencyKey)
+            ->first();
+
+        if (! $order) {
+            return $this->success(['found' => false]);
+        }
+
+        $isOnline = in_array($order->payment_method->value, ['online', 'upi'], true);
+        $isRetryable = $isOnline
+            && $order->payment_status->value !== 'paid'
+            && ! in_array($order->status->value, ['cancelled', 'refunded', 'returned'], true);
+
+        return $this->success([
+            'found' => true,
+            'order_number' => $order->order_number,
+            'total' => (float) $order->total,
+            'status' => $order->status->value,
+            'payment_status' => $order->payment_status->value,
+            'payment_method' => $order->payment_method->value,
+            'is_payment_retryable' => $isRetryable,
+            'payment_url' => $isRetryable ? url('/payment/pay/' . $order->order_number) : null,
+        ]);
+    }
+
+    /**
      * Customer Order History.
      */
     public function orders(Request $request): JsonResponse
@@ -873,12 +906,19 @@ class CustomerApiController extends ApiController
             ? \App\Models\OrderReturn::whereIn('order_item_id', $itemIds)->latest('id')->first()
             : null;
 
+        $isOnline = in_array($order->payment_method->value, ['online', 'upi'], true);
+        $isPaymentRetryable = $isOnline
+            && $order->payment_status->value !== 'paid'
+            && ! in_array($order->status->value, ['cancelled', 'refunded', 'returned'], true);
+
         return $this->success([
             'order_number' => $order->order_number,
             'created_at' => $order->created_at->toIso8601String(),
             'status' => $order->status->value,
             'payment_status' => $order->payment_status->value,
             'payment_method' => $order->payment_method->value,
+            'is_payment_retryable' => $isPaymentRetryable,
+            'payment_url' => $isPaymentRetryable ? url('/payment/pay/' . $order->order_number) : null,
             'subtotal' => (float) $order->subtotal,
             'discount' => (float) $order->discount,
             'delivery_fee' => (float) $order->delivery_fee,

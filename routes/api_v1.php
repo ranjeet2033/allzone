@@ -94,6 +94,7 @@ Route::prefix('customer')->group(function () {
         Route::post('/wishlist/toggle', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'toggleWishlist'])->name('api.customer.wishlist.toggle');
         Route::get('/checkout/summary', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'checkoutSummary'])->name('api.customer.checkout.summary');
         Route::post('/checkout/place-order', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'placeOrder'])->name('api.customer.checkout.place_order');
+        Route::get('/checkout/reconcile/{idempotencyKey}', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'reconcileCheckout'])->name('api.customer.checkout.reconcile');
         Route::post('/payments/verify', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'verifyPayment'])->name('api.customer.payments.verify');
 
         // Orders & Tracking
