@@ -72,6 +72,8 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::prefix('customer')->group(function () {
     Route::post('/register', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'register'])->name('api.customer.register');
     Route::post('/login', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'login'])->name('api.customer.login');
+    Route::post('/forgot-password', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'forgotPassword'])->name('api.customer.forgot_password');
+    Route::post('/reset-password', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'resetPassword'])->name('api.customer.reset_password');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'logout'])->name('api.customer.logout');

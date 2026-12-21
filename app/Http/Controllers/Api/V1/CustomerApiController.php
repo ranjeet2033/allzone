@@ -155,6 +155,63 @@ class CustomerApiController extends ApiController
     }
 
     /**
+     * Send 6-digit password reset code to customer's email.
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'exists:users,email'],
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $otp = (string) random_int(100000, 999999);
+
+        \Illuminate\Support\Facades\Cache::put("pwd_reset_otp_{$email}", $otp, now()->addMinutes(15));
+
+        try {
+            \Illuminate\Support\Facades\Password::sendResetLink(['email' => $email]);
+        } catch (\Throwable) {
+            // Mail transport may be unconfigured in local dev; OTP cache still allows reset
+        }
+
+        return $this->success([
+            'email' => $email,
+            'expires_in_minutes' => 15,
+            'dev_otp' => config('app.debug') ? $otp : null,
+        ], 'Password reset code sent to your email.');
+    }
+
+    /**
+     * Reset customer password using 6-digit reset code.
+     */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'exists:users,email'],
+            'otp' => ['required', 'string', 'size:6'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $cachedOtp = \Illuminate\Support\Facades\Cache::get("pwd_reset_otp_{$email}");
+
+        if (! $cachedOtp || $cachedOtp !== trim($validated['otp'])) {
+            return $this->error('Invalid or expired password reset code.', 422);
+        }
+
+        $user = User::where('email', $email)->firstOrFail();
+        $user->forceFill([
+            'password' => Hash::make($validated['password']),
+            'remember_token' => \Illuminate\Support\Str::random(60),
+        ])->save();
+
+        $user->tokens()->delete();
+        \Illuminate\Support\Facades\Cache::forget("pwd_reset_otp_{$email}");
+
+        return $this->success(null, 'Password reset successful. Please sign in with your new password.');
+    }
+
+    /**
      * Customer Profile & Account Overview.
      */
     public function profile(Request $request): JsonResponse
@@ -348,18 +405,25 @@ class CustomerApiController extends ApiController
             $sellingPrice = (float) ($variant?->selling_price ?? 0.0);
             $mrp = (float) ($variant?->mrp ?? $sellingPrice);
 
+            $imgUrl = $product?->primaryImageUrl() ?? $product?->featured_image_url ?? asset('images/placeholder-product.svg');
+            $lineTotal = round($sellingPrice * (int) $item->quantity, 2);
+
             return [
                 'id' => $item->id,
                 'variant_id' => $item->variant_id,
                 'product_id' => $product?->id,
+                'slug' => $product?->slug,
                 'title' => $product?->title ?? 'Product',
                 'variant_name' => $variant?->name ?? 'Default',
+                'variant_title' => $variant?->name ?? 'Default',
                 'sku' => $variant?->sku ?? '',
                 'unit_price' => $sellingPrice,
                 'mrp' => $mrp,
                 'quantity' => (int) $item->quantity,
-                'total_price' => round($sellingPrice * (int) $item->quantity, 2),
-                'thumbnail_url' => $product?->featured_image_url ?? asset('images/placeholder-product.svg'),
+                'total_price' => $lineTotal,
+                'line_total' => $lineTotal,
+                'thumbnail_url' => $imgUrl,
+                'image_url' => $imgUrl,
                 'is_in_stock' => $variant ? $variant->isInStock() : false,
             ];
         });

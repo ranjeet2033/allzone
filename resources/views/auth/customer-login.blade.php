@@ -113,6 +113,7 @@
         </button>
     </form>
 
+    {{-- Mobile OTP Login commented out per requirement
     <!-- Alternative OTP Divider -->
     <div class="relative flex py-1 items-center">
         <div class="flex-grow border-t border-slate-200"></div>
@@ -127,6 +128,7 @@
         </svg>
         <span>Instant Sign In with Mobile Number</span>
     </a>
+    --}}
 
     <!-- Footer Switcher Links -->
     <div class="pt-4 border-t border-slate-100 text-center space-y-2">
