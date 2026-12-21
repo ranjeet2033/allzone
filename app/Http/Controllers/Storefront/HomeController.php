@@ -32,6 +32,7 @@ class HomeController extends Controller
         $categories = $this->storefrontService->getCategories();
         $nearbyStores = $this->storefrontService->getNearbyStores($location['lat'], $location['lng']);
         $dealsProducts = $this->storefrontService->getDealsProducts(8);
+        $megaSale = $this->storefrontService->getMegaSaleData($dealsProducts);
         $bestSellers = $this->storefrontService->getBestSellers(8);
         $brands = $this->storefrontService->getBrands(12);
         $onestallStores = $this->storefrontService->getOnestallStores(6);
@@ -48,6 +49,7 @@ class HomeController extends Controller
             'categories' => $categories,
             'nearbyStores' => $nearbyStores,
             'dealsProducts' => $dealsProducts,
+            'megaSale' => $megaSale,
             'bestSellers' => $bestSellers,
             'brands' => $brands,
             'onestallStores' => $onestallStores,

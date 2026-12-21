@@ -32,6 +32,7 @@ class StorefrontApiController extends ApiController
 
         return $this->success([
             'platform_name' => setting('name', 'ALLZONE'),
+            'platform_tagline' => setting('tagline', 'Bharat Ka Apna Shopping App'),
             'logo_url' => $logoUrl,
             'logo_fallback_url' => asset('images/allzone-logo.jpg'),
             'currency' => setting('currency', 'INR'),
@@ -99,28 +100,23 @@ class StorefrontApiController extends ApiController
             'link_url' => $b->link,
         ]);
 
-        $categories = Category::whereNull('parent_id')
-            ->where('is_active', true)
-            ->with([
-                'children' => fn ($q) => $q->where('is_active', true)
-                    ->withCount(['products' => fn ($pq) => $pq->where('status', ProductStatus::ACTIVE)]),
-            ])
-            ->withCount(['products' => fn ($q) => $q->where('status', ProductStatus::ACTIVE)])
-            ->orderBy('sort_order')
+        $categories = $this->storefrontService->getCategories()
             ->take(12)
-            ->get()
             ->map(fn ($c) => [
                 'id' => $c->id,
                 'name' => $c->name,
                 'slug' => $c->slug,
                 'image_url' => $c->image_url,
-                'products_count' => (int) $c->products_count + (int) $c->children->sum('products_count'),
-            ]);
+                'products_count' => (int) ($c->products_count ?? 0),
+            ])
+            ->values();
 
-        $deals = $this->storefrontService->getDealsProducts(8)->map(fn ($p) => $this->transformProductCard($p));
+        $dealsRaw = $this->storefrontService->getDealsProducts(8);
+        $deals = $dealsRaw->map(fn ($p) => $this->transformProductCard($p));
         $bestSellers = $this->storefrontService->getBestSellers(8)->map(fn ($p) => $this->transformProductCard($p));
         $recommended = $this->storefrontService->getRecommendedProducts(8)->map(fn ($p) => $this->transformProductCard($p));
         $activeCampaign = \App\Models\Campaign::active()->orderBy('ends_at')->first();
+        $megaSale = $this->storefrontService->getMegaSaleData($dealsRaw);
 
         return $this->success([
             'hero_banners' => $heroBanners,
@@ -133,6 +129,7 @@ class StorefrontApiController extends ApiController
                 'type_label' => $activeCampaign->type_label,
                 'ends_at' => $activeCampaign->ends_at?->toIso8601String(),
             ] : null,
+            'mega_sale' => $megaSale,
             'deals' => $deals,
             'best_sellers' => $bestSellers,
             'recommended' => $recommended,
@@ -144,40 +141,22 @@ class StorefrontApiController extends ApiController
      */
     public function categories(): JsonResponse
     {
-        $tree = Category::whereNull('parent_id')
-            ->where('is_active', true)
-            ->with([
-                'children' => fn ($q) => $q->where('is_active', true)
-                    ->with([
-                        'children' => fn ($gq) => $gq->where('is_active', true)
-                            ->withCount(['products' => fn ($pq) => $pq->where('status', ProductStatus::ACTIVE)]),
-                    ])
-                    ->withCount(['products' => fn ($pq) => $pq->where('status', ProductStatus::ACTIVE)])
-                    ->orderBy('sort_order'),
+        $tree = $this->storefrontService->getCategories()
+            ->map(fn ($cat) => [
+                'id' => $cat->id,
+                'name' => $cat->name,
+                'slug' => $cat->slug,
+                'image_url' => $cat->image_url,
+                'products_count' => (int) ($cat->products_count ?? 0),
+                'subcategories' => $cat->children->map(fn ($child) => [
+                    'id' => $child->id,
+                    'name' => $child->name,
+                    'slug' => $child->slug,
+                    'image_url' => $child->image_url,
+                    'products_count' => (int) ($child->products_count ?? 0),
+                ])->values(),
             ])
-            ->withCount(['products' => fn ($q) => $q->where('status', ProductStatus::ACTIVE)])
-            ->orderBy('sort_order')
-            ->get()
-            ->map(function ($cat) {
-                $childSum = $cat->children->sum(
-                    fn ($child) => (int) $child->products_count + (int) $child->children->sum('products_count')
-                );
-
-                return [
-                    'id' => $cat->id,
-                    'name' => $cat->name,
-                    'slug' => $cat->slug,
-                    'image_url' => $cat->image_url,
-                    'products_count' => (int) $cat->products_count + (int) $childSum,
-                    'subcategories' => $cat->children->map(fn ($child) => [
-                        'id' => $child->id,
-                        'name' => $child->name,
-                        'slug' => $child->slug,
-                        'image_url' => $child->image_url,
-                        'products_count' => (int) $child->products_count + (int) $child->children->sum('products_count'),
-                    ]),
-                ];
-            });
+            ->values();
 
         return $this->success($tree);
     }

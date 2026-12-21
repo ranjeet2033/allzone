@@ -39,72 +39,72 @@
         }
     @endphp
 
-    <!-- Premium Category Hero Banner Component -->
+    <!-- Compact Dynamic Category Hero Banner -->
     <div class="relative rounded-2xl bg-slate-950 text-white border border-slate-800/80 shadow-md shadow-slate-950/20 overflow-hidden"
-         style="background: linear-gradient(135deg, #060D1D 0%, #0B152B 50%, #081022 100%);">
+         style="background: linear-gradient(135deg, #060D1D 0%, #0F234B 55%, #081022 100%);">
         <!-- Ambient Decorative Lighting Effects -->
-        <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" aria-hidden="true"></div>
-        <div class="absolute right-1/4 -bottom-20 w-80 h-80 rounded-full bg-blue-600/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
-        <div class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full bg-blue-900/20 blur-2xl pointer-events-none" aria-hidden="true"></div>
+        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-blue-600/20 blur-3xl pointer-events-none" aria-hidden="true"></div>
+        <div class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full bg-cyan-500/10 blur-2xl pointer-events-none" aria-hidden="true"></div>
 
-        <div class="relative z-10 p-4 sm:p-6 lg:p-8">
-            <div class="flex items-center justify-between gap-4 lg:gap-8">
-                <!-- Left Section: Category label, heading, description, trust row, CTA -->
-                <div class="flex-1 min-w-0 space-y-2.5 sm:space-y-3.5">
-                    <!-- Badges Row -->
+        <div class="relative z-10 p-4 sm:p-6">
+            <div class="flex items-center justify-between gap-3.5 sm:gap-6">
+                <!-- Left Section: Dynamic badges, heading, description, trust row -->
+                <div class="flex-1 min-w-0 space-y-2 sm:space-y-2.5">
+                    <!-- Dynamic Badges Row -->
                     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-blue-600/15 text-indigo-300 border border-blue-600/30">
-                            Electronics Store
+                        <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-200 border border-blue-400/30">
+                            {{ $category->parent ? $category->parent->name : (setting('name', 'ALLZONE') . ' Store') }}
                         </span>
-                        <span class="inline-flex items-center space-x-1 px-2 sm:px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-500/30">
-                            <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                            <span>Genuine Brand Warranty</span>
+                        <span class="inline-flex items-center space-x-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                            <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            <span>{{ number_format($products->total()) }} Products</span>
                         </span>
                     </div>
 
                     <!-- Category Heading -->
-                    <h1 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-snug sm:leading-tight">
+                    <h1 class="text-lg sm:text-3xl font-black text-white tracking-tight leading-tight">
                         {{ $category->name }}
                     </h1>
 
                     <!-- Category Description -->
-                    <p class="text-xs sm:text-sm text-slate-300 font-normal leading-relaxed line-clamp-2 sm:line-clamp-none max-w-2xl">
-                        {{ $category->meta_description ?: $category->description ?: ('Explore verified ' . $category->name . ' with 100% genuine brand warranty, local store inventory, and certified doorstep installation on ALLZONE.') }}
+                    <p class="text-xs sm:text-sm text-slate-300/90 font-normal leading-relaxed line-clamp-2 max-w-2xl">
+                        {{ $category->meta_description ?: $category->description ?: ('Explore verified ' . $category->name . ' from trusted sellers with quality assurance and fast doorstep delivery on ' . setting('name', 'ALLZONE') . '.') }}
                     </p>
 
-                    <!-- Trust Indicators & Quick CTA (Desktop/Tablet) -->
-                    <div class="hidden sm:flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-slate-300">
+                    <!-- Trust Indicators (Desktop/Tablet) -->
+                    <div class="hidden sm:flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-0.5 text-xs text-slate-300">
                         <div class="flex items-center space-x-1.5">
-                            <svg class="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <svg class="w-3.5 h-3.5 text-blue-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                             <span class="font-medium">100% Genuine</span>
                         </div>
                         <div class="flex items-center space-x-1.5">
-                            <svg class="w-3.5 h-3.5 text-blue-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <span class="font-medium">Brand Warranty</span>
+                            <svg class="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span class="font-medium">Quality Assured</span>
                         </div>
                         <div class="flex items-center space-x-1.5">
                             <svg class="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-                            <span class="font-medium">Express Dispatch</span>
+                            <span class="font-medium">Fast Dispatch</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Right Section: Large Attractive Electronics Product Visual -->
-                <div class="w-24 h-24 sm:w-44 sm:h-36 md:w-64 md:h-48 lg:w-80 lg:h-56 flex-shrink-0 flex items-center justify-center relative">
-                    <img src="{{ $heroVisualUrl }}" 
-                         alt="{{ $category->name }}" 
-                         class="max-w-full max-h-full object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.45)] transition-transform duration-500 hover:scale-105 pointer-events-none select-none"
+                <!-- Right Section: Framed Category Visual -->
+                <div class="w-20 h-20 sm:w-32 sm:h-32 md:w-40 md:h-40 flex-shrink-0 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-2 sm:p-3 flex items-center justify-center shadow-lg">
+                    <img src="{{ $heroVisualUrl }}"
+                         alt="{{ $category->name }}"
+                         class="w-full h-full object-contain rounded-xl transition-transform duration-500 hover:scale-105 pointer-events-none select-none"
                          loading="eager"
                          onerror="this.onerror=null; this.src='{{ asset('images/category-heroes/default.svg') }}';">
                 </div>
             </div>
 
-            <!-- Subcategories Horizontal Pills (if available) -->
+            <!-- Subcategories: Single-row Horizontal Scroll on Mobile, Clean Wrap on Desktop -->
             @if($category->children && $category->children->isNotEmpty())
-                <div class="pt-3 mt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span class="text-[11px] font-bold text-slate-400 mr-1 hidden sm:inline">Subcategories:</span>
+                <div class="pt-3 mt-3.5 border-t border-white/10 flex items-center gap-2 overflow-x-auto sm:flex-wrap no-scrollbar pb-0.5">
+                    <span class="text-[11px] font-bold text-slate-400 mr-0.5 hidden sm:inline shrink-0">Subcategories:</span>
                     @foreach($category->children as $child)
-                        <a href="{{ route('category.show', $child->slug) }}" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] sm:text-xs font-semibold backdrop-blur-sm border border-white/10 transition">
+                        <a href="{{ route('category.show', $child->slug) }}"
+                           class="inline-flex items-center px-3 py-1.5 rounded-full bg-white/10 hover:bg-blue-600 text-white text-[11px] sm:text-xs font-semibold backdrop-blur-sm border border-white/15 hover:border-blue-400 whitespace-nowrap shrink-0 transition">
                             <span>{{ $child->name }}</span>
                         </a>
                     @endforeach

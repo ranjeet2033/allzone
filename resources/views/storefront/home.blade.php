@@ -331,46 +331,103 @@
         </div>
     </section>
 
-    <!-- 5. Flash Deals & High-Discount Electronics -->
-    <section id="deals" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
-        <div class="p-6 rounded-3xl bg-gradient-to-r from-slate-950 via-blue-900 to-slate-900 text-white shadow-xl mb-6 border border-blue-950">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-600/30 border border-blue-400/30 text-blue-300 text-[10px] font-black tracking-wider uppercase mb-1.5">
-                        <span>🔥 MEGA ELECTRONICS SALE</span>
+    <!-- 5. Dynamic Mega Sale & Flash Deals -->
+    @if($dealsProducts->isNotEmpty())
+        <section id="deals" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
+            <div class="relative overflow-hidden p-5 sm:p-7 rounded-3xl bg-gradient-to-r from-[#0B1736] via-[#0F2B6B] to-[#081229] text-white shadow-xl mb-6 border border-blue-400/20">
+                <!-- Decorative Glow -->
+                <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-blue-500/20 blur-3xl"></div>
+                <div class="pointer-events-none absolute -bottom-20 left-1/3 w-72 h-72 rounded-full bg-cyan-400/10 blur-3xl"></div>
+
+                <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                            <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-[10px] font-black tracking-wider uppercase">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                                <span>🔥 {{ $megaSale['badge'] }}</span>
+                            </span>
+                            @if($megaSale['max_discount'] > 0)
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[10px] font-black tracking-wider uppercase">
+                                    Up to {{ $megaSale['max_discount'] }}% OFF
+                                </span>
+                            @endif
+                        </div>
+
+                        <h2 class="text-xl sm:text-3xl font-black tracking-tight text-white leading-tight">
+                            {{ $megaSale['title'] }}
+                        </h2>
+                        <p class="text-xs sm:text-sm text-blue-100/85 mt-1 max-w-2xl">
+                            {{ $megaSale['subtitle'] }}
+                        </p>
                     </div>
-                    <h2 class="text-xl sm:text-3xl font-black tracking-tight text-white">Up to 40% OFF Top Electronics</h2>
-                    <p class="text-xs text-blue-100 mt-0.5">Handpicked premium devices with brand warranty and fast doorstep dispatch</p>
-                </div>
-                <div x-data="{
-                    timeLeft: '',
-                    initTimer() {
-                        const update = () => {
-                            const now = new Date();
-                            const end = new Date();
-                            end.setHours(23, 59, 59, 999);
-                            const diff = Math.max(0, end - now);
-                            const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
-                            const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-                            const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-                            this.timeLeft = `${h}h : ${m}m : ${s}s`;
-                        };
-                        update();
-                        setInterval(update, 1000);
-                    }
-                }" x-init="initTimer()" class="flex items-center space-x-2 text-xs font-black bg-blue-950/60 backdrop-blur-sm px-4 py-2 rounded-2xl border border-blue-500/30 text-white">
-                    <span>⚡ Offer Ends In:</span>
-                    <span class="font-mono text-cyan-400" x-text="timeLeft">06h : 30m : 00s</span>
+
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+                        <!-- Dynamic Segmented Countdown -->
+                        <div x-data="{
+                            days: '00',
+                            hours: '00',
+                            mins: '00',
+                            secs: '00',
+                            hasDays: false,
+                            initTimer() {
+                                const target = new Date(@js($megaSale['ends_at'])).getTime();
+                                const update = () => {
+                                    const diff = Math.max(0, target - Date.now());
+                                    const d = Math.floor(diff / 86400000);
+                                    const h = Math.floor((diff % 86400000) / 3600000);
+                                    const m = Math.floor((diff % 3600000) / 60000);
+                                    const s = Math.floor((diff % 60000) / 1000);
+                                    this.hasDays = d > 0;
+                                    this.days = String(d).padStart(2, '0');
+                                    this.hours = String(h).padStart(2, '0');
+                                    this.mins = String(m).padStart(2, '0');
+                                    this.secs = String(s).padStart(2, '0');
+                                };
+                                update();
+                                setInterval(update, 1000);
+                            }
+                        }" x-init="initTimer()" class="flex items-center gap-2 bg-white/10 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/15">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-200 hidden sm:inline">Ends In</span>
+                            <div class="flex items-center gap-1.5 font-mono">
+                                <template x-if="hasDays">
+                                    <div class="flex items-baseline gap-0.5 bg-slate-950/60 border border-white/10 rounded-lg px-2 py-1">
+                                        <span class="text-sm font-black text-cyan-300" x-text="days">00</span>
+                                        <span class="text-[9px] text-blue-200/70">d</span>
+                                    </div>
+                                </template>
+                                <div class="flex items-baseline gap-0.5 bg-slate-950/60 border border-white/10 rounded-lg px-2 py-1">
+                                    <span class="text-sm font-black text-cyan-300" x-text="hours">00</span>
+                                    <span class="text-[9px] text-blue-200/70">h</span>
+                                </div>
+                                <span class="text-blue-300/60 font-bold text-xs">:</span>
+                                <div class="flex items-baseline gap-0.5 bg-slate-950/60 border border-white/10 rounded-lg px-2 py-1">
+                                    <span class="text-sm font-black text-cyan-300" x-text="mins">00</span>
+                                    <span class="text-[9px] text-blue-200/70">m</span>
+                                </div>
+                                <span class="text-blue-300/60 font-bold text-xs">:</span>
+                                <div class="flex items-baseline gap-0.5 bg-slate-950/60 border border-white/10 rounded-lg px-2 py-1">
+                                    <span class="text-sm font-black text-amber-300" x-text="secs">00</span>
+                                    <span class="text-[9px] text-blue-200/70">s</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="{{ $megaSale['cta_url'] }}"
+                           class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white text-slate-900 hover:bg-blue-50 font-black text-xs shadow-lg transition whitespace-nowrap">
+                            <span>{{ $megaSale['cta_label'] }}</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-5">
-            @foreach($dealsProducts as $prod)
-                <x-product-card :product="$prod" />
-            @endforeach
-        </div>
-    </section>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-5">
+                @foreach($dealsProducts as $prod)
+                    <x-product-card :product="$prod" />
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     <!-- 6. Promotional Split Banners (Admin Managed) -->
     @if($promoBanners->isNotEmpty())

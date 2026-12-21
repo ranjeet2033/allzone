@@ -228,7 +228,7 @@ class StorefrontService
     {
         return Cache::remember("storefront.deals_{$limit}", 300, function () use ($limit) {
             return Product::active()
-                ->with(['media', 'defaultVariant', 'variants', 'brand', 'seller'])
+                ->with(['media', 'defaultVariant', 'variants', 'brand', 'seller', 'category'])
                 ->whereHas('variants', function ($q) {
                     $q->where('is_active', true)
                         ->whereRaw('mrp > selling_price');
@@ -237,6 +237,56 @@ class StorefrontService
                 ->take($limit)
                 ->get();
         });
+    }
+
+    /**
+     * Build dynamic Mega Sale / Flash Deals banner metadata from active flash_sale campaigns and deal products.
+     *
+     * @return array{badge: string, title: string, subtitle: string, max_discount: int, deals_count: int, ends_at: string, cta_url: string, cta_label: string}
+     */
+    public function getMegaSaleData(Collection $dealsProducts): array
+    {
+        $flashCampaign = Campaign::active()
+            ->where('type', 'flash_sale')
+            ->orderByDesc('starts_at')
+            ->first();
+
+        $maxDiscount = (int) $dealsProducts->max(fn (Product $p) => $p->discount_percent);
+        $dealsCount = $dealsProducts->count();
+
+        $endsAt = ($flashCampaign && $flashCampaign->ends_at)
+            ? $flashCampaign->ends_at->toIso8601String()
+            : now()->endOfDay()->toIso8601String();
+
+        $badge = $flashCampaign
+            ? strtoupper($flashCampaign->type_label)
+            : 'MEGA DEALS & OFFERS';
+
+        $title = $flashCampaign?->name
+            ?? ($maxDiscount > 0 ? "Up to {$maxDiscount}% OFF Top Deals" : 'Top Deals & Flash Offers');
+
+        $subtitle = ($flashCampaign && filled($flashCampaign->description))
+            ? (string) $flashCampaign->description
+            : ($dealsCount > 0
+                ? "Handpicked {$dealsCount} trending deals with verified sellers and fast doorstep delivery"
+                : 'Handpicked trending deals with verified sellers and fast doorstep delivery');
+
+        $ctaUrl = $flashCampaign
+            ? route('campaign.show', $flashCampaign->slug)
+            : route('search', ['sort' => 'discount_desc']);
+
+        $ctaLabel = $flashCampaign ? 'Explore Sale' : 'View All Deals';
+
+        return [
+            'badge' => $badge,
+            'title' => $title,
+            'subtitle' => $subtitle,
+            'max_discount' => $maxDiscount,
+            'deals_count' => $dealsCount,
+            'ends_at' => $endsAt,
+            'cta_url' => $ctaUrl,
+            'cta_label' => $ctaLabel,
+        ];
     }
 
     /**
