@@ -83,12 +83,29 @@ class StorefrontService
     public function getCategories(): Collection
     {
         return Cache::remember('storefront.categories_tree', 600, function () {
-            return Category::whereNull('parent_id')
+            $categories = Category::whereNull('parent_id')
                 ->where('is_active', true)
-                ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')])
+                ->with([
+                    'children' => fn ($q) => $q->where('is_active', true)
+                        ->with([
+                            'children' => fn ($gq) => $gq->where('is_active', true)
+                                ->withCount(['products' => fn ($pq) => $pq->where('status', ProductStatus::ACTIVE)]),
+                        ])
+                        ->withCount(['products' => fn ($pq) => $pq->where('status', ProductStatus::ACTIVE)])
+                        ->orderBy('sort_order'),
+                ])
                 ->withCount(['products' => fn ($q) => $q->where('status', ProductStatus::ACTIVE)])
                 ->orderBy('sort_order')
                 ->get();
+
+            $categories->each(function (Category $cat) {
+                $childSum = $cat->children->sum(
+                    fn (Category $child) => (int) $child->products_count + (int) $child->children->sum('products_count')
+                );
+                $cat->products_count = (int) $cat->products_count + (int) $childSum;
+            });
+
+            return $categories;
         });
     }
 
