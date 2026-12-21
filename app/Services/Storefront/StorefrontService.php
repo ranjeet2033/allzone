@@ -78,31 +78,66 @@ class StorefrontService
     }
 
     /**
+     * Clear cached storefront catalog data when products or categories change.
+     */
+    public static function clearCatalogCaches(): void
+    {
+        Cache::forget('storefront.categories_tree');
+        Cache::forget('storefront.brands_12');
+
+        foreach ([4, 6, 8, 10, 12, 16, 20] as $limit) {
+            Cache::forget("storefront.deals_{$limit}");
+            Cache::forget("storefront.bestsellers_{$limit}");
+            Cache::forget("storefront.recommended_{$limit}");
+        }
+    }
+
+    /**
      * Get parent categories with subcategories and product counts for mega-menu and category grid.
      */
     public function getCategories(): Collection
     {
         return Cache::remember('storefront.categories_tree', 600, function () {
+            $activeCounts = Product::where('status', ProductStatus::ACTIVE)
+                ->selectRaw('category_id, COUNT(*) as aggregate')
+                ->groupBy('category_id')
+                ->pluck('aggregate', 'category_id');
+
+            $allActive = Category::where('is_active', true)
+                ->orderBy('sort_order')
+                ->get(['id', 'parent_id']);
+
+            $childrenByParent = $allActive->groupBy('parent_id');
+
+            $computeTotal = function (int $categoryId) use (&$computeTotal, $activeCounts, $childrenByParent): int {
+                $total = (int) ($activeCounts[$categoryId] ?? 0);
+                foreach ($childrenByParent->get($categoryId, collect()) as $child) {
+                    $total += $computeTotal((int) $child->id);
+                }
+                return $total;
+            };
+
             $categories = Category::whereNull('parent_id')
                 ->where('is_active', true)
                 ->with([
                     'children' => fn ($q) => $q->where('is_active', true)
                         ->with([
                             'children' => fn ($gq) => $gq->where('is_active', true)
-                                ->withCount(['products' => fn ($pq) => $pq->where('status', ProductStatus::ACTIVE)]),
+                                ->orderBy('sort_order'),
                         ])
-                        ->withCount(['products' => fn ($pq) => $pq->where('status', ProductStatus::ACTIVE)])
                         ->orderBy('sort_order'),
                 ])
-                ->withCount(['products' => fn ($q) => $q->where('status', ProductStatus::ACTIVE)])
                 ->orderBy('sort_order')
                 ->get();
 
-            $categories->each(function (Category $cat) {
-                $childSum = $cat->children->sum(
-                    fn (Category $child) => (int) $child->products_count + (int) $child->children->sum('products_count')
-                );
-                $cat->products_count = (int) $cat->products_count + (int) $childSum;
+            $categories->each(function (Category $cat) use ($computeTotal) {
+                $cat->products_count = $computeTotal((int) $cat->id);
+                $cat->children->each(function (Category $child) use ($computeTotal) {
+                    $child->products_count = $computeTotal((int) $child->id);
+                    $child->children->each(function (Category $grand) use ($computeTotal) {
+                        $grand->products_count = $computeTotal((int) $grand->id);
+                    });
+                });
             });
 
             return $categories;

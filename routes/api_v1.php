@@ -149,5 +149,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/banners', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'banners'])->name('api.admin.banners');
         Route::post('/banners', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'storeBanner'])->name('api.admin.banners.store');
         Route::delete('/banners/{banner}', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'deleteBanner'])->name('api.admin.banners.delete');
+        Route::get('/categories', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'categories'])->name('api.admin.categories');
+        Route::post('/categories', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'storeCategory'])->name('api.admin.categories.store');
+        Route::delete('/categories/{category}', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'deleteCategory'])->name('api.admin.categories.delete');
     });
 });

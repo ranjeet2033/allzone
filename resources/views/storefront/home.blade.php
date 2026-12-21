@@ -305,7 +305,7 @@
                             {{ $category->name }}
                         </span>
                         <span class="text-[10px] font-medium text-slate-400 mt-1">
-                            {{ $category->products_count ?: $category->products()->count() }} Products
+                            {{ (int) ($category->products_count ?? 0) }} Products
                         </span>
                     </a>
                 @endforeach

@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
+use App\Services\Storefront\StorefrontService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -53,6 +54,13 @@ class Product extends Model
         'is_quick_capable' => 'boolean',
         'noindex' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => StorefrontService::clearCatalogCaches());
+        static::deleted(fn () => StorefrontService::clearCatalogCaches());
+        static::restored(fn () => StorefrontService::clearCatalogCaches());
+    }
 
     public function seller(): BelongsTo
     {

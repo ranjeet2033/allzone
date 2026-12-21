@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\ProductStatus;
 use App\Enums\SellerStatus;
 use App\Models\Banner;
+use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\Order;
@@ -311,6 +312,66 @@ class AdminApiController extends ApiController
         $banner->delete();
 
         return $this->success(null, 'Banner deleted.');
+    }
+
+    /**
+     * List all categories for Admin API.
+     */
+    public function categories(Request $request): JsonResponse
+    {
+        if (! $this->ensureAdmin($request)) {
+            return $this->error('Forbidden.', 403);
+        }
+
+        $categories = Category::with('parent:id,name')
+            ->withCount('products')
+            ->orderBy('sort_order')
+            ->get();
+
+        return $this->success($categories);
+    }
+
+    /**
+     * Create a new category from Admin API.
+     */
+    public function storeCategory(Request $request): JsonResponse
+    {
+        if (! $this->ensureAdmin($request)) {
+            return $this->error('Forbidden.', 403);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'image' => ['nullable', 'string', 'max:500'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $category = Category::create([
+            'name' => $validated['name'],
+            'slug' => \Illuminate\Support\Str::slug($validated['name']) . '-' . \Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(4)),
+            'parent_id' => $validated['parent_id'] ?? null,
+            'image' => $validated['image'] ?? null,
+            'sort_order' => $validated['sort_order'] ?? 0,
+            'is_active' => $validated['is_active'] ?? true,
+        ]);
+
+        return $this->success($category, 'Category created successfully.', 201);
+    }
+
+    /**
+     * Delete a category from Admin API.
+     */
+    public function deleteCategory(Request $request, Category $category): JsonResponse
+    {
+        if (! $this->ensureAdmin($request)) {
+            return $this->error('Forbidden.', 403);
+        }
+
+        $category->delete();
+
+        return $this->success(null, 'Category deleted.');
     }
 
     private function ensureAdmin(Request $request): bool
