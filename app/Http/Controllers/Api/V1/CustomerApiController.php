@@ -101,7 +101,8 @@ class CustomerApiController extends ApiController
     public function login(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'login' => ['required', 'string'],
+            'login' => ['required_without:email', 'nullable', 'string'],
+            'email' => ['required_without:login', 'nullable', 'string'],
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
@@ -110,7 +111,7 @@ class CustomerApiController extends ApiController
             return $this->error('Validation error', 422, $validator->errors());
         }
 
-        $login = trim((string) $request->input('login'));
+        $login = trim((string) ($request->input('login') ?? $request->input('email')));
         $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
 
         $user = User::where($field, $login)->first();
