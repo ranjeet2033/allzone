@@ -99,6 +99,7 @@ Route::prefix('customer')->group(function () {
         Route::get('/orders', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'orders'])->name('api.customer.orders');
         Route::get('/orders/{orderNumber}', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'orderDetail'])->name('api.customer.orders.detail');
         Route::post('/orders/{orderNumber}/cancel', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'cancelOrder'])->name('api.customer.orders.cancel');
+        Route::post('/orders/{orderNumber}/return', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'requestReturn'])->name('api.customer.orders.return');
 
         // Notifications
         Route::post('/fcm-token', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'registerFcmToken'])->name('api.customer.fcm_token');

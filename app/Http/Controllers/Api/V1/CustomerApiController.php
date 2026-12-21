@@ -748,7 +748,7 @@ class CustomerApiController extends ApiController
         $customer = $user->customer ?: Customer::firstOrCreate(['user_id' => $user->id]);
 
         $orders = Order::where('customer_id', $customer->id)
-            ->with(['fulfilmentOrders.items.variant.product', 'fulfilmentOrders.seller.stores', 'payments'])
+            ->with(['fulfilmentOrders.items.variant.product.media', 'fulfilmentOrders.seller.stores', 'payments'])
             ->latest('id')
             ->paginate(15);
 
@@ -763,11 +763,13 @@ class CustomerApiController extends ApiController
                 'total' => (float) $order->total,
                 'packages' => $order->fulfilmentOrders->map(fn ($fo) => [
                     'package_number' => $fo->fulfilment_order_number,
-                    'seller_name' => 'ALLZONE Verified Partner',
+                    'seller_name' => $fo->seller?->business_name ?? 'ALLZONE Verified Partner',
                     'status' => $fo->status instanceof OrderStatus ? $fo->status->value : (string) $fo->status,
                     'items_count' => $fo->items->count(),
                     'items' => $fo->items->map(fn ($it) => [
-                        'title' => $it->title_snapshot ?? $it->variant?->name ?? 'Product',
+                        'title' => $it->title_snapshot ?? $it->variant?->product?->title ?? $it->variant?->name ?? 'Product',
+                        'slug' => $it->variant?->product?->slug,
+                        'image_url' => $it->variant?->product?->primaryImageUrl() ?? $it->variant?->product?->featured_image_url,
                         'qty' => $it->qty,
                         'unit_price' => (float) $it->unit_price,
                     ]),
@@ -796,7 +798,8 @@ class CustomerApiController extends ApiController
         $order = Order::where('order_number', $orderNumber)
             ->where('customer_id', $customer->id)
             ->with([
-                'fulfilmentOrders.items.variant.product',
+                'fulfilmentOrders.items.variant.product.media',
+                'fulfilmentOrders.seller',
                 'fulfilmentOrders.shipments.tracking',
                 'payments',
             ])
@@ -811,20 +814,22 @@ class CustomerApiController extends ApiController
             $tracking = $shipment ? $shipment->tracking->map(fn ($t) => [
                 'status' => $t->status,
                 'location' => $t->location,
-                'time' => $t->event_time->toIso8601String(),
+                'time' => $t->event_time?->toIso8601String(),
             ]) : [];
 
             return [
                 'package_number' => $fo->fulfilment_order_number,
                 'status' => $fo->status instanceof OrderStatus ? $fo->status->value : (string) $fo->status,
-                'courier' => $shipment?->courier ?? 'ALLZONE Express (Shiprocket)',
-                'seller_name' => 'ALLZONE Verified Partner',
+                'courier' => $shipment?->courier ?? 'ALLZONE Logistics (Shiprocket)',
+                'seller_name' => $fo->seller?->business_name ?? 'ALLZONE Verified Partner',
                 'fulfilled_by' => 'ALLZONE Assured',
                 'awb' => $shipment?->awb,
                 'tracking' => $tracking,
                 'items' => $fo->items->map(fn ($i) => [
                     'id' => $i->id,
-                    'title' => $i->title_snapshot ?? $i->variant?->name ?? 'Item',
+                    'title' => $i->title_snapshot ?? $i->variant?->product?->title ?? $i->variant?->name ?? 'Item',
+                    'slug' => $i->variant?->product?->slug,
+                    'image_url' => $i->variant?->product?->primaryImageUrl() ?? $i->variant?->product?->featured_image_url,
                     'qty' => $i->qty,
                     'unit_price' => (float) $i->unit_price,
                 ]),
@@ -870,6 +875,54 @@ class CustomerApiController extends ApiController
         $order->save();
 
         return $this->success(null, 'Order cancelled successfully.');
+    }
+
+    /**
+     * Request a return for a delivered order.
+     */
+    public function requestReturn(Request $request, string $orderNumber): JsonResponse
+    {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:500'],
+        ]);
+
+        $user = $request->user();
+        $customer = $user->customer ?: Customer::firstOrCreate(['user_id' => $user->id]);
+
+        $order = Order::where('order_number', $orderNumber)
+            ->where('customer_id', $customer->id)
+            ->with('fulfilmentOrders')
+            ->first();
+
+        if (! $order) {
+            return $this->error('Order not found.', 404);
+        }
+
+        if ($order->status !== OrderStatus::DELIVERED) {
+            return $this->error('Return requests can only be submitted for delivered orders.', 422);
+        }
+
+        $firstFo = $order->fulfilmentOrders->first();
+        if (! $firstFo) {
+            return $this->error('No fulfilment package found for this order.', 422);
+        }
+
+        $returnNumber = 'RET-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+        $ret = \App\Models\OrderReturn::create([
+            'return_number' => $returnNumber,
+            'order_id' => $order->id,
+            'fulfilment_order_id' => $firstFo->id,
+            'customer_id' => $customer->id,
+            'seller_id' => $firstFo->seller_id,
+            'reason' => $validated['reason'],
+            'status' => \App\Enums\ReturnStatus::REQUESTED,
+            'refund_amount' => (float) $order->total,
+        ]);
+
+        return $this->success([
+            'return_number' => $ret->return_number,
+            'status' => $ret->status->value ?? 'requested',
+        ], "Return request #{$returnNumber} submitted successfully.", 201);
     }
 
     /**

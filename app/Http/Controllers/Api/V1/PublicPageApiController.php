@@ -237,20 +237,41 @@ class PublicPageApiController extends ApiController
     }
 
     /**
-     * Submit a Sell on Allzone partner onboarding inquiry.
+     * Submit a Sell on Allzone partner onboarding inquiry (saved to SupportTicket queue).
      */
     public function sellOnAllzoneInquiry(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'business_name' => ['required', 'string', 'max:150'],
             'contact_name' => ['required', 'string', 'max:120'],
-            'phone' => ['required', 'string', 'max:15'],
+            'phone' => ['required', 'string', 'regex:/^[6-9]\d{9}$/'],
             'email' => ['required', 'email', 'max:150'],
             'city' => ['required', 'string', 'max:80'],
             'category' => ['nullable', 'string', 'max:100'],
+        ], [
+            'phone.regex' => 'Please enter a valid 10-digit Indian mobile number.',
         ]);
 
+        $user = $request->user() ?? User::where('email', $validated['email'])->first() ?? User::first();
         $reference = 'AZ-SLR-' . date('Ymd') . '-' . strtoupper(Str::random(4));
+
+        if ($user) {
+            $ticket = SupportTicket::create([
+                'ticket_number' => $reference,
+                'user_id' => $user->id,
+                'subject' => "Seller Onboarding: {$validated['business_name']} ({$validated['city']})",
+                'category' => 'general',
+                'priority' => TicketPriority::MEDIUM,
+                'status' => TicketStatus::OPEN,
+            ]);
+
+            TicketMessage::create([
+                'support_ticket_id' => $ticket->id,
+                'sender_type' => get_class($user),
+                'sender_id' => $user->id,
+                'message' => "Sell on ALLZONE Inquiry:\nBusiness: {$validated['business_name']}\nOwner: {$validated['contact_name']}\nPhone: {$validated['phone']}\nEmail: {$validated['email']}\nCity: {$validated['city']}",
+            ]);
+        }
 
         return $this->success([
             'reference_id' => $reference,
