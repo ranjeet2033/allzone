@@ -319,7 +319,7 @@ class StorefrontApiController extends ApiController
 
         $reviews = $product->reviews;
         $totalReviews = $reviews->count();
-        $avgRating = $totalReviews > 0 ? (float) round($reviews->avg('rating'), 1) : 4.5;
+        $avgRating = $totalReviews > 0 ? (float) round($reviews->avg('rating'), 1) : 0.0;
 
         // Transform variants
         $variants = $product->variants->map(function ($v) {
@@ -402,12 +402,12 @@ class StorefrontApiController extends ApiController
                 ] : null,
             ] : null,
             'seller' => [
-                'name' => $product->seller?->business_name ?? 'ALLZONE Verified Partner',
+                'name' => $product->seller?->business_name ?? 'ALLZONE Partner',
                 'store_name' => $product->seller?->stores?->first()?->name,
                 'store_slug' => $product->seller?->stores?->first()?->slug,
                 'fulfilled_by' => setting('name', 'ALLZONE'),
-                'is_verified' => true,
-                'badge' => 'ALLZONE Assured',
+                'is_verified' => $product->seller?->status?->value === 'approved' || $product->seller?->status === 'approved',
+                'badge' => ($product->seller?->status?->value === 'approved' || $product->seller?->status === 'approved') ? 'ALLZONE Assured' : null,
             ],
             'gallery' => $gallery,
             'variants' => $variants,
