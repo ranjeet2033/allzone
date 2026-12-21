@@ -733,10 +733,38 @@ class CustomerApiController extends ApiController
                 'payment_method' => $order->payment_method->value,
                 'packages_count' => $order->fulfilmentOrders()->count(),
                 'payment_gateway' => $paymentData,
+                'payment_url' => in_array(strtolower($request->input('payment_method')), ['online', 'upi'], true)
+                    ? url('/payment/pay/' . $order->order_number)
+                    : null,
             ], 'Order placed successfully.', 201);
         } catch (\Throwable $e) {
             return $this->error($e->getMessage(), 400);
         }
+    }
+
+    /**
+     * Verify Razorpay / online payment callback from Mobile App.
+     */
+    public function verifyPayment(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'order_number' => ['required', 'string'],
+            'razorpay_order_id' => ['required', 'string'],
+            'razorpay_payment_id' => ['required', 'string'],
+            'razorpay_signature' => ['nullable', 'string'],
+        ]);
+
+        $payment = \App\Models\Payment::where('gateway_order_id', $validated['razorpay_order_id'])->first();
+        if (! $payment) {
+            return $this->error('Payment record not found.', 404);
+        }
+
+        $this->paymentService->handlePaymentSuccess($payment, $validated['razorpay_payment_id'], $validated);
+
+        return $this->success([
+            'order_number' => $validated['order_number'],
+            'payment_status' => 'paid',
+        ], 'Payment verified successfully.');
     }
 
     /**
@@ -767,11 +795,13 @@ class CustomerApiController extends ApiController
                     'status' => $fo->status instanceof OrderStatus ? $fo->status->value : (string) $fo->status,
                     'items_count' => $fo->items->count(),
                     'items' => $fo->items->map(fn ($it) => [
-                        'title' => $it->title_snapshot ?? $it->variant?->product?->title ?? $it->variant?->name ?? 'Product',
+                        'title' => $it->title ?? $it->title_snapshot ?? $it->variant?->product?->title ?? $it->variant?->name ?? 'Product',
                         'slug' => $it->variant?->product?->slug,
                         'image_url' => $it->variant?->product?->primaryImageUrl() ?? $it->variant?->product?->featured_image_url,
-                        'qty' => $it->qty,
-                        'unit_price' => (float) $it->unit_price,
+                        'qty' => (int) $it->qty,
+                        'unit_price' => (float) ($it->price ?? $it->unit_price ?? 0),
+                        'price' => (float) ($it->price ?? $it->unit_price ?? 0),
+                        'total' => (float) ($it->total ?? (($it->price ?? 0) * ($it->qty ?? 1))),
                     ]),
                 ]),
             ];
@@ -827,11 +857,13 @@ class CustomerApiController extends ApiController
                 'tracking' => $tracking,
                 'items' => $fo->items->map(fn ($i) => [
                     'id' => $i->id,
-                    'title' => $i->title_snapshot ?? $i->variant?->product?->title ?? $i->variant?->name ?? 'Item',
+                    'title' => $i->title ?? $i->title_snapshot ?? $i->variant?->product?->title ?? $i->variant?->name ?? 'Item',
                     'slug' => $i->variant?->product?->slug,
                     'image_url' => $i->variant?->product?->primaryImageUrl() ?? $i->variant?->product?->featured_image_url,
-                    'qty' => $i->qty,
-                    'unit_price' => (float) $i->unit_price,
+                    'qty' => (int) $i->qty,
+                    'unit_price' => (float) ($i->price ?? $i->unit_price ?? 0),
+                    'price' => (float) ($i->price ?? $i->unit_price ?? 0),
+                    'total' => (float) ($i->total ?? (($i->price ?? 0) * ($i->qty ?? 1))),
                 ]),
             ];
         });
