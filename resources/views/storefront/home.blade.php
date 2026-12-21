@@ -334,7 +334,8 @@
     <!-- 5. Dynamic Mega Sale & Flash Deals -->
     @if($dealsProducts->isNotEmpty())
         <section id="deals" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
-            <div class="relative overflow-hidden p-5 sm:p-7 rounded-3xl bg-gradient-to-r from-[#0B1736] via-[#0F2B6B] to-[#081229] text-white shadow-xl mb-6 border border-blue-400/20">
+            <div class="relative overflow-hidden p-5 sm:p-7 rounded-3xl bg-slate-950 text-white shadow-xl mb-6 border border-blue-900"
+                 style="background: linear-gradient(135deg, #0B1736 0%, #0F2B6B 55%, #081229 100%);">
                 <!-- Decorative Glow -->
                 <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-blue-500/20 blur-3xl"></div>
                 <div class="pointer-events-none absolute -bottom-20 left-1/3 w-72 h-72 rounded-full bg-cyan-400/10 blur-3xl"></div>
