@@ -563,14 +563,19 @@ class CustomerApiController extends ApiController
             ->map(function ($w) {
                 $p = $w->product;
                 $v = $p?->defaultVariant;
+                $img = $p?->primaryImageUrl() ?? $p?->featured_image_url ?? asset('images/placeholder-product.svg');
+                $price = (float) ($v?->selling_price ?? 0.0);
                 return [
                     'id' => $w->id,
                     'product_id' => $p?->id,
+                    'variant_id' => $v?->id,
                     'title' => $p?->title ?? '',
                     'slug' => $p?->slug ?? '',
-                    'selling_price' => (float) ($v?->selling_price ?? 0.0),
+                    'price' => $price,
+                    'selling_price' => $price,
                     'mrp' => (float) ($v?->mrp ?? 0.0),
-                    'thumbnail_url' => $p?->featured_image_url ?? asset('images/placeholder-product.svg'),
+                    'image_url' => $img,
+                    'thumbnail_url' => $img,
                     'is_in_stock' => $v ? $v->isInStock() : false,
                 ];
             });
