@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "b961fc92-874c-4e4c-9661-c6839f4bdc9d"
+      }
+    },
+    "android": {
+      "package": "com.garuda2026steam.allzone"
+    }
+  }
+}

@@ -212,6 +212,10 @@ class SellerProductService
                         'low_stock_threshold' => (int) ($vData['low_stock_threshold'] ?? 5),
                         'is_quick_available' => $product->is_quick_capable,
                     ]);
+
+                    if (!empty($vData['image']) && $vData['image'] instanceof UploadedFile) {
+                        $this->storeVariantMedia($product, $variant, $vData['image']);
+                    }
                 }
             }
 
@@ -432,11 +436,24 @@ class SellerProductService
                             ]
                         );
                     }
+
+                    if (!empty($vData['remove_image'])) {
+                        $variant->media()->delete();
+                    }
+
+                    if (!empty($vData['image']) && $vData['image'] instanceof UploadedFile) {
+                        $variant->media()->delete();
+                        $this->storeVariantMedia($product, $variant, $vData['image']);
+                    }
                 }
 
-                // Delete variants no longer present
+                // Delete variants no longer present (and their variant-specific media)
                 if (!empty($keptVariantIds)) {
-                    $product->variants()->whereNotIn('id', $keptVariantIds)->delete();
+                    $removedVariantIds = $product->variants()->whereNotIn('id', $keptVariantIds)->pluck('id');
+                    if ($removedVariantIds->isNotEmpty()) {
+                        ProductMedia::whereIn('variant_id', $removedVariantIds)->delete();
+                        $product->variants()->whereIn('id', $removedVariantIds)->delete();
+                    }
                 }
             }
 
@@ -481,7 +498,7 @@ class SellerProductService
             $this->storeProductMedia($product, $uploadedMedia);
 
             return [
-                'product' => $product->fresh(['variants.inventories', 'media', 'specifications']),
+                'product' => $product->fresh(['variants.inventories', 'variants.media', 'media', 'specifications']),
                 'retriggered_review' => $retriggeredReview,
             ];
         });
@@ -687,6 +704,26 @@ class SellerProductService
             // Dispatch background optimization job
             dispatch(new OptimizeProductMediaJob($media->id));
         }
+    }
+
+    /**
+     * Store and queue a single variant-specific image.
+     */
+    protected function storeVariantMedia(Product $product, ProductVariant $variant, UploadedFile $file): void
+    {
+        $ext = $file->getClientOriginalExtension() ?: 'jpg';
+        $fileName = 'prod-' . $product->id . '-var-' . $variant->id . '-' . time() . '-' . Str::random(6) . '.' . $ext;
+        $path = $file->storeAs('products/images', $fileName, 'public');
+
+        $media = ProductMedia::create([
+            'product_id' => $product->id,
+            'variant_id' => $variant->id,
+            'type' => 'image',
+            'path' => $path,
+            'sort_order' => 0,
+        ]);
+
+        dispatch(new OptimizeProductMediaJob($media->id));
     }
 
     /**

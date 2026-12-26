@@ -238,10 +238,18 @@
                             $totalOnHand = $variant->inventories->sum('quantity_on_hand');
                             $totalReserved = $variant->inventories->sum('quantity_reserved');
                             $available = max(0, $totalOnHand - $totalReserved);
+                            $variantImgUrl = $variant->media->first()?->url;
                         @endphp
                         <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 text-xs">
-                            <div class="flex items-center justify-between">
-                                <span class="font-bold text-slate-900 dark:text-white">{{ $variant->name }}</span>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center space-x-2.5 min-w-0">
+                                    @if($variantImgUrl)
+                                        <a href="{{ $variantImgUrl }}" target="_blank" class="w-11 h-11 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 shrink-0">
+                                            <img src="{{ $variantImgUrl }}" alt="{{ $variant->name }}" class="w-full h-full object-cover" />
+                                        </a>
+                                    @endif
+                                    <span class="font-bold text-slate-900 dark:text-white">{{ $variant->name }}</span>
+                                </div>
                                 <div class="flex items-center space-x-1.5">
                                     @if($variant->is_default)
                                         <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">

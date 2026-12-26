@@ -114,6 +114,7 @@ class ProductController extends Controller
 
         $product->load([
             'variants.inventories',
+            'variants.media' => fn ($q) => $q->orderBy('sort_order'),
             'media' => fn ($q) => $q->orderBy('sort_order'),
             'specifications',
             'category',
@@ -337,9 +338,10 @@ class ProductController extends Controller
             $rootCategories = Category::whereNull('parent_id')
                 ->where('is_active', true)
                 ->orderBy('sort_order')
+                ->orderBy('name')
                 ->with(['children' => function ($q) {
-                    $q->where('is_active', true)->orderBy('sort_order')->with(['children' => function ($sq) {
-                        $sq->where('is_active', true)->orderBy('sort_order');
+                    $q->where('is_active', true)->orderBy('sort_order')->orderBy('name')->with(['children' => function ($sq) {
+                        $sq->where('is_active', true)->orderBy('sort_order')->orderBy('name');
                     }]);
                 }])
                 ->get();

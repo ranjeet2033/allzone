@@ -93,6 +93,9 @@ class ProductRequest extends FormRequest
 
             // Variable product variants rules
             'variants' => [!$isSimple ? 'required' : 'nullable', 'array', 'min:1'],
+            'variants.*.id' => ['nullable', 'integer'],
+            'variants.*.name' => ['nullable', 'string', 'max:255'],
+            'variants.*.attributes' => ['nullable'],
             'variants.*.sku' => [!$isSimple ? 'required' : 'nullable', 'string', 'max:100'],
             'variants.*.mrp' => [!$isSimple ? 'required' : 'nullable', 'numeric', 'min:0.01'],
             'variants.*.selling_price' => [!$isSimple ? 'required' : 'nullable', 'numeric', 'min:0.01'],
@@ -101,6 +104,10 @@ class ProductRequest extends FormRequest
             'variants.*.length' => ['nullable', 'numeric', 'min:0'],
             'variants.*.width' => ['nullable', 'numeric', 'min:0'],
             'variants.*.height' => ['nullable', 'numeric', 'min:0'],
+            'variants.*.is_active' => ['nullable', 'boolean'],
+            'variants.*.is_default' => ['nullable', 'boolean'],
+            'variants.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'variants.*.remove_image' => ['nullable', 'boolean'],
 
             // Specifications
             'specifications' => ['nullable', 'array'],

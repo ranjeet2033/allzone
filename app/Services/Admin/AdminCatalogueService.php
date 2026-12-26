@@ -16,6 +16,7 @@ use App\Notifications\ProductRejectedNotification;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -83,7 +84,10 @@ class AdminCatalogueService
         $data['is_quick_eligible'] = !empty($data['is_quick_eligible']);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
 
-        return Category::create($data);
+        $category = Category::create($data);
+        $this->clearCategoryCaches();
+
+        return $category;
     }
 
     /**
@@ -109,6 +113,7 @@ class AdminCatalogueService
         $data['is_quick_eligible'] = !empty($data['is_quick_eligible']);
 
         $category->update($data);
+        $this->clearCategoryCaches();
 
         return $category;
     }
@@ -121,6 +126,7 @@ class AdminCatalogueService
         // Re-assign direct children to root so tree doesn't break
         $category->children()->update(['parent_id' => $category->parent_id]);
         $category->delete();
+        $this->clearCategoryCaches();
     }
 
     /**
@@ -138,6 +144,19 @@ class AdminCatalogueService
                 ]);
             }
         });
+
+        $this->clearCategoryCaches();
+    }
+
+    /**
+     * Invalidate cached category trees used by seller product wizard and storefront.
+     */
+    protected function clearCategoryCaches(): void
+    {
+        Cache::forget('seller_category_tree_hierarchy_v3');
+        Cache::forget('seller_nested_categories_flattened_v3');
+        Cache::forget('seller_products_filter_categories');
+        Cache::forget('storefront.categories_tree');
     }
 
     // =========================================================================

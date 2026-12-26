@@ -62,6 +62,7 @@ class ProductModerationController extends Controller
             'category',
             'brand',
             'variants.inventories.location',
+            'variants.media',
             'media',
             'specifications',
         ]);

@@ -581,4 +581,120 @@ class SellerProductTest extends TestCase
         $response->assertSee('Package Details');
         $response->assertSee('Sample Electronics Item');
     }
+
+    public function test_seller_can_upload_and_remove_variant_photos(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $payload = [
+            'title' => 'RC Stunt Car 360',
+            'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
+            'product_type' => 'variable',
+            'tax_percent' => 18.0,
+            'return_window_days' => 7,
+            'submit_action' => 'save_draft',
+            'variants' => [
+                [
+                    'name' => 'RC Stunt Car 360 - Blue',
+                    'sku' => 'RC-STUNT-BLU-01',
+                    'mrp' => 999,
+                    'selling_price' => 499,
+                    'stock' => 10,
+                    'weight_grams' => 500,
+                    'is_active' => 1,
+                    'attributes' => ['Color' => 'Blue'],
+                    'image' => \Illuminate\Http\UploadedFile::fake()->image('blue-car.jpg', 400, 400),
+                ],
+                [
+                    'name' => 'RC Stunt Car 360 - Green',
+                    'sku' => 'RC-STUNT-GRE-01',
+                    'mrp' => 999,
+                    'selling_price' => 499,
+                    'stock' => 10,
+                    'weight_grams' => 500,
+                    'is_active' => 1,
+                    'attributes' => ['Color' => 'Green'],
+                ],
+            ],
+        ];
+
+        $this->actingAs($this->sellerUser)
+            ->post(route('seller.products.store'), $payload)
+            ->assertRedirect(route('seller.products.index'));
+
+        $product = Product::where('title', 'RC Stunt Car 360')->firstOrFail();
+        $blueVariant = $product->variants()->where('sku', 'RC-STUNT-BLU-01')->firstOrFail();
+        $greenVariant = $product->variants()->where('sku', 'RC-STUNT-GRE-01')->firstOrFail();
+
+        $this->assertCount(1, $blueVariant->media);
+        $this->assertCount(0, $greenVariant->media);
+
+        // Now remove the Blue variant photo via update
+        $updatePayload = [
+            'title' => 'RC Stunt Car 360',
+            'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
+            'product_type' => 'variable',
+            'tax_percent' => 18.0,
+            'return_window_days' => 7,
+            'submit_action' => 'save_draft',
+            'variants' => [
+                [
+                    'id' => $blueVariant->id,
+                    'name' => 'RC Stunt Car 360 - Blue',
+                    'sku' => 'RC-STUNT-BLU-01',
+                    'mrp' => 999,
+                    'selling_price' => 499,
+                    'stock' => 10,
+                    'weight_grams' => 500,
+                    'is_active' => 1,
+                    'attributes' => ['Color' => 'Blue'],
+                    'remove_image' => 1,
+                ],
+                [
+                    'id' => $greenVariant->id,
+                    'name' => 'RC Stunt Car 360 - Green',
+                    'sku' => 'RC-STUNT-GRE-01',
+                    'mrp' => 999,
+                    'selling_price' => 499,
+                    'stock' => 10,
+                    'weight_grams' => 500,
+                    'is_active' => 1,
+                    'attributes' => ['Color' => 'Green'],
+                    'image' => \Illuminate\Http\UploadedFile::fake()->image('green-car.jpg', 400, 400),
+                ],
+            ],
+        ];
+
+        $this->actingAs($this->sellerUser)
+            ->put(route('seller.products.update', $product), $updatePayload)
+            ->assertRedirect(route('seller.products.edit', $product));
+
+        $this->assertCount(0, $blueVariant->fresh('media')->media);
+        $this->assertCount(1, $greenVariant->fresh('media')->media);
+    }
+
+    public function test_admin_created_category_appears_immediately_in_seller_product_wizard(): void
+    {
+        // Warm seller category cache first
+        $this->actingAs($this->sellerUser)
+            ->get(route('seller.products.create'))
+            ->assertOk()
+            ->assertDontSee('Action Figure');
+
+        // Admin creates a new active subcategory under existing root category
+        app(\App\Services\Admin\AdminCatalogueService::class)->createCategory([
+            'name' => 'Action Figure',
+            'parent_id' => $this->category->id,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        // Seller product wizard must immediately show the new subcategory without stale cache
+        $this->actingAs($this->sellerUser)
+            ->get(route('seller.products.create'))
+            ->assertOk()
+            ->assertSee('Action Figure');
+    }
 }

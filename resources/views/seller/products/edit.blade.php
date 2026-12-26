@@ -19,10 +19,12 @@
             'weight_grams' => (int) $v->weight_grams,
             'is_active' => (bool) $v->is_active,
             'attributes' => $v->attributes ?: [],
+            'image_url' => $v->media->first()?->url ?? '',
+            'remove_image' => false,
         ];
     })->values();
 
-    $existingMediaList = $product->media->map(fn($m) => [
+    $existingMediaList = $product->media->whereNull('variant_id')->map(fn($m) => [
         'id' => $m->id,
         'url' => $m->url,
         'name' => basename($m->url),
@@ -1176,7 +1178,7 @@
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Configured Variations</span>
-                            <button type="button" @click="variants.push({ name: `${title || 'Product'} - Variant ${variants.length + 1}`, attributes: {}, sku: `${(simpleSku || 'VAR')}-${variants.length + 1}`, mrp: simpleMrp || 999, selling_price: simplePrice || 499, stock: 50, weight_grams: 500, is_active: true }); markDirty()" class="px-3 py-1 rounded-lg bg-blue-50 text-[#0056D2] text-xs font-bold hover:bg-blue-100 transition cursor-pointer">
+                            <button type="button" @click="variants.push({ name: `${title || 'Product'} - Variant ${variants.length + 1}`, attributes: {}, sku: `${(simpleSku || 'VAR')}-${variants.length + 1}`, mrp: simpleMrp || 999, selling_price: simplePrice || 499, stock: 50, weight_grams: 500, is_active: true, image_url: '', remove_image: false }); markDirty()" class="px-3 py-1 rounded-lg bg-blue-50 text-[#0056D2] text-xs font-bold hover:bg-blue-100 transition cursor-pointer">
                                 + Add Variant Row
                             </button>
                         </div>
@@ -1185,6 +1187,7 @@
                                 <thead class="bg-[#F8FAFC] text-[10px] uppercase font-bold text-slate-500">
                                     <tr>
                                         <th class="p-3">Variant Combination</th>
+                                        <th class="p-3">Photo</th>
                                         <th class="p-3">SKU *</th>
                                         <th class="p-3">MRP (₹) *</th>
                                         <th class="p-3">Selling Price (₹) *</th>
@@ -1202,6 +1205,22 @@
                                                 <input type="hidden" :name="`variants[${vIdx}][id]`" :value="v.id" />
                                                 <input type="hidden" :name="`variants[${vIdx}][name]`" :value="v.name" />
                                                 <input type="hidden" :name="`variants[${vIdx}][attributes]`" :value="JSON.stringify(v.attributes)" />
+                                                <input type="hidden" :name="`variants[${vIdx}][remove_image]`" :value="v.remove_image ? 1 : 0" />
+                                            </td>
+                                            <td class="p-3">
+                                                <div class="flex items-center space-x-2">
+                                                    <template x-if="v.image_url">
+                                                        <div class="relative w-10 h-10 rounded-lg border border-slate-200 overflow-hidden bg-white shrink-0 group">
+                                                            <img :src="v.image_url" class="w-full h-full object-cover" />
+                                                            <button type="button" @click="clearVariantImage(vIdx)" title="Remove photo" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow cursor-pointer">&times;</button>
+                                                        </div>
+                                                    </template>
+                                                    <label class="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 hover:border-[#0056D2] text-[11px] font-bold text-slate-700 hover:text-[#0056D2] transition cursor-pointer whitespace-nowrap">
+                                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                                        <span x-text="v.image_url ? 'Change' : 'Add Photo'"></span>
+                                                        <input type="file" :id="`variant-image-input-${vIdx}`" :name="`variants[${vIdx}][image]`" accept="image/jpeg,image/png,image/webp" @change="handleVariantImageChange($event, vIdx)" class="hidden" />
+                                                    </label>
+                                                </div>
                                             </td>
                                             <td class="p-3">
                                                 <input type="text" :name="`variants[${vIdx}][sku]`" x-model="v.sku" required class="w-28 p-1.5 text-xs font-mono uppercase rounded-lg border border-slate-200 bg-white" />
@@ -1653,6 +1672,23 @@ function sellerProductWizard(config) {
                     this.skuMessage = data.message;
                 }
             } catch (e) {}
+        },
+
+        handleVariantImageChange(event, vIdx) {
+            const file = event.target.files && event.target.files[0];
+            if (!file || !this.variants[vIdx]) return;
+            this.variants[vIdx].image_url = URL.createObjectURL(file);
+            this.variants[vIdx].remove_image = false;
+            this.markDirty();
+        },
+
+        clearVariantImage(vIdx) {
+            if (!this.variants[vIdx]) return;
+            this.variants[vIdx].image_url = '';
+            this.variants[vIdx].remove_image = true;
+            const input = document.getElementById(`variant-image-input-${vIdx}`);
+            if (input) input.value = '';
+            this.markDirty();
         },
 
         submitForm(action) {
